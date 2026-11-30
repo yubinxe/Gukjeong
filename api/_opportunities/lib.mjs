@@ -7,20 +7,20 @@ export const SOURCES = [
   // 정당 (더불어민주당 계열 — 유빈 님 기준)
   { id: "minjoo-notice", group: "정당", name: "더불어민주당 공지", url: "https://theminjoo.kr/main/sub/news/list.php?brd=1" },
   { id: "minjoo-briefing", group: "정당", name: "더불어민주당 소식", url: "https://theminjoo.kr/main/sub/news/list.php?brd=11" },
-  { id: "minjoo-seoul", group: "정당", name: "더불어민주당 서울시당", url: "https://seoul.theminjoo.kr/" },
-  { id: "idp", group: "정당", name: "민주연구원", url: "https://www.idp.or.kr/" },
+  { id: "minjoo-seoul", group: "정당", name: "더불어민주당 서울시당 공지", url: "https://seoul.theminjoo.kr/bbs/board.php?bo_table=s2_2" },
+  { id: "idp", group: "정당", name: "민주연구원", url: "http://idptheminjoo.kr/" },
   // 서초
   { id: "seocho-notice", group: "서초", name: "서초구청 공지사항", url: "https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=57" },
-  { id: "seocho-council", group: "서초", name: "서초구의회", url: "https://www.sdc.seoul.kr/kr/main.do" },
+  { id: "seocho-council", group: "서초", name: "서초구의회 공지", url: "https://www.sdc.seoul.kr/kr/news/bbsNotice.do" },
   { id: "seocho-council-news", group: "서초", name: "서초구청 구의회소식", url: "https://www.seocho.go.kr/site/seocho/ex/bbs/internet/council/BbsCustomFList.do" },
   // 서울·중앙·청년
   { id: "smc", group: "서울", name: "서울특별시의회 공지", url: "https://www.smc.seoul.kr/board/BoardList.do?boardTypeId=1" },
   { id: "youth-seoul", group: "청년", name: "서울청년포털", url: "https://youth.seoul.go.kr/" },
   { id: "youthcenter", group: "청년", name: "온통청년", url: "https://www.youthcenter.go.kr/" },
   { id: "opm", group: "중앙", name: "국무조정실", url: "https://www.opm.go.kr/" },
-  { id: "mois", group: "중앙", name: "행정안전부", url: "https://www.mois.go.kr/" },
+  { id: "mois", group: "중앙", name: "행정안전부 알립니다", url: "https://www.mois.go.kr/frt/bbs/type013/commonSelectBoardList.do?bbsId=BBSMSTR_000000000006" },
   { id: "acrc", group: "중앙", name: "국민권익위원회", url: "https://www.acrc.go.kr/" },
-  { id: "molit", group: "중앙", name: "국토교통부", url: "https://www.molit.go.kr/" },
+  { id: "molit", group: "중앙", name: "국토교통부", url: "https://www.molit.go.kr/portal.do" },
   { id: "kofia-license", group: "자격", name: "금융투자협회 자격시험", url: "https://license.kofia.or.kr/" },
 ];
 
