@@ -56,7 +56,7 @@ test("핸들러: 게시판별 성공·실패를 밝히고, 중요 글을 앞에"
   assert.deepEqual(out.sources.map((s) => [s.id, s.ok, s.found]), [["a", true, 2], ["b", false, 0]]);
   assert.equal(out.items[0].priority, "high");
   await h({ method: "GET", query: { days: "99", group: "서초" } }, res);
-  assert.equal(out.days, 14); assert.equal(out.sources.length, 1);
+  assert.equal(out.days, 31); assert.equal(out.sources.length, 1);
 });
 
 test("쿠키를 심고 되돌려 보내는 게시판: 쿠키를 들고 따라가 본문까지", async () => {

@@ -6,14 +6,16 @@ import { score, rankItems, newSince, keyOf, ageDays, GRADE } from "../brief/lib.
 const NOW = Date.parse("2026-11-30T06:00:00Z"); // 한국 시각 15:00
 const it = (title, group, date, priority = "normal") => ({ title, group, date, priority, source: group, sourceName: group, url: "u" });
 
-test("점수 규칙: 핵심 직책 +3 · 정당/서초 +2 · 오늘 +2 · 처음 +1 → 등급", () => {
+test("점수 규칙: 핵심 직책 +4 · 정당 +3/서초 +2 · 오늘·어제 +1 · 처음 +1 → 등급", () => {
   const a = it("전국청년위원회 운영위원 공개모집", "정당", "2026-11-30", "high");
-  assert.deepEqual(score(a, { now: NOW }).parts, { role: 3, group: 2, fresh: 2, isNew: 0 });
+  assert.deepEqual(score(a, { now: NOW }).parts, { role: 4, group: 3, fresh: 1, isNew: 0 });
   assert.equal(score(a, { now: NOW }).grade, "top");
   const seen = new Set([keyOf(it("다른 공고", "서울", "2026-11-29"))]);
-  assert.equal(score(a, { now: NOW, seen }).total, 8, "처음 보는 공고 +1");
+  assert.equal(score(a, { now: NOW, seen }).total, 9, "처음 보는 공고 +1");
   assert.equal(score(it("강좌 수강생 모집", "청년", "2026-11-25"), { now: NOW }).grade, "normal");
-  assert.equal(score(it("서초구 위원회 위원 모집", "서초", "2026-11-29"), { now: NOW }).grade, "watch");
+  // 나흘 전 통장 공개모집이 오늘 올라온 일반 강좌보다 위
+  const tong = score(it("방배3동 통장 공개모집", "서초", "2026-11-26", "high"), { now: NOW }), course = score(it("평생학습관 수강생 모집", "서초", "2026-11-30"), { now: NOW });
+  assert.ok(tong.total > course.total); assert.equal(tong.grade, "watch"); assert.equal(course.grade, "normal");
   assert.equal(GRADE.top, "최우선");
 });
 

@@ -8,7 +8,7 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 저장 불가 환경 */ } },
 };
-const S = { group: 'all', days: 7, sort: 'score', starOnly: false, data: null, err: null, loading: false };
+const S = { group: 'all', days: 14, sort: 'score', starOnly: false, data: null, err: null, loading: false };
 let seen = new Set(store.get('bf2-seen', []));      // 지난 방문까지 본 공고
 const stars = new Set(store.get('bf2-star', []));
 const done = new Set(store.get('bf2-done', []));
@@ -21,7 +21,7 @@ function seg(el, items, cur, on) {
 function controls() {
   const n = (g) => S.data ? S.data.items.filter((x) => g === 'all' || x.group === g).length : '';
   seg($('#bfGroup'), [['all', `전체 ${n('all')}`], ...GROUPS.map((g) => [g, `${g} ${n(g)}`])], S.group, (v) => { S.group = v; render(); });
-  seg($('#bfDays'), [[3, '3일'], [7, '7일'], [14, '14일']], S.days, (v) => { S.days = Number(v); render(); });
+  seg($('#bfDays'), [[3, '3일'], [7, '7일'], [14, '14일'], [30, '30일']], S.days, (v) => { S.days = Number(v); render(); });
   seg($('#bfSort'), [['score', '우선순위'], ['date', '최신']], S.sort, (v) => { S.sort = v; render(); });
 }
 
@@ -67,7 +67,7 @@ async function load(force = false) {
   if (S.loading) return;
   S.loading = true; $('#bfRefresh').disabled = true;
   try {
-    const r = await fetch(`/api/opportunities?days=14${force ? `&t=${Math.floor(Date.now() / 60000)}` : ''}`, { cache: force ? 'no-store' : 'no-cache' });
+    const r = await fetch(`/api/opportunities?days=30${force ? `&t=${Math.floor(Date.now() / 60000)}` : ''}`, { cache: force ? 'no-store' : 'no-cache' });
     if (!r.ok) throw new Error(`응답 ${r.status}`);
     const d = await r.json();
     const before = S.data ? new Set(S.data.items.map(keyOf)) : null;

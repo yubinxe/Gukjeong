@@ -106,7 +106,9 @@ export function shellBlocks(indexHtml, active) {
     .replace(/\s*<a [^>]*class="nav-temp"[\s\S]*?<\/a>/, "")
     .replace(/aria-selected="true"/g, 'aria-selected="false"')
     .replace(new RegExp(`(<a href="${active}" role="tab") aria-selected="false"`), '$1 aria-selected="true"');
-  const tabbar = abs(grab(/<nav class="tabbar"[\s\S]*?<\/nav>/, "아래 탭 막대")).replace(/ aria-current="page"/g, "").replace(/(<button type="button" id="moreBtn")/, "$1 data-on");
+  let tabbar = abs(grab(/<nav class="tabbar"[\s\S]*?<\/nav>/, "아래 탭 막대")).replace(/ aria-current="page"/g, "");
+  // 이 페이지가 아래 탭 막대에 있으면(브리핑) 그 칸을 켜고, 없으면 '더보기'를 켠다
+  tabbar = tabbar.includes(`<a href="${active}">`) ? tabbar.replace(`<a href="${active}">`, `<a href="${active}" aria-current="page">`) : tabbar.replace(/(<button type="button" id="moreBtn")/, "$1 data-on");
   const sheet = abs(grab(/<dialog id="moreSheet"[\s\S]*?<\/dialog>/, "전체 메뉴 시트")).replace(/ aria-current="page"/g, "").replace(new RegExp(`<a href="${active}">`), `<a href="${active}" aria-current="page">`);
   return { views, tabbar, sheet };
 }
