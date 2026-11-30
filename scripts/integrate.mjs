@@ -10,9 +10,10 @@ import { rebrand, OLD as OLD_NAME, NEW as NEW_NAME } from "./brand.mjs";
 
 const MOTION_V = "1", CORE_V = "1";
 export const MENUS = [
-  { href: "/briefing/", label: "오늘의 브리핑", sub: "요약 · 해석 · 묻고 답하기", after: "home" },
+  { href: "/briefing/", label: "오늘의 브리핑", sub: "요약 · 해석 · 묻고 답하기", after: "home", top: false }, // 위쪽 탭 줄의 '브리핑'과 겹치지 않게 전체 메뉴에만
   { href: "/officials/", label: "공직자 재산 동향", sub: "국회의원 재산공개 · 지역 분포 · 대수 비교", after: "policy" },
-  { href: "/elections/", label: "선거 후 시장", sub: "선거 뒤 코스피·환율 변동성 · 1992년 이후 26번", after: "street" },
+  { href: "/elections/", label: "선거 후 시장", sub: "선거 뒤 코스피·환율 변동성 · 1992년 이후 26번", after: "economy" },
+  { href: "/brief/", label: "브리핑", sub: "실시간 기회 추적 · 우선순위 · 새 공고", after: "realty" },
 ];
 
 function must(re, text, what) {
@@ -54,13 +55,30 @@ export function patchIndex(html) {
     html = html.replace('<span class="nt-k">국정 온도</span>', '<span class="nt-k">보도 집중도</span>');
     changes.push("위쪽 탭 줄: '국정 온도' → '보도 집중도'(국정 평가로 읽히지 않게)");
   }
+  // 경제: 시장 분석 + 거시경제 읽기를 한 탭으로. 아래 탭 막대는 종합·해외·경제·부동산·브리핑·더보기
+  if (html.includes('data-view="street"')) {
+    const swap = (a, b, what) => { if (!html.includes(a)) throw new Error(`기준 표지를 찾지 못함: ${what}`); html = html.replace(a, b); };
+    swap('    <a href="?v=macro" role="tab" data-view="macro" aria-selected="false">거시경제 읽기</a>\n', "", "위쪽 탭 줄 거시경제 읽기");
+    swap('<a href="?v=street" role="tab" data-view="street" aria-selected="false">시장 분석</a>', '<a href="?v=economy" role="tab" data-view="economy" aria-selected="false">경제</a>', "위쪽 탭 줄 시장 분석");
+    swap('<a href="?v=street" data-view="street">', '<a href="?v=economy" data-view="economy">', "아래 탭 막대 시장");
+    swap('<span>시장</span></a>', '<span>경제</span></a>', "아래 탭 막대 시장 이름");
+    const macroTab = must(/  <a href="\?v=macro" data-view="macro">[\s\S]*?<\/a>\n/, html, "아래 탭 막대 거시경제")[0];
+    html = html.replace(macroTab, '  <a href="/brief/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>브리핑</span></a>\n');
+    swap('<li><a href="?v=street" data-view="street"><b>시장 분석</b><span>미국장·한국장 · 우량주 · 분봉 차트</span></a></li>', '<li><a href="?v=economy" data-view="economy"><b>경제</b><span>시장 분석 · 우량주 · 한국은행 지표 · 이슈노트</span></a></li>', "전체 메뉴 시장 분석");
+    html = html.replace(/\s*<li><a href="\?v=macro" data-view="macro">[\s\S]*?<\/li>/, "");
+    changes.push("경제: 시장 분석과 거시경제 읽기를 한 탭으로(옛 주소도 경제로) · 아래 탭 막대에 브리핑");
+  }
   for (const m of MENUS) {
-    if (html.includes(`href="${m.href}"`)) continue;
-    const top = must(new RegExp(`(<a href="[^"]*" role="tab" data-view="${m.after}"[^>]*>[^<]+</a>)`), html, `위쪽 탭 줄 data-view="${m.after}"`);
-    html = html.replace(top[1], `${top[1]}\n    <a href="${m.href}" role="tab" aria-selected="false">${m.label}</a>`);
-    const li = must(new RegExp(`(<li><a href="[^"]*" data-view="${m.after}">[\\s\\S]*?</li>)`), html, `전체 메뉴 data-view="${m.after}"`);
-    html = html.replace(li[1], `${li[1]}\n      <li><a href="${m.href}"><b>${m.label}</b><span>${m.sub}</span></a></li>`);
-    changes.push(`위쪽 탭 줄·전체 메뉴: '${m.label}' 추가`);
+    const inTop = html.includes(`<a href="${m.href}" role="tab"`), inSheet = html.includes(`<li><a href="${m.href}">`);
+    if (m.top !== false && !inTop) {
+      const top = must(new RegExp(`(<a href="[^"]*" role="tab" data-view="${m.after}"[^>]*>[^<]+</a>)`), html, `위쪽 탭 줄 data-view="${m.after}"`);
+      html = html.replace(top[1], `${top[1]}\n    <a href="${m.href}" role="tab" aria-selected="false">${m.label}</a>`);
+    }
+    if (!inSheet) {
+      const li = must(new RegExp(`(<li><a href="[^"]*" data-view="${m.after}">[\\s\\S]*?</li>)`), html, `전체 메뉴 data-view="${m.after}"`);
+      html = html.replace(li[1], `${li[1]}\n      <li><a href="${m.href}"><b>${m.label}</b><span>${m.sub}</span></a></li>`);
+    }
+    if ((m.top !== false && !inTop) || !inSheet) changes.push(`${m.top === false ? "전체 메뉴" : "위쪽 탭 줄·전체 메뉴"}: '${m.label}' 추가`);
   }
   if (!html.includes('id="gfFlow"')) {
     const atlas = must(/\n    <section class="atlas" id="atlas"[\s\S]*?\n    <\/section>\n/, html, "해외 탭 세계 권력 지형 묶음")[0];
@@ -80,7 +98,7 @@ export function patchIndex(html) {
 
 // 모듈 페이지(브리핑·공직자 재산 동향)의 머리 탐색을 운영 홈과 똑같이 맞춘다 — 메뉴가 바뀌어도 한 번 돌리면 따라온다.
 // <!-- shell:views --> … <!-- /shell:views --> 처럼 표지 사이만 갈아 끼운다. app.js 가 없는 페이지이므로 data-view 를 빼고 주소를 절대 경로로.
-export const MODULE_PAGES = { "briefing/index.html": "/briefing/", "officials/index.html": "/officials/", "elections/index.html": "/elections/" };
+export const MODULE_PAGES = { "briefing/index.html": "/briefing/", "officials/index.html": "/officials/", "elections/index.html": "/elections/", "brief/index.html": "/brief/" };
 export function shellBlocks(indexHtml, active) {
   const grab = (re, what) => must(re, indexHtml, what)[0];
   const abs = (h) => h.replace(/ data-view="[^"]*"/g, "").replace(/ data-home(?=[\s>])/g, "").replace(/href="\.\/"/g, 'href="/"').replace(/href="\?/g, 'href="/?');
@@ -143,6 +161,33 @@ export const APP_PATCHES = [
   { id: "atlasLazy", desc: "세계 권력 지형(지도)은 아래로 옮겼으므로 화면 가까이 왔을 때 불러옴",
     find: "  if (v === 'global') { loadGlobal(); mountAtlasLazy(); }",
     repl: "  if (v === 'global') { loadGlobal(); const at = $('atlas'); if (atlasMod || !at || !('IntersectionObserver' in window)) mountAtlasLazy(); else if (!at.__io) { at.__io = new IntersectionObserver((en) => { if (en.some((x) => x.isIntersecting)) { at.__io.disconnect(); at.__io = null; mountAtlasLazy(); } }, { rootMargin: '200px 0px' }); at.__io.observe(at); } } // gk:atlasLazy" },
+  { id: "econViews", desc: "경제 보기 등록",
+    find: "const VIEWS = ['home', 'global', 'policy', 'macro', 'street', 'world', 'compare', 'sources', 'realty'];",
+    repl: "const VIEWS = ['home', 'global', 'policy', 'macro', 'street', 'world', 'compare', 'sources', 'realty', 'economy']; // gk:economy" },
+  { id: "econShow", desc: "경제 보기에서 시장 분석·거시경제 읽기를 함께 표시",
+    find: "  for (const id of ['global', 'policy', 'macro', 'street', 'world', 'compare', 'sources', 'realty']) $(`v-${id}`).hidden = v !== id;",
+    repl: "  for (const id of ['global', 'policy', 'macro', 'street', 'world', 'compare', 'sources', 'realty']) $(`v-${id}`).hidden = !(v === id || (v === 'economy' && (id === 'street' || id === 'macro'))); document.body.dataset.gkView = v; // gk:economy" },
+  { id: "econRender", desc: "경제 보기 그리기",
+    find: "  if (v === 'street') renderStreet();\n",
+    repl: "  if (v === 'street') renderStreet();\n  if (v === 'economy') { renderStreet(); renderMacro(); }\n" },
+  { id: "econLoaded", desc: "시장 자료 도착 시 경제 보기도 다시 그림",
+    find: "    if (state.view === 'street') renderStreet();",
+    repl: "    if (state.view === 'street' || state.view === 'economy') renderStreet();" },
+  { id: "econTimer", desc: "경제 보기에서도 시장 2분 갱신",
+    find: "setInterval(() => { if (state.view === 'street' && !document.hidden) loadStreet(true); }, 120000);",
+    repl: "setInterval(() => { if ((state.view === 'street' || state.view === 'economy') && !document.hidden) loadStreet(true); }, 120000);" },
+  { id: "econRefresh", desc: "새로고침 단추가 경제 보기의 시장 자료도 다시 받음",
+    find: "      state.view === 'street' ? loadStreet(true) : Promise.resolve(sstate.at = 0),",
+    repl: "      (state.view === 'street' || state.view === 'economy') ? loadStreet(true) : Promise.resolve(sstate.at = 0)," },
+  { id: "econTabs", desc: "아래 탭 막대 보기 목록(경제)",
+    find: "const TAB_VIEWS = ['home', 'global', 'street', 'realty', 'macro'];",
+    repl: "const TAB_VIEWS = ['home', 'global', 'economy', 'realty']; // gk:economy" },
+  { id: "econClick", desc: "시장·거시경제 링크는 경제 보기로(거시경제는 그 자리로 이동)",
+    find: "  if (v) { e.preventDefault(); state.view = v.dataset.view; writeURL(true); transition(() => { renderViewSwitch(); }); return; }",
+    repl: "  if (v) { e.preventDefault(); const want = v.dataset.view; state.view = ({ street: 'economy', macro: 'economy' })[want] || want; writeURL(true); transition(() => { renderViewSwitch(); if (want === 'macro') $('v-macro')?.scrollIntoView(); }); return; } // gk:economy" },
+  { id: "econURL", desc: "옛 주소 ?v=street·?v=macro 는 경제로",
+    find: "  state.view = p.get('v') || 'home';",
+    repl: "  state.view = ({ street: 'economy', macro: 'economy' })[p.get('v')] || p.get('v') || 'home'; // gk:economy" },
   { id: "mline", desc: "부동산 추이 차트를 칸 폭에 맞춰 그림(이름표·눈금 겹침 방지)",
     find: "function multiLine(series, { W = 520, H = 230, pt = 16, pb = 40 } = {}) {",
     repl: "function multiLine(series, { W = 520, H = 230, pt = 16, pb = 40 } = {}) {\n  const gk = window.__gkMultiLine?.(series, $('reTrend')); if (gk) return gk;" },

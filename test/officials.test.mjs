@@ -164,9 +164,14 @@ test("운영 홈 통합: 모션 계층 · 새 메뉴 두 곳 · countUp 연결 �
   assert.ok(a.changes.some((c) => /오늘의 브리핑/.test(c)) && a.changes.some((c) => /공직자 재산 동향/.test(c)) && a.changes.some((c) => /모션 계층/.test(c)));
   assert.match(a.html, /<link rel="stylesheet" href="\/motion\/motion\.css\?v=1">/);
   assert.match(a.html, /<script type="module" src="\/motion\/motion\.js\?v=1"><\/script>/);
-  for (const href of ["/briefing/", "/officials/"]) assert.equal((a.html.match(new RegExp(`href="${href}"`, "g")) || []).length, 2, `${href}: 위쪽 탭 줄 + 전체 메뉴`);
+  for (const href of ["/officials/", "/elections/"]) assert.equal((a.html.match(new RegExp(`href="${href}"`, "g")) || []).length, 2, `${href}: 위쪽 탭 줄 + 전체 메뉴`);
+  assert.equal((a.html.match(/href="\/briefing\/"/g) || []).length, 1, "오늘의 브리핑은 전체 메뉴에만('브리핑' 탭과 겹치지 않게)");
+  assert.equal((a.html.match(/href="\/brief\/"/g) || []).length, 3, "브리핑: 위쪽 탭 줄 + 아래 탭 막대 + 전체 메뉴");
   const bar = a.html.match(/<nav class="tabbar"[\s\S]*?<\/nav>/)[0];
-  assert.equal(bar, html.match(/<nav class="tabbar"[\s\S]*?<\/nav>/)[0], "아래 탭 막대는 그대로");
+  assert.deepEqual(bar.match(/<span>[^<]+<\/span>/g).map((x) => x.slice(6, -7)), ["종합", "해외", "경제", "부동산", "브리핑", "더보기"], "아래 탭 막대");
+  const nav = a.html.match(/<nav class="views"[\s\S]*?<\/nav>/)[0];
+  assert.ok(!/data-view="(street|macro)"/.test(nav) && nav.includes('data-view="economy"'), "시장·거시경제는 경제 하나로");
+  assert.ok(nav.indexOf('href="/brief/"') > nav.indexOf('data-view="realty"'), "브리핑은 부동산 다음");
   const views = a.html.match(/<nav class="views"[\s\S]*?<\/nav>/)[0];
   assert.ok(views.indexOf("/officials/") > views.indexOf('data-view="policy"'), "공직자 재산 동향은 입법·정책 다음");
   assert.equal(patchIndex(a.html).changes.length, 0);

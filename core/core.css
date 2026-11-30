@@ -75,3 +75,7 @@
 .rn-lead { grid-template-columns: minmax(0, 1fr); }
 .rn-lead > *, .rn-l li, .rn-l a { min-width: 0; }
 :is(.hl, .rn-ls, .rn-lt) { overflow-wrap: anywhere; }
+
+/* ── 경제: 시장 분석과 거시경제 읽기를 한 탭에. 시장 먼저, 거시경제는 이중 괘선 아래 ── */
+[data-gk-view="economy"] #v-macro { order: 1; margin-top: 28px; padding-top: 22px; border-top: 3px double var(--brass); }
+[data-gk-view="economy"] #street-h::before { content: "경제"; display: block; margin-bottom: 4px; font: 700 12px/1.2 var(--font); letter-spacing: .1em; color: var(--brass); }
