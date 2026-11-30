@@ -84,8 +84,8 @@ test("운영 원본 2-9-1 통합: 모든 기준 표지가 정확히 한 번 · �
   assert.match(a.html, /<title>국정 상황판<\/title>/);
   assert.match(a.html, /국정 상황판은 정부·대통령실과 관계없는/);
   assert.equal(c.changes.length, 1);
-  assert.match(a.html, /<link rel="stylesheet" href="\/core\/core\.css\?v=1">/);
-  assert.match(a.html, /<script type="module" src="\/core\/core\.js\?v=1"><\/script>/);
+  assert.match(a.html, /<link rel="stylesheet" href="\/core\/core\.css\?v=2">/);
+  assert.match(a.html, /<script type="module" src="\/core\/core\.js\?v=2"><\/script>/);
   assert.ok(a.html.indexOf("/core/core.js") > a.html.indexOf("assets/app.js"), "공용 계층은 app.js 뒤");
   assert.match(a.html, /<div hidden><dt>임기<\/dt><dd id="term">-<\/dd><\/div>/, "임기 칸은 숨기되 id 는 남겨 app.js 가 깨지지 않게");
   assert.match(a.html, /<dt>최종 수집<\/dt><dd><button type="button" class="upd-btn" id="refreshBtn"[^>]*><i class="gk-st" id="gkSt"[^>]*><\/i><span id="updated">/);
@@ -107,4 +107,24 @@ test("운영 원본 2-9-1 통합: 모든 기준 표지가 정확히 한 번 · �
   await writeFile(join(dir, "app.mjs"), b.js);
   const r = spawnSync(process.execPath, ["--check", join(dir, "app.mjs")], { encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr);
+});
+
+test('메인 헤드라인: 논평 제외 · 매체 수 → 최근 3시간 → 마지막 보도 순, http(s) 원문만', async () => {
+  const { leadOf } = await import('../core/lib.mjs');
+  const H = (o) => ({ title: 't', link: 'https://a.kr/1', independent: 5, recent3h: 1, lastAt: '2026-11-30T00:00:00Z', ...o });
+  assert.equal(leadOf({ headlines: [H({ title: 'a' }), H({ title: 'b', independent: 9 })] }).title, 'b');
+  assert.equal(leadOf({ headlines: [H({ title: 'a', recent3h: 2 }), H({ title: 'b', recent3h: 7 })] }).title, 'b');
+  assert.equal(leadOf({ headlines: [H({ title: 'a', lastAt: '2026-11-30T01:00:00Z' }), H({ title: 'b' })] }).title, 'a');
+  assert.equal(leadOf({ headlines: [H({ title: 'op', independent: 99, opinion: true }), H({ title: 'ok' })] }).title, 'ok');
+  assert.equal(leadOf({ headlines: [H({ link: 'javascript:alert(1)' })] }), null);
+  assert.equal(leadOf({}), null);
+  assert.match(leadOf(fx).title, /한미약품/); // 24개 매체 동률 → 최근 3시간 33건이 앞선다
+});
+
+test('메인 헤드라인 자리: 청와대 배너 바로 위에 한 번만', async () => {
+  const { html } = patchIndex(await prod('index.html'));
+  const i = html.indexOf('<section class="gk-lead" id="gkLead"'), b = html.indexOf('<section class="banner"');
+  assert.ok(i > 0 && i < b && html.indexOf('id="gkLead"', i + 40) < 0);
+  assert.ok(html.slice(html.indexOf('<div id="v-home">'), i).trim().length < 30);
+  assert.equal(patchIndex(html).html, html); // 두 번 돌려도 같다
 });

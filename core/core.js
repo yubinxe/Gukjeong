@@ -1,6 +1,6 @@
 // 국정 상황판 · 공용 계층 (의존성 0) — 자동 갱신 상태 · 신규 기사 · 읽던 자리 지키기 · 반응형 추이 차트
 // app.js 는 통합 스크립트가 꽂은 짧은 고리(window.__gk*)와 'gk:data' 사건으로만 이 파일과 만난다. 이 파일이 없으면 app.js 는 원래대로 돈다.
-import { newArticles, snapshotOf, statusOf, multiLineSVG, seriesFromData } from './lib.mjs?v=1';
+import { newArticles, snapshotOf, statusOf, multiLineSVG, seriesFromData, leadOf } from './lib.mjs?v=2';
 
 const $ = (id) => document.getElementById(id);
 const SEEN = 'gk-seen-v1';
@@ -62,9 +62,30 @@ function onData({ d, prev }) {
     if (n && prev && scrollY > 480) pill(n);
   }
   paint();
+  lead(d);
 }
 addEventListener('gk:data', (e) => onData(e.detail || {}));
 setInterval(() => { if (!document.hidden) paint(); }, 30 * 1000);
+
+/* ── 메인 헤드라인: 청와대 배너 위 한 줄. 누르면 원문으로 ── */
+const KST = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hour12: false });
+const escH = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+function lead(d) {
+  const el = $('gkLead'); if (!el) return;
+  const h = leadOf(d);
+  if (!h) { el.dataset.empty = ''; el.innerHTML = '<p class="gl-k"><span class="gl-tag">메인 헤드라인</span></p><p class="gl-none">지금은 고를 만한 보도가 없습니다.</p>'; return; }
+  delete el.dataset.empty;
+  const at = Date.parse(h.lastAt || h.publishedAt);
+  const meta = [
+    escH(h.source),
+    h.independent ? `<b>${h.independent}</b>개 매체` : '',
+    h.recent3h ? `최근 3시간 <b>${h.recent3h}</b>건` : '',
+    at ? `마지막 보도 ${KST.format(new Date(at))}` : '',
+  ].filter(Boolean).join('<i aria-hidden="true">·</i>');
+  el.innerHTML = `<p class="gl-k"><span class="gl-tag">메인 헤드라인</span><span>지금 가장 많이 다룬 보도${h.stage === '급증' ? ' · 보도 급증' : ''}</span></p>
+    <a class="gl-t" href="${escH(h.link)}" target="_blank" rel="noopener noreferrer">${escH(h.title)}<span class="gl-go" aria-hidden="true">원문 ↗</span><span class="visually-hidden">(${escH(h.source)} 원문, 새 창)</span></a>
+    <p class="gl-m">${meta}</p>`;
+}
 
 /* ── 새 기사 알림: 아래로 읽는 중이면 위로 끌어올리지 않고 작은 표지만 ── */
 let pillEl, pillT;

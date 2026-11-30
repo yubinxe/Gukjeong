@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { rebrand, OLD as OLD_NAME, NEW as NEW_NAME } from "./brand.mjs";
 
-const MOTION_V = "1", CORE_V = "1";
+const MOTION_V = "1", CORE_V = "2";
 export const MENUS = [
   { href: "/briefing/", label: "오늘의 브리핑", sub: "요약 · 해석 · 묻고 답하기", after: "home", top: false }, // 위쪽 탭 줄의 '브리핑'과 겹치지 않게 전체 메뉴에만
   { href: "/officials/", label: "공직자 재산 동향", sub: "국회의원 재산공개 · 지역 분포 · 대수 비교", after: "policy" },
@@ -79,6 +79,11 @@ export function patchIndex(html) {
       html = html.replace(li[1], `${li[1]}\n      <li><a href="${m.href}"><b>${m.label}</b><span>${m.sub}</span></a></li>`);
     }
     if ((m.top !== false && !inTop) || !inSheet) changes.push(`${m.top === false ? "전체 메뉴" : "위쪽 탭 줄·전체 메뉴"}: '${m.label}' 추가`);
+  }
+  if (!html.includes('id="gkLead"')) {
+    const banner = must(/(\n  )(<section class="banner" aria-labelledby="banner-h">)/, html, "첫 화면 청와대 배너");
+    html = html.replace(banner[0], `${banner[1]}<section class="gk-lead" id="gkLead" aria-label="메인 헤드라인" aria-live="off"><p class="gl-k"><span class="gl-tag">메인 헤드라인</span><span>지금 가장 많이 다룬 보도</span></p><p class="gl-none">보도를 불러오는 중입니다</p></section>\n${banner[1]}${banner[2]}`);
+    changes.push("첫 화면: 청와대 배너 위 '메인 헤드라인'(가장 많이 다룬 보도 1건 · 원문 바로가기)");
   }
   if (!html.includes('id="gfFlow"')) {
     const atlas = must(/\n    <section class="atlas" id="atlas"[\s\S]*?\n    <\/section>\n/, html, "해외 탭 세계 권력 지형 묶음")[0];

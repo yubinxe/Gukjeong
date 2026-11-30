@@ -104,3 +104,12 @@ export function multiLineSVG(series, width) {
 }
 // data-ml 에서 다시 그릴 재료를 되살린다 (폭이 바뀌었을 때 같은 자료로 다시 배치)
 export const seriesFromData = (data) => data.series.map((s) => ({ name: s.name, cls: s.cls, pts: s.v.map((v, i) => ({ v, label: data.labels[i + s.off] })) }));
+
+/* ── 메인 헤드라인: 지금 가장 많이 다룬 보도 1건 (청와대 배너 위) ──
+   고르는 규칙(공개): 논평·사설 제외 → 독립 매체 수 많은 순 → 최근 3시간 보도 많은 순 → 마지막 보도 늦은 순. 원문 주소가 http(s)가 아니면 고르지 않는다. */
+export function leadOf(d) {
+  const ok = (h) => h && !h.opinion && h.title && /^https?:\/\//.test(h.link || '');
+  const t = (x) => Date.parse(x || '') || 0;
+  return [...(d?.headlines || [])].filter(ok)
+    .sort((a, b) => (b.independent || 0) - (a.independent || 0) || (b.recent3h || 0) - (a.recent3h || 0) || t(b.lastAt) - t(a.lastAt))[0] || null;
+}
