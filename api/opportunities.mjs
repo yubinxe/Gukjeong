@@ -13,7 +13,7 @@ export function createHandler({ sources = SOURCES, scanner = scan, now = () => D
       try {
         const r = await fetchKo(src.url);
         const html = await decode(r);
-        const links = [...html.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi)].map((m) => [text(m[2]).slice(0, 60), m[1].slice(0, 120)]).filter(([t]) => t.length > 5).slice(0, 80);
+        const links = [...html.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi)].map((m) => [text(m[2]).slice(0, 60), m[1].slice(0, 120)]).filter(([t]) => (req.query.q ? t.includes(String(req.query.q)) : t.length > 5)).slice(0, 80);
         res.setHeader("Cache-Control", "no-store");
         return res.status(200).json({ v: 3, id: src.id, status: r.status, finalUrl: r.finalUrl || r.url, bytes: html.length, region: process.env.VERCEL_REGION || null, text: text(html).slice(0, 3000), links });
       } catch (e) { return res.status(200).json({ v: 3, id: src.id, error: e.name, message: String(e.message).slice(0, 200), cause: e.cause ? { code: e.cause.code, message: String(e.cause.message || '').slice(0, 300) } : null, region: process.env.VERCEL_REGION || null }); }

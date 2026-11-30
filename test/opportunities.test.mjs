@@ -75,3 +75,22 @@ test("쿠키를 심고 되돌려 보내는 게시판: 쿠키를 들고 따라가
   const flaky = async () => { n++; if (n < 2) { const e = new TypeError("fetch failed"); e.cause = { code: "EBUSY" }; throw e; } return new Response("ok"); };
   assert.equal((await fetchKo("https://y.kr", { fetchImpl: flaky })).status, 200, "주소 조회 일시 실패는 다시 시도");
 });
+
+test("div 구조 게시판(민주당 공지 형태): 글 링크 뒤 첫 날짜, 선거·입찰·당선 공고 제외", () => {
+  const h = `<div class="list"><div class="row"><span class="cat">일반</span><a href="./view.php?sno=0&amp;brd=1&amp;post=1224446&amp;search=">'1030청년 연설대전' 본선 배심원단 모집</a><span>1,203조회</span><span>2026-11-28</span></div>
+    <div class="row"><a href="./view.php?sno=0&amp;brd=1&amp;post=1224633&amp;search=">청년당사「더 블루」인테리어·시공 용역 입찰 공고</a><span>2026-11-29</span></div>
+    <div class="row"><a href="./view.php?sno=0&amp;brd=1&amp;post=1224318&amp;search=">더불어민주당 전국위원장선거 당선인 공고</a><span>2026-11-27</span></div>
+    <div class="row"><a href="./view.php?sno=0&amp;brd=1&amp;post=1224525&amp;search=">지역위원장 후보자 공모 안내</a><span>2026-11-28</span></div>
+    <a href="/main/sub/introduce/team.php">전국청년위원회</a></div>`;
+  const r = extract(h, "https://theminjoo.kr/main/sub/news/list.php?brd=1").map(classify).filter(Boolean);
+  assert.deepEqual(r.map((x) => x.title), ["'1030청년 연설대전' 본선 배심원단 모집", "지역위원장 후보자 공모 안내"]);
+  assert.equal(r[0].date, "2026-11-28"); assert.equal(r[0].priority, "high");
+  assert.equal(r[0].url, "https://theminjoo.kr/main/sub/news/view.php?sno=0&brd=1&post=1224446&search=");
+});
+
+test("링크 안에 날짜·'새글' 표지가 섞인 제목(권익위 형태)은 정리하고, 날짜는 링크 안의 것을 쓴다", () => {
+  const h = `<li><a href="board.es?mid=a1&amp;list_no=1">새글 국민권익위원회 청년정책 자문단 공개모집 New 2026-11-27</a><span>조회 3</span></li><li><a href="board.es?mid=a1&amp;list_no=2">다른 글</a> 2026-11-30</li>`;
+  const r = extract(h, "https://www.acrc.go.kr/").map(classify).filter(Boolean);
+  assert.equal(r[0].title, "국민권익위원회 청년정책 자문단 공개모집");
+  assert.equal(r[0].date, "2026-11-27");
+});
