@@ -9,10 +9,10 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
-export const MODULES = ["briefing", "officials", "elections", "motion", "core", "cite", "world", "og", "api/briefing"];
+export const MODULES = ["briefing", "officials", "elections", "motion", "core", "cite", "world", "og", "api/briefing", "api/_opportunities", "api/opportunities.mjs"];
 
 async function exists(p) { try { await stat(p); return true; } catch { return false; } }
-async function count(dir) { let n = 0; for (const e of await readdir(dir, { withFileTypes: true })) n += e.isDirectory() ? await count(join(dir, e.name)) : 1; return n; }
+async function count(dir) { if (!(await stat(dir)).isDirectory()) return 1; let n = 0; for (const e of await readdir(dir, { withFileTypes: true })) n += e.isDirectory() ? await count(join(dir, e.name)) : 1; return n; }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const target = process.argv[2] && resolve(process.argv[2]);
