@@ -94,3 +94,13 @@ test("링크 안에 날짜·'새글' 표지가 섞인 제목(권익위 형태)�
   assert.equal(r[0].title, "국민권익위원회 청년정책 자문단 공개모집");
   assert.equal(r[0].date, "2026-11-27");
 });
+
+test("작은따옴표 링크(그누보드형 서울시당 게시판)와 '더보기' 잡음·최종합격 제외", () => {
+  const h = `<tr><td><a href='https://seoul.theminjoo.kr:443/bbs/board.php?bo_table=s2_2&amp;wr_id=1380'>[공고] 서울특별시당 청년위원회 운영위원 공개모집</a></td><td>전체관리자</td><td>2026-11-30</td></tr>
+    <tr><td><a href='board.es?list_no=9'>국민권익위원회 과장급 공모직위 선발시험 최.. New 더보기</a></td><td>2026-11-30</td></tr>`;
+  const r = extract(h, "https://seoul.theminjoo.kr/bbs/board.php?bo_table=s2_2").map(classify).filter(Boolean);
+  assert.equal(r.length, 1);
+  assert.equal(r[0].title, "[공고] 서울특별시당 청년위원회 운영위원 공개모집");
+  assert.equal(r[0].priority, "high"); assert.equal(r[0].date, "2026-11-30");
+  assert.match(r[0].url, /wr_id=1380/);
+});

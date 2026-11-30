@@ -26,7 +26,7 @@ export const SOURCES = [
 
 // 모집·공모 신호어(제목 기준). 넓게 잡고, 우선순위는 따로 매긴다.
 const WANT = /(모집|공모|선발|위촉|위원|참여단|자문단|서포터즈|기자단|평가단|패널|아카데미|교육생|수강생|특위|위원회|채용|인턴|공개모집|신청|접수|포럼|토론회|간담회|설명회|발대식|행사|통장|주민자치|주민참여예산|시험|청년)/;
-const DROP = /(합격|결과\s*(공고|발표)|면접\s*대상|당선|낙찰|입찰|부고|사과문|정정\s*공고|임명사항|사퇴\s*공고|선거인명부|경고\s*조치|선거일\s*변경|수행업체|용역|위탁\s*운영업체|본선\s*진출자)/;
+const DROP = /(최종\s*합|선발시험\s*최|합격|결과\s*(공고|발표)|면접\s*대상|당선|낙찰|입찰|부고|사과문|정정\s*공고|임명사항|사퇴\s*공고|선거인명부|경고\s*조치|선거일\s*변경|수행업체|용역|위탁\s*운영업체|본선\s*진출자)/;
 const HIGH = /(운영위원|부위원장|위원장|특보|청년위원회|청년위|전국청년|대학생위원회|민주연구원|아카데미|정책위원|자문단|참여단|주민자치|주민참여예산|통장|공개모집|배심원단|대변인|청년[^\s]*\s.*모집|청년.*(공모|참가자))/;
 
 const DATE = /(20\d{2})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})/;
@@ -47,14 +47,14 @@ export const text = (h) => String(h).replace(/<script[\s\S]*?<\/script>|<style[\
 //   글 링크: 주소에 view·post·bbs·board·article·seq·idx·no= 가 들어간 링크(메뉴 링크는 대개 여기에 걸리지 않는다)
 const ARTICLE = /(view|post|bbs|board|article|seq=|idx=|no=|list_no=|nttId|bcIdx|detail)/i;
 const NOISE = /^(새글|new|NEW|공지|첨부파일|\[?공지\]?)\s*|\s*(새글|new|NEW|첨부파일)\s*$/g;
-const clean = (t) => t.replace(DATE, "").replace(NOISE, "").replace(/\s*new\s*$/i, "").replace(/\.\.+\s*$/, "…").replace(/\s+/g, " ").trim();
+const clean = (t) => t.replace(DATE, "").replace(/\s*(new|NEW|New)?\s*더보기\s*$/, "").replace(NOISE, "").replace(/\s*new\s*$/i, "").replace(/\.\.+\s*$/, "…").replace(/\s+/g, " ").trim();
 export function extract(html, base) {
   const h = String(html), out = [], seen = new Set();
   const anchors = [...h.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)];
   anchors.forEach((m, k) => {
     const attrs = m[1], inner = text(m[2]) || (attrs.match(/title="([^"]+)"/)?.[1] ?? "");
-    const href = (attrs.match(/href="([^"]*)"/)?.[1] || "").replace(/&amp;/g, "&");
-    const onclick = attrs.match(/onclick="([^"]*)"/)?.[1] || "";
+    const href = (attrs.match(/href=(["'])(.*?)\1/)?.[2] || "").replace(/&amp;/g, "&");
+    const onclick = attrs.match(/onclick=(["'])(.*?)\1/)?.[2] || "";
     // javascript:goView(123) 같은 글 열기 함수도 글 링크로 본다(주소는 게시판 목록으로 대신)
     if (!ARTICLE.test(href) && !ARTICLE.test(onclick) && !/^javascript:\s*[\w.]+\(\s*['"]?\d/i.test(href)) return;
     const title = clean(inner);
