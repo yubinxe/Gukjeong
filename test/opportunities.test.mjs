@@ -58,3 +58,20 @@ test("핸들러: 게시판별 성공·실패를 밝히고, 중요 글을 앞에"
   await h({ method: "GET", query: { days: "99", group: "서초" } }, res);
   assert.equal(out.days, 14); assert.equal(out.sources.length, 1);
 });
+
+test("쿠키를 심고 되돌려 보내는 게시판: 쿠키를 들고 따라가 본문까지", async () => {
+  const { fetchKo } = await import("../api/_opportunities/lib.mjs");
+  let calls = 0;
+  const fake = async (url, opt) => {
+    calls++;
+    const h = new Headers();
+    if (!opt.headers.cookie) { h.append("set-cookie", "sid=abc; Path=/"); h.set("location", url); return new Response(null, { status: 302, headers: h }); }
+    assert.equal(opt.headers.cookie, "sid=abc");
+    return new Response("<ul><li><a href='v'>청년위원회 운영위원 모집</a> 2026-11-30</li></ul>", { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
+  };
+  const r = await fetchKo("https://x.kr/list", { fetchImpl: fake });
+  assert.equal(r.status, 200); assert.equal(calls, 2); assert.equal(r.finalUrl, "https://x.kr/list");
+  let n = 0;
+  const flaky = async () => { n++; if (n < 2) { const e = new TypeError("fetch failed"); e.cause = { code: "EBUSY" }; throw e; } return new Response("ok"); };
+  assert.equal((await fetchKo("https://y.kr", { fetchImpl: flaky })).status, 200, "주소 조회 일시 실패는 다시 시도");
+});

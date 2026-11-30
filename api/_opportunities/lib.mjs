@@ -93,13 +93,45 @@ export async function decode(res) {
   try { return new TextDecoder(/euc-kr|ks_c_5601|cp949/.test(cs) ? "euc-kr" : cs).decode(buf); } catch { return new TextDecoder("utf-8").decode(buf); }
 }
 
+// 쿠키를 심고 같은 주소로 되돌려 보내는 게시판(봇 확인·세션)을 위해 리다이렉트를 직접 따라가며 쿠키를 들고 간다.
+// 주소 조회 일시 실패(EBUSY·EAI_AGAIN)는 짧게 두 번 다시 시도한다.
+const UA = "gukjeong-sanghwangpan-watch/1.0 (+https://gukjeong-hannune.vercel.app/)";
+export async function fetchKo(url, { fetchImpl = fetch, timeout = 9000, maxHops = 8 } = {}) {
+  const jar = new Map();
+  const deadline = Date.now() + timeout;
+  let cur = url;
+  for (let hop = 0; hop <= maxHops; hop++) {
+    let res, err;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        res = await fetchImpl(cur, {
+          redirect: "manual",
+          headers: { "user-agent": UA, "accept": "text/html,application/xhtml+xml", "accept-language": "ko-KR,ko;q=0.9", ...(jar.size ? { cookie: [...jar].map(([k, v]) => `${k}=${v}`).join("; ") } : {}) },
+          signal: AbortSignal.timeout(Math.max(1000, deadline - Date.now())),
+        });
+        break;
+      } catch (e) {
+        err = e;
+        if (!/EBUSY|EAI_AGAIN|ECONNRESET/.test(e.cause?.code || "") || attempt === 2) throw e;
+        await new Promise((r) => setTimeout(r, 300 * (attempt + 1)));
+      }
+    }
+    if (!res) throw err;
+    for (const c of res.headers.getSetCookie?.() || []) { const [kv] = c.split(";"); const i = kv.indexOf("="); if (i > 0) jar.set(kv.slice(0, i).trim(), kv.slice(i + 1).trim()); }
+    if (res.status >= 300 && res.status < 400 && res.headers.get("location")) { cur = new URL(res.headers.get("location"), cur).href; continue; }
+    Object.defineProperty(res, "finalUrl", { value: cur });
+    return res;
+  }
+  throw new Error("리다이렉트가 끝나지 않음");
+}
+
 export async function scan(src, { fetchImpl = fetch, timeout = 9000 } = {}) {
   const t0 = Date.now();
   try {
-    const res = await fetchImpl(src.url, { headers: { "user-agent": "gukjeong-sanghwangpan-watch/1.0 (+https://gukjeong-hannune.vercel.app/)", "accept-language": "ko-KR,ko;q=0.9" }, redirect: "follow", signal: AbortSignal.timeout(timeout) });
+    const res = await fetchKo(src.url, { fetchImpl, timeout });
     if (!res.ok) return { ...src, ok: false, status: res.status, ms: Date.now() - t0, items: [] };
     const html = await decode(res);
-    const items = extract(html, res.url || src.url).map(classify).filter(Boolean).map((x) => ({ ...x, source: src.id, sourceName: src.name, group: src.group, url: x.url || src.url }));
+    const items = extract(html, res.finalUrl || res.url || src.url).map(classify).filter(Boolean).map((x) => ({ ...x, source: src.id, sourceName: src.name, group: src.group, url: x.url || src.url }));
     return { ...src, ok: true, status: res.status, ms: Date.now() - t0, bytes: html.length, items };
   } catch (e) {
     return { ...src, ok: false, status: 0, error: e.name === "TimeoutError" ? "시간 초과" : "연결 실패", ms: Date.now() - t0, items: [] };

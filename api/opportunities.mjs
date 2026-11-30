@@ -1,7 +1,7 @@
 // GET /api/opportunities?days=2            → 공식 게시판 감시 결과(최근 N일, 기본 2일, 최대 14일)
 // GET /api/opportunities?days=7&group=정당  → 묶음만
 // 아침 브리핑(예약 작업)이 해외에서 열지 못하는 한국 게시판을 대신 읽는다. 서울 리전(icn1) 배치는 vercel.json.
-import { SOURCES, scan, since, decode, text } from "./_opportunities/lib.mjs";
+import { SOURCES, scan, since, decode, text, fetchKo } from "./_opportunities/lib.mjs";
 
 export function createHandler({ sources = SOURCES, scanner = scan, now = () => Date.now() } = {}) {
   return async function handler(req, res) {
@@ -11,11 +11,11 @@ export function createHandler({ sources = SOURCES, scanner = scan, now = () => D
       const src = sources.find((s) => s.id === req.query.probe);
       if (!src) return res.status(404).json({ error: "등록되지 않은 게시판" });
       try {
-        const r = await fetch(src.url, { headers: { "user-agent": "gukjeong-sanghwangpan-watch/1.0 (+https://gukjeong-hannune.vercel.app/)" }, redirect: "follow", signal: AbortSignal.timeout(9000) });
+        const r = await fetchKo(src.url);
         const html = await decode(r);
         const links = [...html.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi)].map((m) => [text(m[2]).slice(0, 60), m[1].slice(0, 120)]).filter(([t]) => t.length > 5).slice(0, 80);
         res.setHeader("Cache-Control", "no-store");
-        return res.status(200).json({ id: src.id, status: r.status, finalUrl: r.url, bytes: html.length, region: process.env.VERCEL_REGION || null, text: text(html).slice(0, 3000), links });
+        return res.status(200).json({ id: src.id, status: r.status, finalUrl: r.finalUrl || r.url, bytes: html.length, region: process.env.VERCEL_REGION || null, text: text(html).slice(0, 3000), links });
       } catch (e) { return res.status(200).json({ id: src.id, error: e.name, message: String(e.message).slice(0, 200), cause: e.cause ? { code: e.cause.code, message: String(e.cause.message || '').slice(0, 300) } : null, region: process.env.VERCEL_REGION || null }); }
     }
     const days = Math.min(14, Math.max(0, Number.parseInt(req.query?.days ?? "2", 10) || 2));
