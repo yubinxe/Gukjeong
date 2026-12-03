@@ -32,7 +32,7 @@ export async function getBriefing({ fetchImpl = fetch, now = () => new Date() } 
   if (briefMemo && t - briefMemo.at < BRIEF_TTL) return briefMemo.value;
   briefInflight ??= (async () => {
     try {
-      const r = await fetchImpl(sourceUrl(), { signal: AbortSignal.timeout(9000), headers: { accept: "application/json" } });
+      const r = await fetchImpl(sourceUrl(), { signal: AbortSignal.timeout(25000), headers: { accept: "application/json" } });
       if (!r.ok) throw new Error(`원천 응답 ${r.status}`);
       const value = composeBriefing(await r.json(), now());
       briefMemo = { at: t, value };
