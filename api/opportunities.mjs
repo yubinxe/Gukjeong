@@ -3,11 +3,11 @@
 // 아침 브리핑(예약 작업)이 해외에서 열지 못하는 한국 게시판을 대신 읽는다. 서울 리전(icn1) 배치는 vercel.json.
 import { SOURCES, scan, since, decode, text, fetchKo } from "./_opportunities/lib.mjs";
 
-export function createHandler({ sources = SOURCES, scanner = scan, now = () => Date.now() } = {}) {
+export function createHandler({ sources = SOURCES, scanner = scan, now = () => Date.now(), probe = process.env.GK_PROBE === "1" } = {}) {
   return async function handler(req, res) {
     if (req.method !== "GET") { res.setHeader("Allow", "GET"); return res.status(405).json({ error: "읽기 전용" }); }
-    // ?probe=<게시판 id>: 등록된 게시판만, 읽힌 글자와 링크 표본(파서 점검용 — 임의 주소는 받지 않는다)
-    if (req.query?.probe) {
+    // ?probe=<게시판 id>: 파서 점검용 진단(등록된 게시판만). 운영에서는 꺼 둔다 — 환경 변수 GK_PROBE=1 일 때만
+    if (probe && req.query?.probe) {
       const src = sources.find((s) => s.id === req.query.probe);
       if (!src) return res.status(404).json({ error: "등록되지 않은 게시판" });
       try {
