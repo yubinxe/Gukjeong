@@ -1,0 +1,76 @@
+/* 국정 상황판 · 브리핑(기회 추적) — 상아 지면 위의 우선순위 목록. 등급은 글자와 굵기로, 색은 고동(최우선) 한 가지만. */
+.bf2-page { background: var(--bg); }
+.bf2 { max-width: 1080px; margin: 0 auto; padding: 18px 20px 48px; display: grid; gap: 18px; }
+.bf2 h2, .bf2 h3, .bf2 p, .bf2 ol, .bf2 ul { margin: 0; }
+
+.bf2-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 6px 0 16px; border-bottom: 3px double var(--brass); }
+.bf2-kicker { font-size: 12px; font-weight: 700; letter-spacing: .1em; color: var(--brass); }
+.bf2-head h2 { font-family: var(--serif); font-size: 30px; line-height: 1.28; letter-spacing: -.02em; margin: 4px 0 8px; }
+.bf2-sub { font-size: 14px; line-height: 1.7; color: var(--text-2); max-width: 720px; text-wrap: pretty; }
+.bf2-status { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.bf2-status b { color: var(--text); }
+.bf2-status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex: none; }
+.bf2-status .dot.ok { background: #6f9f78; } .bf2-status .dot.warn { background: var(--brass); }
+
+.bf2-top:empty { display: none; }
+.bf2-top { border-left: 3px solid var(--brass); padding: 4px 0 4px 16px; display: grid; gap: 8px; }
+.bf2-cap { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--brass); }
+.bf2-top ol { padding-left: 1.3em; display: grid; gap: 6px; }
+.bf2-top li { font-size: 15px; line-height: 1.5; }
+.bf2-top a { color: var(--text); font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
+.bf2-top a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.bf2-top li span { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
+
+.bf2-tools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.bf2-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); background: var(--panel); }
+.bf2-seg button { height: 32px; padding: 0 11px; border: 0; border-left: 1px solid var(--line-2); background: none; color: var(--text-2); font: 600 13px/1 var(--font); cursor: pointer; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bf2-seg button:first-child { border-left: 0; }
+.bf2-seg button[aria-checked="true"] { background: var(--navy); color: var(--panel); }
+.bf2-seg button:focus-visible, .bf2-btn:focus-visible, .bf2 .ic:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
+.bf2-check { font-size: 13px; color: var(--text-2); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.bf2-btn { height: 32px; padding: 0 14px; border: 1px solid var(--navy); background: var(--navy); color: var(--panel); font: 700 13px/1 var(--font); cursor: pointer; margin-left: auto; }
+.bf2-btn:disabled { opacity: .55; cursor: progress; }
+
+.bf2-list { list-style: none; padding: 0; display: grid; }
+.bf2-it { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; gap: 4px 12px; align-items: start; padding: 14px 0; border-bottom: 1px solid var(--line-2); }
+.bf2-it .no { font-family: var(--numeral); font-variant-numeric: lining-nums; font-size: 22px; line-height: 1; color: var(--muted); padding-top: 2px; }
+.bf2-it.g-top .no { color: var(--brass); }
+.bf2-it .bd { min-width: 0; display: grid; gap: 6px; }
+.bf2-it .k { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; align-items: center; }
+.bf2-it .gr { font-weight: 700; padding: 1px 6px; border: 1px solid var(--line); color: var(--text-2); }
+.bf2-it .gr-top { background: var(--brass); border-color: var(--brass); color: var(--panel); }
+.bf2-it .gr-watch { border-color: var(--navy); color: var(--navy); }
+.bf2-it .nw { font-weight: 700; color: var(--up); }
+.bf2-it .pt { margin-left: auto; color: var(--faint); }
+.bf2-it .t { font-size: 15.5px; font-weight: 600; line-height: 1.5; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.bf2-it.g-top .t { font-weight: 700; }
+.bf2-it .t:hover { text-decoration: underline; text-underline-offset: 3px; }
+.bf2-it .act { display: flex; gap: 6px; }
+.bf2 .ic { min-width: 36px; height: 30px; padding: 0 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text-2); font: 600 12.5px/1 var(--font); cursor: pointer; }
+.bf2 .ic[aria-pressed="true"] { border-color: var(--brass); color: var(--brass); }
+.bf2-it.is-done .bd { opacity: .55; }
+.bf2-empty { padding: 24px 0; font-size: 14px; color: var(--muted); }
+
+.bf2-src { display: grid; gap: 10px; padding-top: 8px; }
+.bf2-src h3 { font-family: var(--serif); font-size: 17px; }
+.bf2-src ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+.bf2-src li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line-2); font-size: 13px; }
+.bf2-src li a { color: var(--text); text-decoration: none; }
+.bf2-src li a:hover { text-decoration: underline; }
+.bf2-src li span { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bf2-src li.bad span { color: var(--brass); }
+.bf2-note { font-size: 12px; line-height: 1.7; color: var(--muted); max-width: 900px; }
+.bf2-note a { color: var(--text-2); }
+
+@media (max-width: 760px) {
+  .bf2 { padding: 12px 16px calc(var(--tab-h, 58px) + 28px); gap: 14px; }
+  .bf2-head h2 { font-size: 23px; }
+  .bf2-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 10px; }
+  .bf2-tools::-webkit-scrollbar { display: none; }
+  .bf2-seg { flex-wrap: nowrap; flex: none; }
+  .bf2-btn { margin-left: 0; flex: none; }
+  .bf2-check { flex: none; }
+  .bf2-it { grid-template-columns: 1.8em minmax(0, 1fr); }
+  .bf2-it .act { grid-column: 2; }
+  .bf2-src ul { grid-template-columns: 1fr; }
+}

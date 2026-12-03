@@ -1,0 +1,19 @@
+{
+  "name": "gukjeong-hannune",
+  "version": "1.0.0",
+  "private": true,
+  "description": "국정 한눈에: 대통령 동정, 정책, 국회, 경제 지표를 한 화면에서 보는 국민용 대시보드",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "collect": "node scripts/collect.mjs",
+    "serve": "node scripts/serve.mjs",
+    "dev": "node scripts/serve.mjs",
+    "deploy": "npx vercel --prod",
+    "test": "node scripts/test.mjs",
+    "test:intel": "node scripts/test-intel.mjs",
+    "build:intel": "node scripts/build-intel.mjs"
+  }
+}

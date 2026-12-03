@@ -1,0 +1,10 @@
+README.md
+scripts/serve.mjs
+.claude
+work
+scripts/test.mjs
+.env*
+
+deploy-prod.bat
+scripts/build-intel.mjs
+scripts/test-intel.mjs

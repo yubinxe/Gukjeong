@@ -1,0 +1,11 @@
+{
+  "name": "국정 상황판",
+  "short_name": "국정 상황판",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#18301f",
+  "theme_color": "#18301f",
+  "lang": "ko",
+  "icons": [{ "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

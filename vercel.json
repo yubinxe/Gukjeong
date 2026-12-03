@@ -1,0 +1,64 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": [
+    "icn1"
+  ],
+  "functions": {
+    "api/dashboard.js": {
+      "maxDuration": 60,
+      "includeFiles": "data/dashboard.json"
+    },
+    "api/markets.js": {
+      "maxDuration": 15
+    },
+    "api/street.js": {
+      "maxDuration": 30,
+      "includeFiles": "data/street.json"
+    },
+    "api/global.js": {
+      "maxDuration": 60,
+      "includeFiles": "data/global.json"
+    },
+    "api/intel.js": {
+      "maxDuration": 30
+    },
+    "api/search.js": {
+      "maxDuration": 30
+    },
+    "api/realty.js": {
+      "maxDuration": 30,
+      "includeFiles": "data/realty.json"
+    },
+    "api/opportunities.mjs": {
+      "maxDuration": 30
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    }
+  ]
+}
