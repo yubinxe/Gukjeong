@@ -7,7 +7,7 @@ export const SOURCES = [
   // 정당 (더불어민주당 계열 — 유빈 님 기준). feed: 모집 글이 아니어도 당 소식으로 함께 보여 준다(민주당 섹션)
   { id: "minjoo-notice", group: "정당", name: "더불어민주당 공지", url: "https://theminjoo.kr/main/sub/news/list.php?brd=1" },
   { id: "minjoo-press", group: "정당", name: "더불어민주당 보도자료", url: "https://theminjoo.kr/main/sub/news/list.php?brd=188", feed: true },
-  { id: "minjoo-briefing", group: "정당", name: "더불어민주당 논평·브리핑", url: "https://theminjoo.kr/main/sub/news/list.php?brd=11" },
+  { id: "minjoo-briefing", group: "정당", name: "더불어민주당 논평·브리핑", url: "https://theminjoo.kr/main/sub/news/list.php?brd=11", feed: true },
   { id: "minjoo-seoul", group: "정당", name: "더불어민주당 서울시당 공지", url: "https://seoul.theminjoo.kr/bbs/board.php?bo_table=s2_2" },
   { id: "idp", group: "정당", name: "민주연구원", url: "http://idptheminjoo.kr/" },
   // 서초
