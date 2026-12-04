@@ -46,6 +46,19 @@ export function patchIndex(html) {
     html = html.replace(upd[0], `<div><dt>최종 수집</dt><dd>${upd[1]}<i class="gk-st" id="gkSt" aria-hidden="true"></i>${upd[2]}<span class="gk-new" id="gkNew" hidden></span><span class="visually-hidden" id="gkLive" aria-live="polite"></span></dd></div>`);
     changes.push("머리 상태: '최종 수집 시각 · 신규 N건 · 상태' 표시 자리");
   }
+  // 머리 정리: 날짜·시계·부제·신규 건수는 빼고 '실시간 갱신 ● 시각'만 남긴다(자동 갱신이므로 누를 필요 없음)
+  if (/<span class="brand-sub">[^<]*<\/span>/.test(html)) {
+    html = html.replace(/\s*<span class="brand-sub">[^<]*<\/span>/, "");
+    changes.push("머리: 부제 문구 제거");
+  }
+  for (const [k, what] of [["오늘", "날짜"], ["현재", "시계"]]) {
+    const a = `<div><dt>${k}</dt>`;
+    if (html.includes(a)) { html = html.replace(a, `<div hidden><dt>${k}</dt>`); changes.push(`머리 상태: ${what} 칸 숨김(자리 순서 유지)`); }
+  }
+  if (html.includes("<dt>최종 수집</dt>")) {
+    html = html.replace("<dt>최종 수집</dt>", "<dt>실시간 갱신</dt>").replace('id="refreshBtn" title="지금 다시 불러오기"', 'id="refreshBtn" title="1분마다 자동으로 새 자료를 확인합니다 · 누르면 지금 바로"');
+    changes.push("머리 상태: '최종 수집' → '실시간 갱신'(자동)");
+  }
   if (!html.includes('property="og:image"')) {
     const loc = must(/(<meta property="og:url" content="[^"]*">)/, html, "og:url 메타");
     html = html.replace(loc[1], `${loc[1]}\n<meta property="og:image" content="https://gukjeong-hannune.vercel.app/og/site.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">`);
@@ -153,6 +166,9 @@ export const APP_PATCHES = [
   { id: "noBuster", desc: "뒤에서 새로 받기에 캐시 우회(?t=) 제거 — 낡은 화면마다 서버 전체 재생성(약 20초)을 일으키지 않게",
     find: "fetchData(`/api/dashboard?t=${Date.now()}`, 55000).then((n) => { if (!n.stale && show(n)) saveDash(n); }).catch(() => {});",
     repl: "fetchData('/api/dashboard', 55000).then((n) => { if (!n.stale && show(n)) saveDash(n); }).catch(() => {}); // gk:noBuster" },
+  { id: "bgFresh", desc: "뒤에서 새로 받기 기준을 6분→2분으로(누르지 않아도 늘 최신)",
+    find: "if (refreshing || Date.now() - Date.parse(d.generatedAt) < 6 * 60 * 1000 || Date.now() - bgAt < 5 * 60 * 1000) return;",
+    repl: "if (refreshing || Date.now() - Date.parse(d.generatedAt) < 2 * 60 * 1000 || Date.now() - bgAt < 90 * 1000) return; // gk:bgFresh" },
   { id: "forceEvt", desc: "직접 새로고침도 'gk:data' 알림",
     find: "state.data = d; renderAll(); refreshQuotes(); saveDash(d); bgAt = Date.now();",
     repl: "const prev = state.data; state.data = d; (window.__gkKeep || ((f) => f()))(renderAll); refreshQuotes(); saveDash(d); bgAt = Date.now(); window.__gkLast = { d, prev }; dispatchEvent(new CustomEvent('gk:data', { detail: window.__gkLast }));" },
@@ -218,6 +234,24 @@ export const STYLE_PATCHES = [
     find: ".tk { position: absolute; top: 0; width: 1px; height: 6px; background: #6f98ae; }\n.tk-o {",
     repl: ".at-ticks .tk { position: absolute; top: 0; width: 1px; height: 6px; background: #6f98ae; }\n.at-ticks .tk-o {" },
 ];
+// api/dashboard.js: CDN 보관을 5분→1분으로. 만료 뒤에는 이전 판을 즉시 주고 뒤에서 새로 모은다(SWR) — 화면은 기다리지 않는다
+export const API_PATCHES = [
+  { id: "dashTtl", desc: "CDN 보관 5분→1분(뒤에서 새로 모음) — 1분 확인 주기와 맞춤",
+    find: "res.setHeader('Cache-Control', 'public, max-age=30, s-maxage=300, stale-while-revalidate=900');",
+    repl: "res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=900'); // gk:dashTtl" },
+];
+export function patchApi(js) {
+  const changes = [];
+  for (const p of API_PATCHES) {
+    if (js.includes(p.repl)) continue;
+    const n = js.split(p.find).length - 1;
+    if (n !== 1) throw new Error(`기준 표지를 찾지 못함: api/dashboard.js ${p.id} (${n}곳)`);
+    js = js.replace(p.find, () => p.repl);
+    changes.push(`api/dashboard.js: ${p.desc}`);
+  }
+  return { js, changes };
+}
+
 export function patchStyle(css) {
   const changes = [];
   for (const p of STYLE_PATCHES) {
@@ -249,6 +283,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const a = patchIndex(await readFile(idx, "utf8"));
   const b = patchApp(await readFile(app, "utf8"));
   const c = patchStyle(await readFile(sty, "utf8"));
+  const dashFile = join(root, "api/dashboard.js");
+  const d = patchApi(await readFile(dashFile, "utf8"));
+  c.changes.push(...d.changes);
   // 이름만 바뀌는 운영 파일: 세계 지도 복사 문구(atlas.js) · 홈 화면 앱 이름(manifest) · 스타일 머리 주석
   const named = [];
   for (const rel of ["assets/atlas.js", "manifest.webmanifest", "assets/style.css"]) {
@@ -272,6 +309,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (a.html) await writeFile(idx, a.html);
     if (b.changes.length) await writeFile(app, b.js);
     if (c.changes.length) await writeFile(sty, c.css);
+    if (d.changes.length) await writeFile(dashFile, d.js);
     for (const [f, t] of named) await writeFile(f, t);
     for (const [f, h] of pages) await writeFile(f, h);
   }

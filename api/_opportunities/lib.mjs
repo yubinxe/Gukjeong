@@ -4,29 +4,32 @@
 // 원칙: 게시판에 실제로 있는 글만. 날짜를 못 읽은 글은 date:null 로 두고 추정하지 않는다.
 
 export const SOURCES = [
-  // 정당 (더불어민주당 계열 — 유빈 님 기준)
+  // 정당 (더불어민주당 계열 — 유빈 님 기준). feed: 모집 글이 아니어도 당 소식으로 함께 보여 준다(민주당 섹션)
   { id: "minjoo-notice", group: "정당", name: "더불어민주당 공지", url: "https://theminjoo.kr/main/sub/news/list.php?brd=1" },
-  { id: "minjoo-briefing", group: "정당", name: "더불어민주당 소식", url: "https://theminjoo.kr/main/sub/news/list.php?brd=11" },
+  { id: "minjoo-press", group: "정당", name: "더불어민주당 보도자료", url: "https://theminjoo.kr/main/sub/news/list.php?brd=188", feed: true },
+  { id: "minjoo-briefing", group: "정당", name: "더불어민주당 논평·브리핑", url: "https://theminjoo.kr/main/sub/news/list.php?brd=11" },
   { id: "minjoo-seoul", group: "정당", name: "더불어민주당 서울시당 공지", url: "https://seoul.theminjoo.kr/bbs/board.php?bo_table=s2_2" },
   { id: "idp", group: "정당", name: "민주연구원", url: "http://idptheminjoo.kr/" },
   // 서초
   { id: "seocho-notice", group: "서초", name: "서초구청 공지사항", url: "https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=57" },
   { id: "seocho-council", group: "서초", name: "서초구의회 공지", url: "https://www.sdc.seoul.kr/kr/news/bbsNotice.do" },
   { id: "seocho-council-news", group: "서초", name: "서초구청 구의회소식", url: "https://www.seocho.go.kr/site/seocho/ex/bbs/internet/council/BbsCustomFList.do" },
-  // 서울·중앙·청년
+  // 서울·중앙
   { id: "smc", group: "서울", name: "서울특별시의회 공지", url: "https://www.smc.seoul.kr/board/BoardList.do?boardTypeId=1" },
-  { id: "youth-seoul", group: "청년", name: "서울청년포털", url: "https://youth.seoul.go.kr/" },
-  { id: "youthcenter", group: "청년", name: "온통청년", url: "https://www.youthcenter.go.kr/" },
   { id: "opm", group: "중앙", name: "국무조정실", url: "https://www.opm.go.kr/" },
   { id: "mois", group: "중앙", name: "행정안전부 알립니다", url: "https://www.mois.go.kr/frt/bbs/type013/commonSelectBoardList.do?bbsId=BBSMSTR_000000000006" },
   { id: "acrc", group: "중앙", name: "국민권익위원회", url: "https://www.acrc.go.kr/" },
   { id: "molit", group: "중앙", name: "국토교통부", url: "https://www.molit.go.kr/portal.do" },
   { id: "kofia-license", group: "자격", name: "금융투자협회 자격시험", url: "https://license.kofia.or.kr/" },
+  // 청년 — 서울청년포털(청년몽땅정보통)의 '모집중' 지원사업(사진·신청기간)과 서울시 청년정책. 게시판형이 아니라 전용 파서로 읽는다
+  { id: "youth-sprt", group: "청년", name: "서울청년포털 지원사업 · 모집중", url: "https://youth.seoul.go.kr/infoData/sprtInfo/list.do?key=2309150001&recordCountPerPage=24&pageIndex=1&sc_rcritCurentSitu=%EB%AA%A8%EC%A7%91%EC%A4%91", parser: "youthSprt" },
+  { id: "youth-plcy", group: "청년", name: "서울시 청년정책", url: "https://youth.seoul.go.kr/infoData/plcyInfo/ctList.do?key=2309150002", parser: "youthPlcy" },
 ];
 
 // 모집·공모 신호어(제목 기준). 넓게 잡고, 우선순위는 따로 매긴다.
 const WANT = /(모집|공모|선발|위촉|위원|참여단|자문단|서포터즈|기자단|평가단|패널|아카데미|교육생|수강생|특위|위원회|채용|인턴|공개모집|신청|접수|포럼|토론회|간담회|설명회|발대식|행사|통장|주민자치|주민참여예산|시험|청년)/;
 const DROP = /(최종\s*합|선발시험\s*최|합격|결과\s*(공고|발표)|면접\s*대상|당선|낙찰|입찰|부고|사과문|정정\s*공고|임명사항|사퇴\s*공고|선거인명부|경고\s*조치|선거일\s*변경|수행업체|용역|위탁\s*운영업체|본선\s*진출자)/;
+const OPEN = /(모집|공모|선발|위촉|참가자|참여자|신청|접수|발대식|설명회|아카데미|교육생|수강생|서포터즈|기자단|평가단|배심원)/;
 const HIGH = /(운영위원|부위원장|위원장|특보|청년위원회|청년위|전국청년|대학생위원회|민주연구원|아카데미|정책위원|자문단|참여단|주민자치|주민참여예산|통장|공개모집|배심원단|대변인|청년[^\s]*\s.*모집|청년.*(공모|참가자))/;
 
 const DATE = /(20\d{2})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})/;
@@ -70,11 +73,53 @@ export function extract(html, base) {
   return out;
 }
 
-export function classify(it) {
+export function classify(it, { feed = false } = {}) {
   if (DROP.test(it.title)) return null;
-  if (!WANT.test(it.title)) return null;
-  return { ...it, priority: HIGH.test(it.title) ? "high" : "normal" };
+  // 소식 게시판(feed)은 글이 다 들어오므로 '실제로 신청·참여할 수 있는 글'만 모집으로 본다
+  const want = feed ? OPEN.test(it.title) : WANT.test(it.title);
+  if (!want && !feed) return null;
+  return { ...it, kind: want ? "opportunity" : "news", priority: want && HIGH.test(it.title) ? "high" : "normal" };
 }
+
+// 사이트 대표 이미지(og:image) — 게시판마다 '그 기관을 대표하는 사진'으로 쓴다. 없으면 null(화면은 머리글자 표지)
+export function ogImage(html, base) {
+  const m = String(html).match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) || String(html).match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+  if (!m) return null;
+  try { const u = new URL(m[1].replace(/&amp;/g, "&"), base); return /^https?:$/.test(u.protocol) ? u.href : null; } catch { return null; }
+}
+
+// 서울청년포털 지원사업 목록(feed-item 카드): 사진·분류·모집 상태·이름
+const ent = (t) => String(t).replace(/&(#\d+|#x[0-9a-f]+|\w+);/gi, (m, e) => (e[0] === "#" ? String.fromCodePoint(e[1] === "x" ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT[e] ?? m));
+const unq = (t) => ent(text(t)).replace(/\s*\.{3,}\d*$/, "").trim(); // 목록에 &amp;lt; 처럼 두 번 감싼 글자가 섞여 있다
+export function parseYouthSprt(html, base) {
+  const out = [];
+  for (const chunk of String(html).split(/class="feed-item"/).slice(1)) {
+    const id = chunk.match(/goView\('(\d+)'\)/)?.[1];
+    const title = unq(chunk.match(/class="name[^"]*">([\s\S]*?)<\/div>/)?.[1] || "");
+    if (!id || title.length < 4) continue;
+    const img = chunk.match(/<img[^>]*\ssrc="([^"]+)"/)?.[1];
+    let image = null; try { image = img && !/atchFileSn=(&|$)/.test(img) ? new URL(img.replace(/&amp;/g, "&"), base).href : null; } catch { image = null; }
+    out.push({ id, title, url: new URL(`/infoData/sprtInfo/view.do?sprtInfoId=${id}&key=2309150001`, base).href, image,
+      cate: text(chunk.match(/class="cate">([\s\S]*?)<\/span>/)?.[1] || "") || null, state: text(chunk.match(/class="state[^"]*">([\s\S]*?)<\/span>/)?.[1] || "") || null });
+  }
+  return out;
+}
+// 상세의 '신청기간 YYYY-MM-DD ~ YYYY-MM-DD'
+export function parsePeriod(html) {
+  const m = String(html).match(/신청기간\s*<\/em>\s*(20\d{2}-\d{2}-\d{2})\s*~\s*(20\d{2}-\d{2}-\d{2})?/);
+  return m ? { start: m[1], end: m[2] || null } : null;
+}
+// 서울시 청년정책 목록: 분류 · 이름 · 한 줄 요약
+export function parseYouthPlcy(html, base) {
+  const out = [];
+  for (const m of String(html).matchAll(/<span class="bg-[a-z]+">\s*([^<]{1,20}?)\s*<\/span>\s*<div class="txt">\s*<a[^>]*goView\('(\d+)'\)[^>]*>([\s\S]*?)<\/a>\s*(?:<em[^>]*>([\s\S]*?)<\/em>)?/g)) {
+    const title = unq(m[3]);
+    if (title.length < 4) continue;
+    out.push({ id: m[2], title, cate: text(m[1]).replace(/\./g, "·"), summary: m[4] ? unq(m[4]) : null, url: new URL(`/infoData/plcyInfo/view.do?plcyBizId=${m[2]}&key=2309150002`, base).href });
+  }
+  return out;
+}
+async function pool(list, n, fn) { const out = new Array(list.length); let i = 0; await Promise.all(Array.from({ length: Math.min(n, list.length) }, async () => { while (i < list.length) { const k = i++; out[k] = await fn(list[k]); } })); return out; }
 
 // KST 기준 오늘 - days 이후 글만(날짜를 못 읽은 글은 따로 표시)
 export function since(items, days, now = Date.now()) {
@@ -129,8 +174,23 @@ export async function scan(src, { fetchImpl = fetch, timeout = 9000 } = {}) {
     const res = await fetchKo(src.url, { fetchImpl, timeout });
     if (!res.ok) return { ...src, ok: false, status: res.status, ms: Date.now() - t0, items: [] };
     const html = await decode(res);
-    const items = extract(html, res.finalUrl || res.url || src.url).map(classify).filter(Boolean).map((x) => ({ ...x, source: src.id, sourceName: src.name, group: src.group, url: x.url || src.url }));
-    return { ...src, ok: true, status: res.status, ms: Date.now() - t0, bytes: html.length, items };
+    const base = res.finalUrl || res.url || src.url;
+    const image = ogImage(html, base);
+    const tag = (x) => ({ ...x, source: src.id, sourceName: src.name, group: src.group });
+    if (src.parser === "youthSprt") {
+      const list = parseYouthSprt(html, base);
+      // 신청기간은 상세에만 있다 — 동시에 6건씩, 남은 시간 안에서만 읽고 못 읽으면 기간 없이 둔다
+      const left = () => Math.max(1500, timeout + 9000 - (Date.now() - t0));
+      const periods = await pool(list, 6, async (x) => { try { const r = await fetchKo(x.url, { fetchImpl, timeout: Math.min(6000, left()) }); return r.ok ? parsePeriod(await decode(r)) : null; } catch { return null; } });
+      const items = list.map((x, i) => tag({ kind: "youth", title: x.title, url: x.url, image: x.image, cate: x.cate, state: x.state, period: periods[i], date: periods[i]?.start || null, priority: /청년/.test(x.title) ? "high" : "normal" }));
+      return { ...src, ok: true, status: res.status, ms: Date.now() - t0, bytes: html.length, image, items };
+    }
+    if (src.parser === "youthPlcy") {
+      const items = parseYouthPlcy(html, base).map((x) => tag({ kind: "policy", title: x.title, url: x.url, cate: x.cate, summary: x.summary, date: null, priority: "normal" }));
+      return { ...src, ok: true, status: res.status, ms: Date.now() - t0, bytes: html.length, image, items };
+    }
+    const items = extract(html, base).map((x) => classify(x, { feed: !!src.feed })).filter(Boolean).map((x) => tag({ ...x, url: x.url || src.url }));
+    return { ...src, ok: true, status: res.status, ms: Date.now() - t0, bytes: html.length, image, items };
   } catch (e) {
     return { ...src, ok: false, status: 0, error: e.name === "TimeoutError" ? "시간 초과" : "연결 실패", ms: Date.now() - t0, items: [] };
   }
