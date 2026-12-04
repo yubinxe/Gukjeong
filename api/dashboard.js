@@ -14,7 +14,7 @@ export default async function handler(req, res) {
   try {
     const data = await buildDashboard(prev);
     // 기본 경로는 CDN에 5분 보관, 만료 후 15분은 이전 응답을 즉시 주며 뒤에서 새로 수집 (강제 갱신 ?t=는 매번 새로)
-    res.setHeader('Cache-Control', 'public, max-age=30, s-maxage=300, stale-while-revalidate=900');
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=900'); // gk:dashTtl
     res.status(200).json(data);
   } catch (e) {
     if (prev) {

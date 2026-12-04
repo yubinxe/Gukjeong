@@ -48,7 +48,6 @@
     <div class="brand">
       <span class="mark" aria-hidden="true"></span>
       <h1><a href="./" class="home-link" data-home title="처음 화면으로">국정 상황판</a></h1>
-      <span class="brand-sub">국정·경제를 한눈에 · 정부기관 공개 정보 연계</span>
     </div>
     <form class="search" role="search" id="searchForm">
       <label for="q" class="visually-hidden">국내·해외 기사 검색</label>
@@ -57,10 +56,10 @@
       <kbd aria-hidden="true">/</kbd>
     </form>
     <dl class="status">
-      <div><dt>오늘</dt><dd id="today">-</dd></div>
+      <div hidden><dt>오늘</dt><dd id="today">-</dd></div>
       <div hidden><dt>임기</dt><dd id="term">-</dd></div>
-      <div><dt>현재</dt><dd><span id="clock" class="tnum">--:--</span></dd></div>
-      <div><dt>최종 수집</dt><dd><button type="button" class="upd-btn" id="refreshBtn" title="지금 다시 불러오기"><i class="gk-st" id="gkSt" aria-hidden="true"></i><span id="updated">-</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/></svg></button><span class="gk-new" id="gkNew" hidden></span><span class="visually-hidden" id="gkLive" aria-live="polite"></span></dd></div>
+      <div hidden><dt>현재</dt><dd><span id="clock" class="tnum">--:--</span></dd></div>
+      <div><dt>실시간 갱신</dt><dd><button type="button" class="upd-btn" id="refreshBtn" title="1분마다 자동으로 새 자료를 확인합니다 · 누르면 지금 바로"><i class="gk-st" id="gkSt" aria-hidden="true"></i><span id="updated">-</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.5v3h-3"/></svg></button><span class="gk-new" id="gkNew" hidden></span><span class="visually-hidden" id="gkLive" aria-live="polite"></span></dd></div>
     </dl>
     <button type="button" class="search-tg" id="searchToggle" aria-label="기사 검색 열기" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/></svg></button>
     <button type="button" class="bm-tg" id="bmBtn" aria-label="저장한 기사" title="저장한 기사"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 3h9v14l-4.5-3.3L5.5 17z"/></svg><span class="bm-n" id="bmN" hidden>0</span></button>

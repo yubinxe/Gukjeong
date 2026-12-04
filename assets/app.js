@@ -692,7 +692,7 @@ function show(d) { if (!newer(d)) return false; const prev = state.data; state.d
 // 받은 자료가 6분 넘게 지났으면 화면은 그대로 두고 뒤에서 새로 수집한다 (5분에 한 번까지)
 let bgAt = 0;
 function freshenInBackground(d) {
-  if (refreshing || Date.now() - Date.parse(d.generatedAt) < 6 * 60 * 1000 || Date.now() - bgAt < 5 * 60 * 1000) return;
+  if (refreshing || Date.now() - Date.parse(d.generatedAt) < 2 * 60 * 1000 || Date.now() - bgAt < 90 * 1000) return; // gk:bgFresh
   bgAt = Date.now();
   fetchData('/api/dashboard', 55000).then((n) => { if (!n.stale && show(n)) saveDash(n); }).catch(() => {}); // gk:noBuster
 }

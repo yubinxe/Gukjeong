@@ -23,13 +23,21 @@ export function createHandler({ sources = SOURCES, scanner = scan, now = () => D
     const pick = sources.filter((s) => !group || s.group === group);
     const results = await Promise.all(pick.map((s) => scanner(s)));
     const all = results.flatMap((r) => r.items);
-    const recent = since(all, days, now()).sort((a, b) => (b.priority === "high") - (a.priority === "high") || b.date.localeCompare(a.date));
-    const undated = all.filter((x) => !x.date && x.priority === "high").slice(0, 20);
-    res.setHeader("Cache-Control", "public, s-maxage=1200, stale-while-revalidate=3600");
+    // 모집 공고(기존 목록): 청년 지원사업·정책·당 소식은 각자 섹션으로 따로 준다
+    const board = all.filter((x) => !x.kind || x.kind === "opportunity");
+    const recent = since(board, days, now()).sort((a, b) => (b.priority === "high") - (a.priority === "high") || b.date.localeCompare(a.date));
+    const undated = board.filter((x) => !x.date && x.priority === "high").slice(0, 20);
+    const today = new Date(now() + 9 * 3600e3).toISOString().slice(0, 10);
+    // 청년 지원사업: 신청 마감이 지나지 않은 것만, 마감 가까운 순(기간을 못 읽은 것은 뒤로)
+    const youth = all.filter((x) => x.kind === "youth" && !(x.period?.end && x.period.end < today))
+      .sort((a, b) => (a.period?.end || "9999").localeCompare(b.period?.end || "9999"));
+    const policies = all.filter((x) => x.kind === "policy");
+    const party = since(all.filter((x) => x.group === "정당" && x.date), Math.max(days, 14), now()).sort((a, b) => b.date.localeCompare(a.date));
+    res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=3600");
     return res.status(200).json({
       generatedAt: new Date(now()).toISOString(), days, region: process.env.VERCEL_REGION || null,
-      sources: results.map(({ items, ...r }) => ({ id: r.id, group: r.group, name: r.name, url: r.url, ok: r.ok, status: r.status, error: r.error, ms: r.ms, found: items.length })),
-      items: recent, undatedHigh: undated,
+      sources: results.map(({ items, ...r }) => ({ id: r.id, group: r.group, name: r.name, url: r.url, image: r.image || null, ok: r.ok, status: r.status, error: r.error, ms: r.ms, found: items.length })),
+      items: recent, undatedHigh: undated, youth, policies, party,
     });
   };
 }
