@@ -24,13 +24,13 @@
 <!-- 사이트 공용 스타일. 이 파일이 없는 배포(저장소 미리보기 등)에서는 운영 사본을 쓴다 -->
 <link rel="stylesheet" href="/assets/style.css" onerror="this.onerror=null;this.href='https://gukjeong-hannune.vercel.app/assets/style.css'">
 <link rel="stylesheet" href="/motion/motion.css?v=1">
-<link rel="stylesheet" href="brief.css?v=1">
+<link rel="stylesheet" href="brief.css?v=2">
 <script>
   try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
 </script>
 <script type="module" src="/motion/motion.js?v=1"></script>
 <script type="module" src="/cite/auto.js?v=1"></script>
-<script type="module" src="brief.js?v=1"></script>
+<script type="module" src="brief.js?v=2"></script>
 </head>
 <body class="bf2-page">
 <a class="skip" href="#bf2-main">본문 바로가기</a>
@@ -69,12 +69,15 @@
     <div>
       <p class="bf2-kicker">브리핑</p>
       <h2>놓치면 안 되는 모집·기회</h2>
-      <p class="bf2-sub">정당·서초구·서울시·중앙부처·청년 공식 게시판을 서울에서 직접 읽어 모집·위촉·행사 공고만 모읍니다. 우선순위로 정렬하고, 지난번에 보신 뒤 새로 올라온 공고를 따로 표시합니다.</p>
+      <p class="bf2-sub">더불어민주당·서초구·서울시·중앙부처 게시판과 서울청년포털을 서울에서 직접 읽습니다. 당에서 잡을 기회, 마감이 가까운 청년 지원사업, 모든 모집 공고 순으로 정리합니다.</p>
     </div>
     <div class="bf2-status" id="bfStatus" aria-live="polite"></div>
   </header>
 
   <section class="bf2-top" id="bfTop" aria-label="오늘의 최우선 공고"></section>
+  <section class="bf3-party" id="bfParty" aria-labelledby="bfPartyH" aria-live="off"></section>
+  <section class="bf3-youth" id="bfYouth" aria-labelledby="bfYouthH" aria-live="off"></section>
+  <h3 class="bf3-h" id="bfAllH">모든 모집 공고 <span>게시판 15곳 · 우선순위 순</span></h3>
 
   <div class="bf2-tools" role="toolbar" aria-label="보기 조건">
     <div class="bf2-seg" id="bfGroup" role="radiogroup" aria-label="게시판 묶음"></div>

@@ -19,6 +19,11 @@
   .gk-new { display: none; }
 }
 @media (max-width: 400px) { .gk-ago { display: none; } .upd-btn { padding: 0 6px; } }
+/* 머리 정리: 자동 갱신이므로 새로고침 아이콘·'(N분 전)'·신규 건수·보도 집중도(첫 화면 지수와 중복)는 빼고 '실시간 갱신 ● 시각'만 */
+.upd-btn > svg, .gk-ago, .gk-new { display: none !important; }
+.views .nav-temp { display: none !important; }
+.upd-btn { cursor: default; }
+@media (max-width: 900px) and (min-width: 641px) { .status div:nth-child(4) { display: flex; } }
 
 /* ── 새 기사 표지: 머리 바로 아래 가운데, 읽는 자리를 건드리지 않는다 ── */
 .gk-pill { position: fixed; left: 50%; top: calc(var(--bar-h, 56px) + 10px); z-index: 30; transform: translate(-50%, -12px); opacity: 0; pointer-events: none;
