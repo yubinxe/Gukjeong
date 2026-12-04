@@ -3,7 +3,7 @@
 // 아침 브리핑(예약 작업)이 해외에서 열지 못하는 한국 게시판을 대신 읽는다. 서울 리전(icn1) 배치는 vercel.json.
 import { SOURCES, scan, since, decode, text, fetchKo } from "./_opportunities/lib.mjs";
 
-export function createHandler({ sources = SOURCES, scanner = scan, now = () => Date.now(), probe = process.env.GK_PROBE === "1" } = {}) {
+export function createHandler({ sources = SOURCES, scanner = scan, now = () => Date.now(), gap = () => new Promise((r) => setTimeout(r, 1500)), probe = process.env.GK_PROBE === "1" } = {}) {
   return async function handler(req, res) {
     if (req.method !== "GET") { res.setHeader("Allow", "GET"); return res.status(405).json({ error: "읽기 전용" }); }
     // ?probe=<게시판 id>: 파서 점검용 진단(등록된 게시판만). 운영에서는 꺼 둔다 — 환경 변수 GK_PROBE=1 일 때만
@@ -21,7 +21,18 @@ export function createHandler({ sources = SOURCES, scanner = scan, now = () => D
     const days = Math.min(31, Math.max(0, Number.parseInt(req.query?.days ?? "2", 10) || 2));
     const group = typeof req.query?.group === "string" ? req.query.group : null;
     const pick = sources.filter((s) => !group || s.group === group);
-    const results = await Promise.all(pick.map((s) => scanner(s)));
+    // 같은 사이트는 1.5초 간격으로 차례로(연달아 요청하면 응답이 멈춤 · theminjoo.kr 실측), 사이트끼리는 병렬
+    // 응답이 가끔 멈추는 게시판(실측 1~2초, 간헐적 무응답): 5초에 끊고 한 번 더. 함수 제한(30초) 안에서만 재시도
+    const t0 = Date.now();
+    const scanOnce = async (s) => {
+      const r = await scanner(s, { timeout: 5000 });
+      return !r.ok && r.error === "시간 초과" && Date.now() - t0 < 16000 ? scanner(s, { timeout: 5000 }) : r;
+    };
+    const byHost = new Map();
+    for (const s of pick) { const h = new URL(s.url).host; byHost.set(h, [...(byHost.get(h) || []), s]); }
+    const done = new Map();
+    await Promise.all([...byHost.values()].map(async (list) => { for (const [i, s] of list.entries()) { if (i) await gap(); done.set(s, await scanOnce(s)); } }));
+    const results = pick.map((s) => done.get(s));
     const all = results.flatMap((r) => r.items);
     // 모집 공고(기존 목록): 청년 지원사업·정책·당 소식은 각자 섹션으로 따로 준다
     const board = all.filter((x) => !x.kind || x.kind === "opportunity");
