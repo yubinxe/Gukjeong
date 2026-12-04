@@ -1,0 +1,4999 @@
+
+
+
+
+
+
+
+
+
+	
+		
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="ko-kr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+<link rel="preload" as="font" type="font/woff2" crossorigin="" href="/css/fonts/pretendard/woff2/PretendardGOV-Bold.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin="" href="/css/fonts/pretendard/woff2/PretendardGOV-Medium.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin="" href="/css/fonts/pretendard/woff2/PretendardGOV-Regular.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin="" href="/css/fonts/GmarketSans/GmarketSansMedium.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin="" href="/css/fonts/GmarketSans/GmarketSansBold.woff2">
+
+<meta name="Keywords" content="서초구, 서초구청, 서울시 서초구">
+<meta name="Description" content="서초구청 홈페이지에서 다양한 민원서비스와 소식을 확인하세요.">
+
+<meta property="og:url" content="https://www.seocho.go.kr/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="서초구청 ::오늘 행복하고 내일이 기다려지는 서초::">
+<meta property="og:image" content="https://www.seocho.go.kr/og_img.png">
+<meta property="og:description" content="서초구청 홈페이지에서 다양한 민원서비스와 소식을 확인하세요.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, minimum-scale=1.0, user-scalable=yes">
+<meta property="og:image" content="https://www.seocho.go.kr/og_img.png">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<title>공지사항-서초구청</title>
+
+
+<link rel="stylesheet" type="text/css" href="/css/seocho_2025/common.css?ver=2026112701">
+<link rel="stylesheet" type="text/css" href="/css/seocho_2025/layout.css?ver=2026112701">
+<link rel="stylesheet" type="text/css" href="/js/swiper/swiper.min.css">
+
+
+
+<!-- 서브 -->
+<link rel="stylesheet" type="text/css" href="/js/jquery-ui-1.13.2/jquery-ui.min.css" />
+<link rel="stylesheet" type="text/css" href="/css/seocho_2025/board_reaction.css?ver=2026112701">
+<link rel="stylesheet" type="text/css" href="/css/seocho_2025/contents.css?ver=2026112701">
+<link rel="stylesheet" type="text/css" href="/css/seocho_2025/sub.css?ver=2026112701">
+<!-- //서브 -->
+<script type="text/javascript" src="/js/pluginfree/js/nppfs.query-1.11.3.js"></script>
+
+
+<script type="text/javascript" src="/js/jquery-3.6.0.min.js"></script>
+<script type="text/javascript" src="/js/jquery-1.10.2/cookie/jquery.cookie.min.js"></script>
+<script src="/js/swiper/swiper.min.js"></script>
+<script src="/js/seocho_2025/common.js?ver=2026112701"></script>
+<script src="/js/seocho_2025/ui.js?ver=2026112701"></script>
+
+
+
+
+<script type="text/javascript" src="/js/jquery-ui-1.13.2/jquery-ui.seocho.js"></script>
+<script type="text/javascript" src="/js/datepicker.set.js"></script>
+
+<script type="text/javascript" src="/js/seocho_2025/common-design.js?ver=2026112701"></script>
+<script type="text/javascript" src="/js/seocho_2025/sub.js?ver=2026112701"></script>
+<script type="text/javascript" src="/js/seocho_2025/kakao.js"></script>
+<script type="text/javascript" src="/js/seocho_2025/kakao.link.js"></script>
+
+<script src="/EDotXPressHtml/js/edotxpress-html.min.js"></script> 
+<script src="/EDotXPressHtml/js/edotxpress-common.js"></script>
+<script src="/EDotXPressHtml/js/edotxpress-config-seocho.js"></script>
+
+<script type="text/javascript" src="/js/seocho_2025/jquery.bxslider.js"></script>
+
+
+
+
+<style type="text/css">
+	#minwonOm .onlyPc{display:block;}
+	#minwonOm .onlyMobile{display:none;}
+
+	@media all and (max-width:767px){
+		#minwonOm .onlyPc{display:none;}
+		#minwonOm .onlyMobile{display:block;}
+	}
+</style>
+<script type="text/javascript">
+//<![CDATA[
+	function doBbsContentFForm() {
+		$("#bcIdx").val("0");
+		$("#BbsContentFVo").attr("action", "/site/seocho/ex/bbs/Form.do").submit();
+	}
+	
+	function doBbsContentFView(bcIdx) {
+		$("#bcIdx").val(bcIdx);
+		$("#BbsContentFVo").attr("action", "/site/seocho/ex/bbs/View.do").submit();
+	}
+	
+	function doBbsContentFPag(pageIndex) {
+		$("#pageIndex").val(pageIndex);
+		$("#BbsContentFVo").attr("action", "/site/seocho/ex/bbs/List.do").submit();
+	}
+//]]>
+</script>
+
+
+
+
+
+
+
+
+
+
+
+<script type="text/javascript">
+	//<![CDATA[
+
+		function search(){
+			var query = $("#query").val();
+			if(query == '통합검색'){
+				$("#query").val('');
+			}
+			document.searchForm.action = "/jsp/search/search.jsp";
+			document.searchForm.submit();
+		}
+
+		var environmentNum = 1;
+
+		function environmentSlide() {
+
+			$("#environment"+environmentNum).fadeOut(function() {
+
+				$("#environment"+environmentNum).hide();
+
+				environmentNum++;
+
+				if(environmentNum > 3) {
+					environmentNum =1;
+				}
+				$("#environment"+environmentNum).fadeIn();
+
+				setTimeout(function() {
+					environmentSlide();
+				}, 5000);
+			});
+
+		}
+
+		function doElectorsFSearchPop() {
+			var url = "/site/seocho/ex/elect/ElectorsFSearch.do"
+			var elect_pop = window.open(url,"elect_pop","width=580,height=650, scrollbars=yes, resizable=yes, noopener");
+			elect_pop.focus();
+		}
+	//]]>
+</script>
+
+
+
+</head>
+<body>
+
+<div class="skip-nav">
+	<ul>
+		
+		
+		
+		<li><a href="#content-area">본문 바로가기</a></li>
+		
+		
+		<li><a href="#gnav">주메뉴 바로가기</a></li>
+		<li><a href="#quickLink">푸터 메뉴 바로가기</a></li>
+	</ul>
+</div>
+
+
+
+<div id="wrap">
+	<header id="header">
+		<div class="header-inner">
+			<div class="nuri-wrap">
+				<div class="inner">
+					<div class="nuri-banner">
+						<p>이 누리집은 대한민국 공식 전자정부 누리집입니다.</p>
+					</div>
+				</div>
+			</div>
+			<div class="header-top-bar" id="topBar">
+				<div class="inner">
+					<div class="top-link">
+						<ul>
+							<li class="select"><a href="https://www.seocho.go.kr">서초구청</a></li>
+							<li class="open_depth">
+								<div class="dongCenter-go dropWrap">
+									<button type="button" class="btn-open dropLabel">동주민센터 <span class="toggle">목록 열기</span></button>
+									<div class="dongCenter-list dropMenu">
+										<ul>
+											<li><a href="/site/seocho/DongMain.do?dongCode=v0">서초1동</a></li>
+											<li><a href="/site/seocho/DongMain.do?dongCode=v1">서초2동</a></li>
+											<li><a href="/site/seocho/DongMain.do?dongCode=v2">서초3동</a></li>
+											<li><a href="/site/seocho/DongMain.do?dongCode=v3">서초4동</a></li>
+											<li><a href="/site/seocho/DongMain.do?dongCode=v4">잠원동</a></li>
+											<li><a href="/site/seocho/DongMain.do?dongCode=v5">반포본동</a></li>
+											<li><a href="/site/seocho/DongMain.do?dongCode=v6">반포1동</a></li>
+											<li><a href="/site/seocho/DongMain.do?dongCode=v7">반포2동</a></li>
+											<li><a href="/site/seocho/DongMain.do?dongCode=v8">반포3동</a></li>
+											<li><a href="/site/seocho/DongMain.do?dongCode=v9">반포4동</a></li>
+											<li><a href="/site/seocho/DongMain.do?dongCode=va">방배본동</a></li>
+											<li><a href="/site/seocho/DongMain.do?dongCode=vb">방배1동</a></li>
+											<li><a href="/site/seocho/DongMain.do?dongCode=vc">방배2동</a></li>
+											<li><a href="/site/seocho/DongMain.do?dongCode=vd">방배3동</a></li>
+											<li><a href="/site/seocho/DongMain.do?dongCode=ve">방배4동</a></li>
+											<li><a href="/site/seocho/DongMain.do?dongCode=vf">양재1동</a></li>
+											<li><a href="/site/seocho/DongMain.do?dongCode=vg">양재2동</a></li>
+											<li><a href="/site/seocho/DongMain.do?dongCode=vh">내곡동</a></li>
+										</ul>
+										<button type="button" class="btn-drop-close">동주민센터 목록 닫기</button>
+									</div>
+								</div>
+							</li>
+							<li><a href="/site/sh/main.do" target="_blank" rel="noopener noreferrer" title="새창" id="health_link">보건소</a></li>
+							<li><a href="http://www.sdc.seoul.kr/kr/main.do" target="_blank" rel="noopener noreferrer" title="새창">구의회</a></li>
+							<li><a href="http://public.seocholib.or.kr/" target="_blank" rel="noopener noreferrer" title="새창">도서관</a></li>
+							<li><a href="http://land.seocho.go.kr/land/" target="_blank" rel="noopener noreferrer" title="새창">부동산포털</a></li>
+							<li><a href="https://bigdata.seocho.go.kr/public" target="_blank" rel="noopener noreferrer" title="새창">빅데이터 플랫폼</a></li>
+						</ul>
+					</div>
+					<div class="top-right">
+						<ul>
+						
+							
+							<li class="member"><a href="/site/seocho/login/Login.do">로그인</a></li>
+							<li class="member"><a href="/site/seocho/user/User_Step_01.do">회원가입</a></li>
+							
+							
+						
+							<li>
+								<div class="lang-site-go dropWrap">
+									<button type="button" class="btn-open dropLabel">language <span class="toggle">목록 열기</span></button>
+									<div class="lang-list dropMenu">
+										<ul>
+											<li><a href="/site/fe/main.do" target="_blank" rel="noopener noreferrer" title="새창열림">English</a></li>
+											<li><a href="/site/fj/main.do" target="_blank" rel="noopener noreferrer" title="새창열림">Japanese</a></li>
+											<li><a href="/site/fc/main.do" target="_blank" rel="noopener noreferrer" title="새창열림">Chinese</a></li>
+											<li><a href="/site/ff/main.do" target="_blank" rel="noopener noreferrer" title="새창열림">français</a></li>
+										</ul>
+									</div>
+								</div>
+							</li>
+							<li>
+								<div class="zoom-wrap">
+									<button type="button" class="btn_zoomIn" title="화면줌버튼 더크게">화면줌버튼 더크게</button>
+									<button type="button" class="btn_zoomOut" title="화면줌버튼 더작게">화면줌버튼 더작게</button>
+								</div>
+							</li>
+						</ul>
+					</div>
+				</div>
+				<button type="button" class="btn-scrolled">이동</button>
+			</div>
+			<div class="header-top">
+				<div class="inner">
+					<h1><a href="/site/seocho/main.do"><img src="/images/seocho_2025/layout/top_logo.svg" alt="오늘 행복하고 내일이 기다려지는 서초"></a></h1>
+					<a href="#" class="btn-allmenu">전체메뉴 <span class="toggle accessibility">열기</span></a>
+					<div class="main-search">
+						<div class="main-search-form">
+							<form id="searchForm" name="searchForm" method="post">
+								<fieldset>
+									<legend>통합검색</legend>
+									<select class="select-opt" name="collection" title="검색구분">
+										<option value="">통합검색</option>
+										<option value="menu">메뉴검색</option>
+										<option value="employees_new">업무담당</option>
+									</select>
+									<div class="main-search-keyword">
+										<input type="text" name="query" id="query" class="input-keyword" title="검색어 입력" placeholder="무엇을 찾으시나요?" onkeypress="if(event.keyCode==13) {search(); return false;}">
+										<input type="button" value="검색" class="btn-sumit" onclick="search(); return false;">
+									</div>
+								</fieldset>
+							</form>
+						</div>
+					</div>
+					<div class="top-widget">
+						<div id="weather">
+							
+							
+
+							<a href="http://cleanair.seoul.go.kr/" target="_blank" rel="noopener noreferrer" title="새창열림" class="air">
+								
+								<span class="airDesc" id="environment1"> <span class="lb">초미세먼지</span> <br> <span class="airNumber">18㎍/㎥</span> 
+								
+								
+									
+									보통
+									
+									
+								
+								
+								</span>
+								<span class="airDesc" id="environment2" style="display: none;"> <span class="lb">미세먼지</span> <br><span class="airNumber">42㎍/㎥</span> 
+								
+								
+									
+									보통
+									
+									
+								
+								
+								</span>
+								<span class="airDesc" id="environment3" style="display: none;"> <span class="lb">오존</span> <br><span class="airNumber">0.033ppm</span> 
+								
+								
+									
+									보통
+									
+									
+								
+								
+								</span>
+							</a>
+							<script type="text/javascript">
+								setTimeout(function() {
+									environmentSlide();
+								}, 5000);
+							</script>
+							<div class="i-weather">
+								<a href="http://www.weather.go.kr/weather/main.jsp" target="_blank" rel="noopener noreferrer" title="새창열림">
+								
+									
+									
+									
+									
+									
+									
+									
+									<img src="/images/seocho_2025/layout/i_cloudy.svg" alt="흐림">
+									
+									
+								
+								</a>
+							</div>
+							<a href="http://www.weather.go.kr/weather/main.jsp" target="_blank" rel="noopener noreferrer" title="새창열림" class="temp">16℃</a>
+							<div class="from">출처 : 기상청</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<nav class="gnav">
+				<div class="inner">
+					<ul id="gnav" class="gnav-dep1">
+					
+<li><a href="https://www.seocho.go.kr/site/seocho/01/10101140000002022070104.jsp" class="gnav-dep1-a"><span>종합민원</span></a>
+<div class="gnav-dep2-wrap">
+<div class="dep2-inner">
+<div class="gnav-dep2-title">
+	<strong>종합민원</strong>
+</div>
+<div class="gnav-dep2-list">
+	<ul class="gnav-dep2">
+		<li><a href="https://www.seocho.go.kr/site/seocho/01/10101140000002022070104.jsp">민원종합안내</a>
+			<ul class="gnav-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10101140000002022070104.jsp">OK민원센터안내</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/MinwonReady.do">민원대기현황</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10101020000002015070109.jsp">정부24</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10101050000002015070109.jsp">무인민원발급안내</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/calendar/CalendarFormFList.do?searchCcId=minwonOnline">민원발급 온라인 사전 예약</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10101060000002015070109.jsp">행정서비스 헌장</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10101110000002016121201.jsp">사전심사청구</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10101160100002022113004.jsp">민원 후견인제</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/civilManual/CivilManualFList.do">민원서식(사무편람)</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=443">전자민원서식</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/01/10102010100002015062503.jsp">분야별민원</a>
+			<ul class="gnav-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10102010100002015062503.jsp">여권</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10104100000002026110611.jsp">가족관계등록제도</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10102020100002015070110.jsp">교통</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/roadConst/RoadConstFList.do">도로</a></li>
+				<li><a href="https://www.seocho.go.kr/site/tax/main.do" target="_blank" title="새창" rel="noopener noreferrer">세금 알아보기</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10102040100002015070110.jsp">부동산</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10102060200002015070110.jsp">옥외광고</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10102050101002015070110.jsp">정보통신</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10102060101002015070110.jsp">환경</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/01/10103010000002015062504.jsp">상담신고센터</a>
+			<ul class="gnav-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10103010000002015062504.jsp">민원신고/제안/상담/청원</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/consult/ConsultScheduleFCalendar.do">서초OK생활자문단 무료상담</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=319">어린이집 칭찬/제안/신고</a></li>
+				<li><a href="https://www.safetyreport.go.kr/api?apiKey=321000063HFF3B6X1YANJS6SGSC" target="_blank" title="새창" rel="noopener noreferrer">안전신문고</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=371">규제입증요청</a></li>
+				<li><a href="https://www.sinmungo.go.kr/" target="_blank" title="새창" rel="noopener noreferrer">규제신문고</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10105080100002025030401.jsp">예산낭비신고센터</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10105130000002026052209.jsp">부정수급신고센터</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/01/10105010000002022122111.jsp">서초구 옴부즈만</a>
+			<ul class="gnav-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10105010000002022122111.jsp">제도소개, 옴부즈만 소개</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10105050000002022122111.jsp">옴부즈만 인사말</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10105020000002022122111.jsp">고충민원 처리절차</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=414">고충민원 신청</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=415">홍보게시판</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=421">운영상황공표</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10105060000002022122111.jsp">오시는 길</a></li>
+			</ul>
+		</li>
+	</ul>
+</div>
+</div>
+</div>
+</li>
+<li><a href="https://www.seocho.go.kr/site/seocho/ex/reservationMain/Sub_Main.do" class="gnav-dep1-a"><span>소통/참여</span></a>
+<div class="gnav-dep2-wrap">
+<div class="dep2-inner">
+<div class="gnav-dep2-title">
+	<strong>소통/참여</strong>
+</div>
+<div class="gnav-dep2-list">
+	<ul class="gnav-dep2">
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/reservationMain/Sub_Main.do">통합예약</a>
+			<ul class="gnav-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/reservation/re00401.do">행사예약</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/lecture/List.do">강좌예약</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/AiCampusList.do">서초 AI 캠퍼스</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/02/10227050100002025020505.jsp">주민 AI·디지털 리터러시 교육</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/lecture/info/InfoList.do">시니어 정보화교육</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/booth/BoothScheduleFCalendar.do?searchType=ai">서초 AI ZONE 예약</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/booth/BoothScheduleFCalendar.do?searchType=digital">서초 디지털부스 예약</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/02/10227070100002024020602.jsp">응급처치교육</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/02/10235010000002025010909.jsp">손씻기 교육기 대여</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/internetTvHome.do">서초구 인터넷 방송</a>
+			<ul class="gnav-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/internet/focus/BbsCustomFList.do">서초뉴스</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/internet/fun/BbsCustomFList.do">생생서초</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/internet/news/BbsCustomFList.do">서초구 생활정보</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/internet/council/BbsCustomFList.do">구의회소식</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/internet/culture/BbsCustomFList.do">열린문화마당</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/02/10202000000002015062504.jsp">제안</a>
+			<ul class="gnav-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=12">서리풀아이디어 제안</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10425050000002024101410.jsp" target="_blank" title="새창" rel="noopener noreferrer">주민 생활실험플랫폼</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/poll/PollListF.do?searchType=S">주민설문</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/poll/PollListF.do?searchType=V">온라인 투표</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=20">칭찬합시다</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/sms/SmsListFForm.do">SMS 문자 신청/해지</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/02/10224010000002020090910.jsp">적극행정</a>
+			<ul class="gnav-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/02/10224010000002020090910.jsp">적극행정이란?</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/02/10224020000002020090910.jsp">적극행정 지원제도</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/02/10224030000002020090910.jsp">적극행정 우수공무원 추천</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=372">적극행정 자료실</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=378">청탁금지법</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/02/10234010000002024111911.jsp">고향사랑기부제</a>
+			<ul class="gnav-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/02/10234010000002024111911.jsp">고향사랑기부제 안내</a></li>
+				<li><a href="https://ilovegohyang.go.kr/main.html" target="_blank" title="새창" rel="noopener noreferrer">기부하기</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/02/10234030000002024111911.jsp">온라인 명예의 전당</a></li>
+			</ul>
+		</li>
+	</ul>
+</div>
+</div>
+</div>
+</li>
+<li><a href="https://www.seocho.go.kr/site/seocho/openAdministrator.do" class="gnav-dep1-a"><span>공개행정</span></a>
+<div class="gnav-dep2-wrap">
+<div class="dep2-inner">
+<div class="gnav-dep2-title">
+	<strong>공개행정</strong>
+</div>
+<div class="gnav-dep2-list">
+	<ul class="gnav-dep2">
+		<li><a href="https://www.seocho.go.kr/site/seocho/03/10302010100002015071605.jsp">정보공개</a>
+			<ul class="gnav-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10302010100002015071605.jsp">행정정보 공개 안내</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/publicList/PublicListF.do">사전정보 공개 목록</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10302030000002015071605.jsp">행정정보 공개 목록</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10302040000002015071605.jsp">정보공개 청구신청</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10302050000002015071605.jsp">결재문서 공개</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10302060000002015071605.jsp">공공데이터개방</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10302070000002015081707.jsp">관련서식</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10302080000002016082209.jsp">조직정보 공개</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/03/10303010300002021110110.jsp">정책</a>
+			<ul class="gnav-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10303010300002021110110.jsp">스마트도시 비전</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=29">주요시책</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=291">정책실명제</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=377">연구용역결과</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/03/10304000000002015062504.jsp">열린재정</a>
+			<ul class="gnav-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10304010100002015070207.jsp">예산</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10304020100002015070207.jsp">결산</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=368">소통</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10304090000002015111703.jsp">세입세출공개</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=33">업무추진비 공개</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=405">상품권 구매 및 사용내역 공개</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=406">초빙강사료(강연료) 집행내역</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=407">장기근속‧퇴직(예정)자 집행내역</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/03/10304070100002015081810.jsp">공유재산</a>
+			<ul class="gnav-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10304070100002015081810.jsp">공유재산안내</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/PublicPropertyList.do">공유재산목록</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10304070300002015081810.jsp">매각절차와 방법</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10304070400002015081810.jsp">대부절차와 방법</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10305050000002024031909.jsp">유휴재산목록</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10305060000002025100210.jsp">대부재산목록</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/03/10305010100002015121602.jsp">계약/입찰</a>
+			<ul class="gnav-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10305010100002015121602.jsp">입찰현황</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10305050000002015091606.jsp">수의계약공개</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=411">우리업체 소개하기</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10305020000002015070309.jsp">대금지급알림</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10305030000002015070309.jsp">하도급계약</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=364">협상에 의한 계약</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=38">관련서식</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/03/10306000000002015062504.jsp">법령/입법예고</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=39">구정간행물</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/committee/CommitteeFList.do">위원회</a>
+			<ul class="gnav-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/committee/CommitteeFList.do">위원회현황</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/publicList/PublicSubListF.do?plIdx=PL00000001">감사활동 공개</a></li>
+	</ul>
+</div>
+</div>
+</div>
+</li>
+<li><a href="https://www.seocho.go.kr/site/seocho/gis/Gis_List.do?type1=welfare" class="gnav-dep1-a"><span>분야별정보</span></a>
+<div class="gnav-dep2-wrap">
+<div class="field-inner">
+	<ul class="gnav-dep2-field">
+		<li><a href="https://www.seocho.go.kr/site/seocho/gis/Gis_List.do?type1=welfare" class="item1">복지</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10403010000002015062601.jsp" class="item2">교육</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/CinemaHeaven.do" class="item3">문화/관광</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10405010100002015062601.jsp" class="item4">공원/체육</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10409100000002021072101.jsp" class="item5">경제</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=45" class="item6">일자리</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10411110000002021061405.jsp" class="item7">환경</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10411010000002018062003.jsp" class="item8">동물복지</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10411010600002018030711.jsp" class="item9">청소</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=362" class="item10">교통/주차</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10416010600002026012701.jsp" class="item11">도시관리</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10420210000002025012101.jsp" class="item12">재난/안전</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10415010000002015070810.jsp" class="item13">부동산</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10424011400002024021304.jsp" class="item14">지역커뮤니티</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10425010000002024091910.jsp" class="item15">스마트도시</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10426010000002025070809.jsp" class="item16">청년</a></li>
+	</ul>
+</div>
+</div>
+</li>
+<li><a href="https://www.seocho.go.kr/site/seocho/05/10501000000002015062601.jsp" class="gnav-dep1-a"><span>열린구청</span></a>
+<div class="gnav-dep2-wrap">
+<div class="dep2-inner">
+<div class="gnav-dep2-title">
+	<strong>열린구청</strong>
+</div>
+<div class="gnav-dep2-list">
+	<ul class="gnav-dep2">
+		<li><a href="https://www.seocho.go.kr/site/seocho/05/10501000000002015062601.jsp">열린구청장실</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/05/10502010000002015062601.jsp">서초구소개</a>
+			<ul class="gnav-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10502010000002015062601.jsp">연혁</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10502020000002015070810.jsp">위치/면적</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10502030000002015070810.jsp">행정구역</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10502040100002015070810.jsp">지명유래</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10502050000002015070810.jsp">상징물</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/06/10602080000002015081907.jsp">구정슬로건</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/07/10702100000002016082305.jsp">마을사업 통합슬로건</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10502060101002015070810.jsp">친선결연도시</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/05/10503010100002015062601.jsp">행정조직</a>
+			<ul class="gnav-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10503010100002015062601.jsp">행정조직도</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/group/emp2020/EmployeeList.do">직원찾기</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/05/10504010100002015062601.jsp">청사안내</a>
+			<ul class="gnav-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10504010100002015062601.jsp">구청</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10504010200002015070811.jsp">보건소</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10504010300002015070811.jsp">서초문화예술회관</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/05/10505010000002015062601.jsp">행정정보</a>
+			<ul class="gnav-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10505010000002015062601.jsp">구정기본현황</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=56">서초전자구보</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/stat/StatPopulMonthlyF.do">서초통계</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10507040000002026082709.jsp">주요 평가 결과</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=57">서초구소식</a>
+			<ul class="gnav-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=57">공지사항</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10506020000002015070811.jsp">고시/공고</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/07/10707140000002020021904.jsp">채용공고</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10506030000002015070811.jsp">입법예고</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=59">행사안내</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=60">강좌안내</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=61">보도자료</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10509080500002025101504.jsp">서초구소식지</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=69">타기관소식</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=313">카드뉴스</a></li>
+			</ul>
+		</li>
+	</ul>
+</div>
+</div>
+</div>
+</li>
+
+					</ul>
+					<a href="#" class="btn-allmenu" title="전체메뉴 열기">전체메뉴 <span class="toggle accessibility">열기</span></a>
+				</div>
+			</nav>
+		</div>
+	</header>
+	<!-- //header -->
+
+	<!-- allMenu -->
+	<div id="allMenu">
+		<div class="mobile_ver">
+			<div class="mLogin">
+				<ul class="login_link">
+				
+					
+					<li class="member"><a href="/site/seocho/login/Login.do">로그인</a></li>
+					<li class="member"><a href="/site/seocho/user/User_Step_01.do">회원가입</a></li>
+					
+					
+				
+					<li class="lang">
+						<div class="lang-site-go dropWrap">
+							<button type="button" class="btn-open dropLabel">language <span class="toggle">목록 열기</span></button>
+							<div class="lang-list dropMenu">
+								<ul>
+									<li><a href="/site/fe/main.do" target="_blank" rel="noopener noreferrer" title="새창열림">English</a></li>
+									<li><a href="/site/fj/main.do" target="_blank" rel="noopener noreferrer" title="새창열림">Japanese</a></li>
+									<li><a href="/site/fc/main.do" target="_blank" rel="noopener noreferrer" title="새창열림">Chinese</a></li>
+									<li><a href="/site/ff/main.do" target="_blank" rel="noopener noreferrer" title="새창열림">français</a></li>
+								</ul>
+							</div>
+						</div>
+					</li>
+				</ul>
+				<ul class="sns_link">
+					<li><a class="sns-fb" href="https://www.facebook.com/iloveseocho" target="_blank" rel="noopener noreferrer" title="새창">페이스북</a></li>
+					<li><a class="sns-nb" href="https://blog.naver.com/seocho88" target="_blank" rel="noopener noreferrer" title="새창">네이버블로그</a></li>
+					<li><a class="sns-ig" href="https://www.instagram.com/seocho_korea" target="_blank" rel="noopener noreferrer" title="새창">인스타그램</a></li>
+					<li><a class="sns-yt" href="https://www.youtube.com/user/SeochoCity" target="_blank" rel="noopener noreferrer" title="새창">유투브</a></li>
+					<li><a class="sns-ka" href="https://pf.kakao.com/_PWBej" target="_blank" rel="noopener noreferrer" title="새창">카카오톡</a></li>
+					<li><a class="sns-dg" href="https://www.daangn.com/kr/business-profiles/%EC%84%9C%EC%B4%88%EA%B5%AC%EC%B2%AD-cf4e144f3b744c2ebc041619f37680cd/" target="_blank" rel="noopener noreferrer" title="새창">당근마켓</a></li>
+				</ul>
+				<a href="#" class="btn-allmenu-close">전체메뉴 닫기</a>
+			</div>
+		</div>
+		<h2 class="blind">전체메뉴</h2>
+		<div class="allmenu-top">
+			<div class="allmenu-inner">
+				<div class="logo"><img src="/images/seocho_2025/layout/top_logo.svg" alt="오늘 행복하고 내일이 기다려지는 서초"></div>
+				<a href="#" class="btn-allmenu-close">전체메뉴 닫기</a>
+			</div>
+		</div>
+		<nav class="allmenu-nav">
+			<div class="allmenu-inner">
+				<!-- 전체메뉴 시작 -->
+				<ul class="all-dep1">
+				
+<li id="sortOrder1010000000000"><a href="https://www.seocho.go.kr/site/seocho/01/10101140000002022070104.jsp">종합민원</a>
+	<ul class="all-dep2">
+		<li><a href="https://www.seocho.go.kr/site/seocho/01/10101140000002022070104.jsp">민원종합안내</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10101140000002022070104.jsp" class="direct">OK민원센터안내</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/MinwonReady.do">민원대기현황</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/MinwonReady.do" class="direct">OK민원센터</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/DongMinwonReady.do" class="direct">동주민센터</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10101020000002015070109.jsp" class="direct">정부24</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10101050000002015070109.jsp" class="direct">무인민원발급안내</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/calendar/CalendarFormFList.do?searchCcId=minwonOnline" class="direct">민원발급 온라인 사전 예약</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10101060000002015070109.jsp" class="direct">행정서비스 헌장</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10101110000002016121201.jsp" class="direct">사전심사청구</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10101160100002022113004.jsp">민원 후견인제</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10101160100002022113004.jsp" class="direct">안내</a></li>
+					</ul>
+				</li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/civilManual/CivilManualFList.do" class="direct">민원서식(사무편람)</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=443" class="direct">전자민원서식</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/01/10102010100002015062503.jsp">분야별민원</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10102010100002015062503.jsp">여권</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10102010100002015062503.jsp" class="direct">여권개요</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10102010200002015070109.jsp" class="direct">여권발급수수료</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10102010300002015070110.jsp" class="direct">여권발급신청</a></li>
+						<li><a href="https://www.passport.go.kr/home/kor/contents.do?menuPos=15" target="_blank" title="새창" rel="noopener noreferrer">긴급 여권</a></li>
+						<li><a href="https://www.passport.go.kr/home/kor/contents.do?menuPos=11" target="_blank" title="새창" rel="noopener noreferrer">온라인 여권 재발급</a></li>
+						<li><a href="https://www.passport.go.kr/home/kor/contents.do?menuPos=32" target="_blank" title="새창" rel="noopener noreferrer">여권사진규정</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10102010500002015070110.jsp" class="direct">여권의교부</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10102010600002015070110.jsp" class="direct">서울시 타구청 여권과</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10102010700002015070110.jsp" class="direct">해외안전여행</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10102010800002015070110.jsp" class="direct">미국비자면제프로그램</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10104100000002026110611.jsp" class="direct">가족관계등록제도</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10102020100002015070110.jsp">교통</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10102020100002015070110.jsp" class="direct">자동차등록민원</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10102020200002015070110.jsp" class="direct">불법주정차단속</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10102020500002015070110.jsp" class="direct">거주자우선주차</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10102020600002015070110.jsp" class="direct">주정차위반단속조회</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/roadConst/RoadConstFList.do">도로</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/roadConst/RoadConstFList.do" class="direct">도로굴착공사 조회</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10102020900002015070110.jsp" class="direct">노점신고센터</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/tax/main.do" target="_blank" title="새창" rel="noopener noreferrer">세금 알아보기</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10102040100002015070110.jsp">부동산</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10102040100002015070110.jsp" class="direct">부동산민원발급</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10102040200002015070110.jsp" class="direct">부동산공시가격확인</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10102060200002015070110.jsp">옥외광고</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10102060200002015070110.jsp" class="direct">LED전자게시대 예약</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10102050101002015070110.jsp">정보통신</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10102050101002015070110.jsp">정보통신공사</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10104070200002025081410.jsp" class="direct">정보통신설비 유지보수·관리자 선임 신고</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10102060101002015070110.jsp">환경</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10102060101002015070110.jsp">지하수처리</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10103070301002018030701.jsp">대형폐기물처리</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/selfchk/SelfchkListF.do" class="direct">의료폐기물자율점검</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10102060500002015070110.jsp" class="direct">환경신문고</a></li>
+					</ul>
+				</li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/01/10103010000002015062504.jsp">상담신고센터</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10103010000002015062504.jsp" class="direct">민원신고/제안/상담/청원</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/consult/ConsultScheduleFCalendar.do">서초OK생활자문단 무료상담</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/consult/ConsultScheduleFCalendar.do?searchCsuType=V" class="direct">방문상담</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/consult/ConsultScheduleFCalendar.do?searchCsuType=C" class="direct">전화상담</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/consult/ConsultUserFList.do" class="direct">온라인(서면)상담</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=319" class="direct">어린이집 칭찬/제안/신고</a></li>
+				<li><a href="https://www.safetyreport.go.kr/api?apiKey=321000063HFF3B6X1YANJS6SGSC" target="_blank" title="새창" rel="noopener noreferrer">안전신문고</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=371" class="direct">규제입증요청</a></li>
+				<li><a href="https://www.sinmungo.go.kr/" target="_blank" title="새창" rel="noopener noreferrer">규제신문고</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10105080100002025030401.jsp">예산낭비신고센터</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10105080100002025030401.jsp" class="direct">예산낭비신고제도</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=460" class="direct">예산낭비(절감)사례</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10105130000002026052209.jsp" class="direct">부정수급신고센터</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/01/10105010000002022122111.jsp">서초구 옴부즈만</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10105010000002022122111.jsp" class="direct">제도소개, 옴부즈만 소개</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10105050000002022122111.jsp" class="direct">옴부즈만 인사말</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10105020000002022122111.jsp" class="direct">고충민원 처리절차</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=414" class="direct">고충민원 신청</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=415" class="direct">홍보게시판</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=421" class="direct">운영상황공표</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/01/10105060000002022122111.jsp" class="direct">오시는 길</a></li>
+			</ul>
+		</li>
+	</ul>
+</li>
+<li id="sortOrder1020000000000"><a href="https://www.seocho.go.kr/site/seocho/ex/reservationMain/Sub_Main.do">소통/참여</a>
+	<ul class="all-dep2">
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/reservationMain/Sub_Main.do" class="direct">통합예약</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/reservation/re00401.do" class="direct">행사예약</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/lecture/List.do" class="direct">강좌예약</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/AiCampusList.do" class="direct">서초 AI 캠퍼스</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/02/10227050100002025020505.jsp">주민 AI·디지털 리터러시 교육</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/02/10227050100002025020505.jsp" class="direct">주민 AI·디지털 리터러시 교육 소개</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/DigitalEduList.do" class="direct">주민 AI·디지털 리터러시 교육 예약</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=459" class="direct">주민 AI·디지털 리터러시 교육 공지사항</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/lecture/info/InfoList.do" class="direct">시니어 정보화교육</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/booth/BoothScheduleFCalendar.do?searchType=ai" class="direct">서초 AI ZONE 예약</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/booth/BoothScheduleFCalendar.do?searchType=digital" class="direct">서초 디지털부스 예약</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/02/10227070100002024020602.jsp">응급처치교육</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/02/10227070100002024020602.jsp" class="direct">응급처치 상설교육 소개</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/FirstAidEduList.do" class="direct">응급처치 상설교육 예약하기</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=440" class="direct">응급처치 상설교육 게시판</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/02/10235010000002025010909.jsp">손씻기 교육기 대여</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/02/10235010000002025010909.jsp" class="direct">손씻기 교육기 대여 안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/HandWashingList.do" class="direct">손씻기 교육기 대여 예약하기</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=458" class="direct">손씻기 교육기 대여 게시판</a></li>
+					</ul>
+				</li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/internetTvHome.do" class="direct">서초구 인터넷 방송</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/internet/focus/BbsCustomFList.do" class="direct">서초뉴스</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/internet/fun/BbsCustomFList.do" class="direct">생생서초</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/internet/news/BbsCustomFList.do" class="direct">서초구 생활정보</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/internet/council/BbsCustomFList.do" class="direct">구의회소식</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/internet/culture/BbsCustomFList.do" class="direct">열린문화마당</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/02/10202000000002015062504.jsp" class="direct">제안</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=12" class="direct">서리풀아이디어 제안</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10425050000002024101410.jsp" target="_blank" title="새창" rel="noopener noreferrer">주민 생활실험플랫폼</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/poll/PollListF.do?searchType=S" class="direct">주민설문</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/poll/PollListF.do?searchType=V" class="direct">온라인 투표</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=20" class="direct">칭찬합시다</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/sms/SmsListFForm.do" class="direct">SMS 문자 신청/해지</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/02/10224010000002020090910.jsp">적극행정</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/02/10224010000002020090910.jsp" class="direct">적극행정이란?</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/02/10224020000002020090910.jsp" class="direct">적극행정 지원제도</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/02/10224030000002020090910.jsp" class="direct">적극행정 우수공무원 추천</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=372" class="direct">적극행정 자료실</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=378" class="direct">청탁금지법</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/02/10234010000002024111911.jsp">고향사랑기부제</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/02/10234010000002024111911.jsp" class="direct">고향사랑기부제 안내</a></li>
+				<li><a href="https://ilovegohyang.go.kr/main.html" target="_blank" title="새창" rel="noopener noreferrer">기부하기</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/02/10234030000002024111911.jsp" class="direct">온라인 명예의 전당</a></li>
+			</ul>
+		</li>
+	</ul>
+</li>
+<li id="sortOrder1030000000000"><a href="https://www.seocho.go.kr/site/seocho/openAdministrator.do" class="direct">공개행정</a>
+	<ul class="all-dep2">
+		<li><a href="https://www.seocho.go.kr/site/seocho/03/10302010100002015071605.jsp">정보공개</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10302010100002015071605.jsp">행정정보 공개 안내</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/03/10302010100002015071605.jsp" class="direct">행정정보 공개 제도란?</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/03/10302010200002015071605.jsp" class="direct">정보 공개 공공기관</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/03/10302010300002015071605.jsp" class="direct">청구권자와 대상정보</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/03/10302010400002015071605.jsp" class="direct">정보공개 처리 절차</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/03/10302010500002015071605.jsp" class="direct">정보공개방법</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/03/10302010600002015071605.jsp" class="direct">청구인과 공공기관의 의무</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/03/10302010700002015071605.jsp" class="direct">비공개 대상정보 세부기준</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/03/10302010800002015071605.jsp" class="direct">정보공개 불복 구제 절차</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/03/10302010900002015071605.jsp" class="direct">수수료 / 우리구 접수처</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/publicList/PublicListF.do" class="direct">사전정보 공개 목록</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10302030000002015071605.jsp" class="direct">행정정보 공개 목록</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10302040000002015071605.jsp" class="direct">정보공개 청구신청</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10302050000002015071605.jsp" class="direct">결재문서 공개</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10302060000002015071605.jsp" class="direct">공공데이터개방</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=391" class="direct">공공데이터 상시 수요조사</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10302070000002015081707.jsp" class="direct">관련서식</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10302080000002016082209.jsp" class="direct">조직정보 공개</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/03/10303010300002021110110.jsp">정책</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10303010300002021110110.jsp" class="direct">스마트도시 비전</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=29">주요시책</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=29" class="direct">주요업무계획</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/03/10303010300002015071605.jsp" class="direct">서초중장기발전종합계획</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=291" class="direct">정책실명제</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=377" class="direct">연구용역결과</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/03/10304000000002015062504.jsp" class="direct">열린재정</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10304010100002015070207.jsp">예산</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/03/10304010100002015070207.jsp" class="direct">예산 현황</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/03/10304010200002015070207.jsp" class="direct">재정전망</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=31" class="direct">예산</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/03/10304030000002015070207.jsp" class="direct">재정공시</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10304020100002015070207.jsp">결산</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/03/10304020100002015070207.jsp" class="direct">결산의 의의</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/03/10304020200002015070207.jsp" class="direct">결산현황</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=32" class="direct">결산서</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/03/10304060100002015081810.jsp">복식부기제도안내</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=368">소통</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=368">주민참여예산</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=281" class="direct">예산집행실명제</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/03/10304050400002016022511.jsp" class="direct">서초구살림살이 궁금해요</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10304090000002015111703.jsp" class="direct">세입세출공개</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=33" class="direct">업무추진비 공개</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=405" class="direct">상품권 구매 및 사용내역 공개</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=406" class="direct">초빙강사료(강연료) 집행내역</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=407" class="direct">장기근속‧퇴직(예정)자 집행내역</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/03/10304070100002015081810.jsp">공유재산</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10304070100002015081810.jsp" class="direct">공유재산안내</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/PublicPropertyList.do" class="direct">공유재산목록</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10304070300002015081810.jsp" class="direct">매각절차와 방법</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10304070400002015081810.jsp" class="direct">대부절차와 방법</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10305050000002024031909.jsp" class="direct">유휴재산목록</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10305060000002025100210.jsp" class="direct">대부재산목록</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/03/10305010100002015121602.jsp">계약/입찰</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10305010100002015121602.jsp">입찰현황</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/03/10305010100002015121602.jsp" class="direct">서초구</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/03/10305010200002015121602.jsp" class="direct">서초구보건소</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10305050000002015091606.jsp" class="direct">수의계약공개</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=411" class="direct">우리업체 소개하기</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10305020000002015070309.jsp" class="direct">대금지급알림</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/03/10305030000002015070309.jsp" class="direct">하도급계약</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=364" class="direct">협상에 의한 계약</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=38" class="direct">관련서식</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/03/10306000000002015062504.jsp" class="direct">법령/입법예고</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=39" class="direct">구정간행물</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/committee/CommitteeFList.do">위원회</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/committee/CommitteeFList.do" class="direct">위원회현황</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/publicList/PublicSubListF.do?plIdx=PL00000001">감사활동 공개</a></li>
+	</ul>
+</li>
+<li id="sortOrder1040000000000"><a href="https://www.seocho.go.kr/site/seocho/gis/Gis_List.do?type1=welfare">분야별정보</a>
+	<ul class="all-dep2">
+		<li><a href="https://www.seocho.go.kr/site/seocho/gis/Gis_List.do?type1=welfare">복지</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/gis/Gis_List.do?type1=welfare">복지시설현황</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/gis/Gis_List.do?type1=welfare" class="direct">주요복지시설안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10401010000002015062601.jsp" class="direct">종합사회복지관</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10401020000002015070605.jsp" class="direct">아동청소년시설</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403030703002022042105.jsp">어르신시설</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10401050000002015070605.jsp" class="direct">장애인시설</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402011200002017052302.jsp" class="direct">서초구 보훈회관</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402011400002019061811.jsp" class="direct">1인가구 지원센터</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=390">나눔현황</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=390" class="direct">서초 GiveOn : 기부하고 찍고 나누고! </a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402090100002015070710.jsp" class="direct">사랑의 PC</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10403230100002021110501.jsp">통합돌봄</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403230100002021110501.jsp" class="direct">통합돌봄 사업안내</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=333" class="direct">서초복지factory</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10403081900002024123110.jsp">영유아복지</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403081900002024123110.jsp" class="direct">한 눈에 보는 통합 육아정보</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/mat/MatSupportFView.do" class="direct">다자녀가정 실내 바닥매트 지원 신청</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/parental/ParentalLeaveFList.do" class="direct">아빠육아휴직장려금 신청</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402010101002015062601.jsp">신생아출산지원</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402010200002015070605.jsp" class="direct">영유아지원</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402010302002015070605.jsp" class="direct">서초아이돌보미·손주돌보미 지원</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402010301002015070605.jsp" class="direct">성평등가족부아이돌보미 지원</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403071500002022010705.jsp" class="direct">부모급여 지원</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402010400002015070605.jsp" class="direct">가정양육수당 지원</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402031200002020010909.jsp" class="direct">아동수당 지원</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402010500002015070605.jsp" class="direct">다둥이행복카드</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403081800002024022604.jsp" class="direct">아빠육아활성화지원</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402010600002015070605.jsp" class="direct">어린이집이용안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403082000002024123110.jsp" class="direct">함께키움 공동육아</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403082100002024123110.jsp" class="direct">서초형 공유‧모범어린이집</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402010800002015070605.jsp" class="direct">관련법률</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10402070101002021031002.jsp">아동청소년복지</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402070101002021031002.jsp">아동친화도시</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402020200002015070605.jsp" class="direct">청소년헌장</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402020302002015070606.jsp">청소년건전육성프로그램</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402020401002015070606.jsp">청소년보호</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=404">어려운청소년생활안정지원</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402020600002015070606.jsp" class="direct">꿈나래통장</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402040700002017062105.jsp" class="direct">구립우면산독서실</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403080900002022012510.jsp" class="direct">디딤씨앗통장</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=412" class="direct">기아 프렌토링</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10403100700002026091509.jsp">어르신복지</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403100700002026091509.jsp" class="direct">어르신 대중교통비 지원사업</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402030100002015070710.jsp" class="direct">재가노인복지사업</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402030200002015070710.jsp" class="direct">노인무료급식사업</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402030300002015070710.jsp" class="direct">노인일자리사업</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402030400002015070710.jsp" class="direct">기초연금</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402030501002015081802.jsp">노인건강</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403100600002025080104.jsp" class="direct">경로당(노인여가복지시설) 설치 안내</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10402070700002017042510.jsp">여성복지</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402070700002017042510.jsp" class="direct">한눈에 보는 여성·가족시설</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402040100002015070710.jsp" class="direct">성 주류화 현황</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402040200002015070710.jsp" class="direct">여성친화도시 조성</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402040300002015070710.jsp" class="direct">여성특성화 사업</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402040400002015081802.jsp" class="direct">양성평등주간행사</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402040500002015081802.jsp" class="direct">양성평등기금</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402040600002015081802.jsp" class="direct">폭력피해여성지원</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10402050101002015070710.jsp">장애인복지</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402050101002015070710.jsp">기관별복지시책</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402050200002015070710.jsp" class="direct">장애인등록안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402050300002015070710.jsp" class="direct">장애인판정지침</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402050400002015070710.jsp" class="direct">발달재활서비스</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402050500002015070710.jsp" class="direct">장애수당</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402050600002015070710.jsp" class="direct">장애아동수당</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402050800002015070710.jsp" class="direct">장애인자동차표지</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402050900002015070710.jsp" class="direct">통행료감면안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402051000002015070710.jsp" class="direct">장애인자립자금대여</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/WheelChairList.do">장애인보조기기</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402051200002015070710.jsp" class="direct">장애인 특별공급 기관추천</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402061300002015082504.jsp" class="direct">장애인가정 출산비용 지원</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10402160000002019061803.jsp" class="direct">1인가구</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402090300002019061803.jsp" class="direct">서리풀 뚝딱이</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402090400002019061803.jsp" class="direct">서리풀 보디가드</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402090500002019061803.jsp" class="direct">서리풀 문안인사</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402090600002019061803.jsp" class="direct">서리풀 카운슬러</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403131300002022052305.jsp" class="direct">싱글 익스프레스(이사지원)</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10402060101002015070710.jsp">저소득주민</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402060101002015070710.jsp">기초생활보장</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402060200002015070710.jsp" class="direct">한부모가정</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402090800002016101209.jsp" class="direct">차상위지원</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402060400002015070710.jsp" class="direct">가사간병 방문지원 사업</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402090601002016101209.jsp">긴급지원</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403140708002022070603.jsp">자산형성지원사업</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402060701002015070710.jsp" class="direct">1:1결연사업</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402060501002015070710.jsp" class="direct">푸드마켓</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10402070200002015070710.jsp">주거복지</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402070200002015070710.jsp" class="direct">주거지원</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10402070400002015070801.jsp" class="direct">서울형 주택바우처</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10403080901002021091409.jsp">아동보호대응센터</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403080901002021091409.jsp" class="direct">기관소개</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403080902002021091409.jsp" class="direct">프로그램안내</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10403031501002021100601.jsp">서초 아이발달센터</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403031501002021100601.jsp" class="direct">아이발달지원센터</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403031502002021100601.jsp" class="direct">프로그램 이용안내</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.liveinkorea.kr" target="_blank" title="새창" rel="noopener noreferrer">다문화가족지원</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10403010000002015062601.jsp">교육</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10403010000002015062601.jsp" class="direct">교육 문화강좌 신청</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/gis/Gis_List.do?type1=edu" class="direct">교육시설 안내</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10403080000002015102905.jsp" class="direct">서초구 평생학습관(서초·방배)</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10403030100002015070710.jsp">시니어 정보화교육</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403030100002015070710.jsp" class="direct">소개</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403030200002015070710.jsp" class="direct">교육과정</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403030300002015070710.jsp" class="direct">교육접수</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=361" class="direct">동영상 강의</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10403050100002015081101.jsp">자치회관</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403050100002015081101.jsp" class="direct">자치회관 안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403050400002015081101.jsp" class="direct">자치회관 현황</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10403070100002015081112.jsp">평생교육 전문 강사뱅크</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403070100002015081112.jsp" class="direct">소개</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/teacher/teacher.do" class="direct">강사등록</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/teacher/teacher_List.do" class="direct">강사검색</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=363" class="direct">평생교육 소통마당</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10403080100002019030605.jsp">서초교육협력특화지구 사업</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403080100002019030605.jsp" class="direct">서초교육협력특화지구란?</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403080200002019030605.jsp" class="direct">서초교육협력특화지구 사업 안내</a></li>
+						<li><a href="https://seochoedu.or.kr/seochoFuture/index.do">서초교육협력특화지구 홈페이지</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403080500002019030605.jsp" class="direct">서초런TV YouTube 채널</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10404100000002022040110.jsp" class="direct">서초다산장학재단</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10404120000002025082503.jsp" class="direct">서초 낮은울타리 평생학습센터</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10404130000002026012010.jsp" class="direct">서초구 교육지원센터</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/CinemaHeaven.do">문화/관광</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/CinemaHeaven.do" class="direct">서초문화·행사달력</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10404090000002016012109.jsp" class="direct">서초 바람의 언덕</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10405061700002023090511.jsp">행사</a>
+					<ul class="all-dep4">
+						<li><a href="https://seoripul.org/" target="_blank" title="새창" rel="noopener noreferrer">서리풀페스티벌</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405061700002023090511.jsp" class="direct">서울악기거리축제</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404010400002015070703.jsp" class="direct">서초골 문화예술축제</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404010600002015070703.jsp" class="direct">반포서래 한불음악축제</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404010500002015070703.jsp" class="direct">정월대보름 달맞이 축제</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404010700002015071503.jsp" class="direct">벚꽃과함께하는 주민축제</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404021000002016052704.jsp" class="direct">잠원나루축제</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=327">공연</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=294">서초금요음악회</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=327" class="direct">찾아가는 청년예술인 콘서트</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=461" class="direct">서리풀 악동(樂童) 문화공연</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404010200002015070702.jsp" class="direct">구립여성합창단</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=385" class="direct">클래식 다방 (클래식을 다양한 방식으로 즐기다)</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404070600002021031910.jsp" class="direct">서초실내악축제</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=417" class="direct">정오의 클래식디저트</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10404020100002015070703.jsp">문화시설</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404020100002015070703.jsp" class="direct">매헌윤봉길의사기념관</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404020200002015070703.jsp" class="direct">박물관</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404020300002015070703.jsp" class="direct">국립중앙도서관</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404020400002015070703.jsp" class="direct">디지털도서관</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404020500002015070703.jsp" class="direct">대한민국예술원</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404020600002015070703.jsp" class="direct">국립국악원</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404020700002015070703.jsp" class="direct">예술의전당</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404020800002015070703.jsp" class="direct">외교사료관</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404021000002015070703.jsp" class="direct">영화관</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404021100002015070703.jsp" class="direct">전시장/미술관</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404021200002015070703.jsp" class="direct">문화원/공연장</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404021300002015070703.jsp" class="direct">반포대교 달빛무지개분수</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10404160000002017101702.jsp" class="direct">숙박시설, 야영장</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10404021401002015070703.jsp">서초문화예술회관</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404021401002015070703.jsp" class="direct">서초문화예술회관 소개</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404021402002015070703.jsp" class="direct">대관 안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/artCenter/ArtCenterCalendarF.do?searchType=A">대관 신청</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=294" class="direct">서초금요음악회</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=296" class="direct">수요시네마</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10404100100002020120301.jsp">서초음악문화지구</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404100100002020120301.jsp" class="direct">서초음악문화지구 소개</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405110400002021060909.jsp" class="direct">서리풀악기거리 문화지도</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404100200002020120301.jsp" class="direct">서리풀청년아트센터</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404090100002019032703.jsp">서리풀청년아트갤러리</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405130600002024112209.jsp" class="direct">서리풀아트스튜디오</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10405350000002026060909.jsp" class="direct">서초문화포털</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10404030000002015070703.jsp" class="direct">서초휴양소</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10404090100002017113004.jsp">서초관광홍보물</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404090100002017113004.jsp" class="direct">쉼과 낭만 서초 관광안내지도</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405180800002024022803.jsp" class="direct">서초 관광 가이드북</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405180900002025111103.jsp" class="direct">고터·세빛 관광특구 안내지도</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10404081300002017101702.jsp">서초구 관광코스</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404081300002017101702.jsp" class="direct">주요 관광지 소개</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404050800002016070409.jsp" class="direct">1코스. 예술의전당/악기거리</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404040200002015070703.jsp" class="direct">2코스. 삼성타운/강남지하쇼핑센터</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404040300002015070703.jsp" class="direct">3코스. 반포 고투몰/서래마을</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404040500002015070703.jsp" class="direct">4코스. 달빛무지개분수/세빛섬</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404040400002015070703.jsp" class="direct">5코스. 방배동카페거리/방배사이길</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404040100002015070703.jsp" class="direct">6코스. 연인의거리/매헌시민의숲</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404081200002017101702.jsp" class="direct">서초 도보투어</a></li>
+					</ul>
+				</li>
+				<li><a href="https://seocho.dadora.kr/" target="_blank" title="새창" rel="noopener noreferrer">스마트관광 전자지도</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10404050101002015070703.jsp">국가유산</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404050101002015070703.jsp">문화유산</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404130204002018030802.jsp">무형유산</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404050401002015070703.jsp">자연유산</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404050402002015072702.jsp">서울시 기념물</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404050501002015070703.jsp">사적</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10404060100002015070703.jsp">역사문화유적지</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404060100002015070703.jsp" class="direct">서초권</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404060200002015070703.jsp" class="direct">잠원,반포권</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404060300002015070703.jsp" class="direct">방배권</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404060400002015070703.jsp" class="direct">양재,내곡권</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10404070100002015070703.jsp">향토문화</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404070100002015070703.jsp" class="direct">향토자료</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405240300002026020901.jsp" class="direct">향토유산</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404070200002015070703.jsp" class="direct">우면두레</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10404080100002015111904.jsp">호주 퍼스시 스터디투어 프로그램</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404080100002015111904.jsp" class="direct">프로그램개요</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404080200002015111904.jsp" class="direct">참가자 모집</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10404080300002015111904.jsp" class="direct">추진내용</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10404100000002016071104.jsp" class="direct">서래글로벌빌리지센터</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10403040100002015081101.jsp">도서관</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10403040100002015081101.jsp" class="direct">서초구립도서관</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=312" class="direct">서초시네마천국</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10405320000002025052009.jsp" class="direct">하벨 벤치</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10405340000002026041710.jsp" class="direct">더 기프트 : 러브 유니버스 인 서초</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10405010100002015062601.jsp">공원/체육</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10405010100002015062601.jsp">공원/녹지현황</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405010100002015062601.jsp" class="direct">매헌시민의숲</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405010200002015070703.jsp" class="direct">문화예술공원</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405010701002015072403.jsp">청계산</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405010800002015070703.jsp" class="direct">구룡산</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405010900002015070703.jsp" class="direct">우면산</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405011000002015070703.jsp" class="direct">양재천</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405011100002015070703.jsp" class="direct">관내 약수터</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408011300002026020410.jsp" class="direct">서초정원센터</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408011400002026020410.jsp" class="direct">길마중초록숲길</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408011500002026020410.jsp" class="direct">살롱드가든</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408011600002026020410.jsp" class="direct">빗물정원길</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408011701002026020410.jsp">도시농업</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=466" class="direct">공원과 정원 이야기</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10405020400002015070703.jsp">체육시설</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405020400002015070703.jsp" class="direct">반포종합운동장</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405020600002015070703.jsp" class="direct">방배배수지체육공원</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405020900002015070704.jsp" class="direct">양재근린공원축구장</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10407022000002017070310.jsp" class="direct">우면체육시설</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405021000002015070704.jsp" class="direct">잠원체육시설</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408034300002026020203.jsp" class="direct">청계산수변공원파크골프장</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408033200002026020202.jsp" class="direct">양재천 수영장</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405020100002015070703.jsp" class="direct">서초구민체육센터</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405020300002015070703.jsp" class="direct">언남문화체육센터</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405020500002015070703.jsp" class="direct">반포종합운동장체육센터</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405020800002015070704.jsp" class="direct">방배열린문화센터</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10407022900002019022210.jsp" class="direct">서초종합체육관</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405020700002015070704.jsp" class="direct">매헌테니스장</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405021500002015072810.jsp" class="direct">내곡테니스장</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10407023100002019092709.jsp" class="direct">반포종합운동장 테니스장</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405021200002015070704.jsp" class="direct">학교체육시설</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10405021300002015070704.jsp" class="direct">공원체육시설</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408034400002026112601.jsp" class="direct">신반포 스포츠센터</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/gis/Gis_List.do?type1=redClayRoad" class="direct">맨발길</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10409100000002021072101.jsp">경제</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10409100000002021072101.jsp" class="direct">소상공인 지원사업</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10406010000002015062601.jsp" class="direct">기업지원</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10406020400002015070704.jsp">소비자</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10406020400002015070704.jsp" class="direct">서울시물가정보</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10406020500002015070704.jsp" class="direct">소비자분쟁해결기준</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10406030000002015070704.jsp" class="direct">서초 직거래 큰장터</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10406040100002015070704.jsp">사회적경제</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10406040100002015070704.jsp" class="direct">사회적기업</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10406040200002015070704.jsp" class="direct">협동조합</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10409110100002026071504.jsp">서초AICT</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10409110100002026071504.jsp" class="direct">서초AICT 안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10409110200002026071504.jsp" class="direct">양재 AI 특구</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10409110300002026071504.jsp" class="direct">양재 ICT 진흥지구</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10409130100002026020410.jsp">대부업</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10409130100002026020410.jsp" class="direct">등록요건</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10409130200002026020410.jsp" class="direct">대부업자에 대한 감독</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10409140100002026062301.jsp">골목형상점가</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10409140100002026062301.jsp" class="direct">골목형상점가 현황</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10409140201002026062301.jsp">골목형상점가 구역도</a></li>
+					</ul>
+				</li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=45">일자리</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=45">서초구 일자리플러스센터</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=45" class="direct">일자리소식</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10407010200002015070706.jsp" class="direct">구인/구직안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10407010300002015070706.jsp" class="direct">고령자취업알선기관</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=46" class="direct">취업정보 자료실</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10407010600002015070706.jsp" class="direct">관련사이트</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10410040100002024082709.jsp">서초청년센터</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10410040100002024082709.jsp" class="direct">커리어매니지먼트</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10407020100002015070706.jsp">공공일자리</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10407020100002015070706.jsp" class="direct">동행일자리사업</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10407020300002015070706.jsp" class="direct">지역공동체일자리</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10409030103002019112603.jsp">서초 청사진 프로젝트</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10409030103002019112603.jsp">문화예술 청년 일자리</a></li>
+					</ul>
+				</li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10411110000002021061405.jsp">환경</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10411110000002021061405.jsp" class="direct">서초그린안심존</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/gis/Gis_List.do?type1=zeroshop">자원순환가게 탄소제로샵</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/gis/Gis_List.do?type1=zeroshop" class="direct">탄소제로샵이란?</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10408020101002015082710.jsp">생활속의에너지절약</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408020101002015082710.jsp">생활요령</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408020400002015070706.jsp" class="direct">에코마일리지</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10408050100002015070706.jsp">석면</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408050100002015070706.jsp" class="direct">석면관리정보 안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10410060302002017072603.jsp">석면해체·제거 안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408050400002015070706.jsp" class="direct">석면관리종합정보망</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10408080000002015111805.jsp" class="direct">실내공기질 관리</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10408060100002015070706.jsp">금연</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408060100002015070706.jsp" class="direct">금연구역지정현황</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408060200002015070706.jsp" class="direct">과태료</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10409090300002016090502.jsp" class="direct">공동주택 금연구역 지정신청</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10411130100002026020609.jsp">대기관리</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10411130100002026020609.jsp" class="direct">대기관리안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10411130200002026020609.jsp" class="direct">우리동네 대기질 정보 알림</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10411160100002026020609.jsp">소음·진동·비산먼지관리</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10411160100002026020609.jsp" class="direct">공사장 신고사항</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10411160200002026020609.jsp" class="direct">소음·진동 규제기준</a></li>
+					</ul>
+				</li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10411010000002018062003.jsp">동물복지</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10411010000002018062003.jsp" class="direct">동물등록제</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10412180000002026010902.jsp" class="direct">반려견 내장형 동물등록비 지원 사업</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10412060000002024030710.jsp" class="direct">반려견 보호자 준수사항</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10412070000002024030710.jsp" class="direct">광견병 예방접종</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10412080000002024030710.jsp" class="direct">유실·유기동물 입양비 지원 사업</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10412090000002024030710.jsp" class="direct">반려동물 장례처리비 할인 지원사업 안내</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10412100000002024030710.jsp" class="direct">취약계층 반려동물을 위한 우리동네 동물병원 사업</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10412170000002025030505.jsp" class="direct">취약계층 반려동물을 위한 우리동네 펫위탁소 사업</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10412110000002024030710.jsp" class="direct">유기·유실동물 구조·보호</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10412120000002024030710.jsp" class="direct">길고양이 중성화 사업</a></li>
+				<li><a href="https://www.seocho.go.kr/site/animal/main.do" target="_blank" title="새창" rel="noopener noreferrer">서초동물사랑센터</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10411010600002018030711.jsp">청소</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10411010600002018030711.jsp">쓰레기분리배출</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10411010600002018030711.jsp" class="direct">쓰레기 배출안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10413020201002019050910.jsp">종량제규격봉투</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/01/10103070301002018030701.jsp" target="_blank" title="새창" rel="noopener noreferrer">대형폐기물 신고</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408030105002015070706.jsp" class="direct">무단투기 등 과태료 부과기준</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10414020800002023100603.jsp" class="direct">폐의약품 분리배출 안내</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10413030600002020072410.jsp">음식물쓰레기</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10413030600002020072410.jsp" class="direct">음식물쓰레기 분리배출 요령</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408030201002015070706.jsp" class="direct">음식물쓰레기(가정)</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10413030700002020072410.jsp" class="direct">음식물쓰레기(소형음식점)</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408030202002015070706.jsp" class="direct">음식물쓰레기(다량배출사업장)</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408030203002015070706.jsp" class="direct">음식물쓰레기 줄이기 실천방법</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10413030500002019021510.jsp" class="direct">음식물쓰레기 수거용기 관리요령</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10408030301002015070706.jsp">재활용안내</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408030301002015070706.jsp" class="direct">재활용분리배출요령</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408030302002015070706.jsp" class="direct">재활용되는품목</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408030305002015070706.jsp" class="direct">폐가전/폐휴대폰 배출안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408040311002016011501.jsp" class="direct">폐형광등/폐건전지 배출안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408030308002015070706.jsp" class="direct">빈용기보증금환불제도</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10414041400002021070101.jsp" class="direct">종이팩(컵) 수거보상제</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408030309002015070706.jsp" class="direct">폐식용유 배출안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408030310002015070706.jsp" class="direct">재활용센터</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10411031200002018040401.jsp" class="direct">재활용품분리수거함지원</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10413041300002020041010.jsp" class="direct">옷체통(서초형 의류수거함) 안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10414041500002021100804.jsp" class="direct">아이스팩 수거함 수거종료 안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10414041600002022082502.jsp" class="direct">투명페트병 무인회수기</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10408040100002015070706.jsp">1회용품/과대포장규제</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10408030400002015070706.jsp" class="direct">개인하수처리시설(정화조)청소안내</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=362">교통/주차</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=362" class="direct">교통안전길라잡이</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10409010000002015062601.jsp" class="direct">대중교통</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10409020100002015070706.jsp">자전거</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10409020100002015070706.jsp" class="direct">소개</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/gis/Gis_List.do?type1=road">자전거도로/편의시설</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10412020400002018041709.jsp" class="direct">서초구민 자전거보험</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10415040100002026022005.jsp">개인형이동장치(킥보드)</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10415040100002026022005.jsp" class="direct">반포학원가 킥보드 없는 거리</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10415040200002026022005.jsp" class="direct">개인형이동장치 필수 안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/gis/Gis_List.do?type1=mobilityParking" class="direct">개인형이동장치 주차구역</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10415050100002026031802.jsp">킥보드‧전기자전거 불편 신고</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10415050100002026031802.jsp" class="direct">즉시 수거구역 내 전기자전거 신고</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10415050200002026031802.jsp" class="direct">민간 대여 킥보드‧전기자전거 통행불편 신고</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10415040500002021051310.jsp">주차</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10415040500002021051310.jsp" class="direct">2027년 상반기 공영주차장 월정기권 신청 안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/gis/Gis_List.do?type1=parking" class="direct">공영주차장</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10409030200002015070706.jsp" class="direct">거주자우선주차제</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10409030300002015070706.jsp" class="direct">내집주차장 조성 사업</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10415061200002026080502.jsp" class="direct">서초구 주차포털</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10409040100002015070706.jsp">주정차위반</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10409040100002015070706.jsp" class="direct">주정차위반단속조회</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10409050000002015070706.jsp" class="direct">실시간교통정보안내</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10412060000002018040209.jsp" class="direct">효도문화버스</a></li>
+				<li><a href="https://parkingsms.seocho.go.kr/parkingsms/re_new/index.do" target="_blank" title="새창" rel="noopener noreferrer">CCTV 주정차단속 문자알림 서비스</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10416010600002026012701.jsp">도시관리</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10416010600002026012701.jsp">재건축</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10416010600002026012701.jsp" class="direct">공동주택&재건축 정보포털</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=467" class="direct">모아타운 게시판</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10416020101002023121409.jsp">도시계획</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10416020101002023121409.jsp">도시계획 및 개발행위허가</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10416020201002023121409.jsp">지구단위계획</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10416020301002023121409.jsp">도시개발 및 역세권 사업</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10410020100002015091712.jsp">일반건축</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10410020100002015091712.jsp" class="direct">건축기본사항</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=277" class="direct">건축기본자료</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=273" class="direct">건축위원회 일정 및 결과</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=275" class="direct">가로구역별최고높이</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=276" class="direct">건축물유지.관리점검제도</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=290" class="direct">설계공모관련게시판</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10416030904002025102210.jsp">서초건축상 작품</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/defectRepair/DefectRepairFList.do" class="direct">하자보증보험증권 열람·발급 </a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10413040100002017071303.jsp">도시디자인</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10413040100002017071303.jsp" class="direct">공사장 가설울타리 디자인협의 · 자문 안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10413040200002017071303.jsp" class="direct">서초구 공공디자인진흥위원회 심의(자문)상정안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=302" class="direct">디자인자료실</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/gis/Gis_List.do?type1=broad">옥외광고</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/gis/Gis_List.do?type1=broad" class="direct">옥외광고물 사업자 현황</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10416050100002025011011.jsp" class="direct">서초구 옥외광고물 표시방법 안내서</a></li>
+					</ul>
+				</li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10420210000002025012101.jsp">재난/안전</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10420210000002025012101.jsp" class="direct">서초구민 생활안전보험</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/gis/Gis_List.do?type1=safe" class="direct">서초안전지도</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10420040500002022031709.jsp">민방위</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10420040500002022031709.jsp" class="direct">민방위 편성안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10414020100002015081112.jsp" class="direct">민방위교육안내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10414020200002015081112.jsp" class="direct">화생방 무기</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10414020300002015081112.jsp" class="direct">비상사태 및 비상대비 물자 준비</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10414020400002015081112.jsp" class="direct">민반공경보</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10415020500002016091905.jsp">지진</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10415020500002016091905.jsp" class="direct">지진</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=293" class="direct">지진 자료실</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10417050100002018051011.jsp">풍수해</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10417050100002018051011.jsp" class="direct">태풍</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10417050200002018051011.jsp" class="direct">호우</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10420060300002024111803.jsp" class="direct">침수흔적도</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10414030000002015070809.jsp" class="direct">안전점검의날</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=51" class="direct">안전홍보자료실</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10414050100002015081112.jsp">여성안전사업</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10414050100002015081112.jsp" class="direct">여성안전귀가 반딧불이(여성안심귀가 스카우트)</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10414050200002015081112.jsp" class="direct">안심택배함</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10414050300002015081112.jsp" class="direct">안심지킴이</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10414070200002015070810.jsp">수방장비(양수기)</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10414070200002015070810.jsp" class="direct">양수기 사용법 및 주의사항</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10414070100002015070810.jsp" class="direct">수방장비 실시간 대여 현황</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10417150000002017061905.jsp" class="direct">재난유형별 행동요령</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10416130000002017031701.jsp" class="direct">낙뢰</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10417150401002017081809.jsp" class="direct">폭염</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10417150400002017061905.jsp" class="direct">가뭄</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10419200000002021010801.jsp" class="direct">서초구제설함위치</a></li>
+				<li><a href="https://www.seocho.go.kr/site/sh/gis/Gis_List.do?type1=defibrillator" target="_blank" title="새창" rel="noopener noreferrer">자동제세동기설치위치</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/11/11105010000002022102601.jsp" target="_blank" title="새창" rel="noopener noreferrer">서초구 안전보건 경영방침 및 목표</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10415010000002015070810.jsp">부동산</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10415010000002015070810.jsp" class="direct">부동산종합안내</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10422100100002025042805.jsp">토지거래허가 길라잡이</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10422100100002025042805.jsp" class="direct">토지거래허가제 운영 개요</a></li>
+						<li><a href="http://land.seocho.go.kr/land/wskras/generalInfo.do" target="_blank" title="새창" rel="noopener noreferrer">토지이용계획 및 건축물대장 조회</a></li>
+						<li><a href="https://land.seoul.go.kr/land/other/contractStatus..do?menuNo=201284" target="_blank" title="새창" rel="noopener noreferrer">허가내역 조회</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10422100500002025042805.jsp" class="direct">Q&A</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/online/OnlineListF.do?ocIdx=landConsult" class="direct">전화상담예약</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/online/OnlineListF.do?ocIdx=realtyprice" class="direct">개별공시지가 365 열린창구</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/realty/RealtyPriceFForm.do" class="direct">개별공시지가 문자알리미</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10415020000002015070810.jsp" class="direct">건물번호부여/건물번호판설치</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/exclusive/ExclusiveUseFList.do" class="direct">85년이전준공/전용면적조회</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10421050000002021030910.jsp" class="direct">주거임차 정보</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10422060100002023062309.jsp">깡통전세(전세사기) 피해예방 온라인센터</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10422060100002023062309.jsp" class="direct">깡통전세 피해유형</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10422060200002023062309.jsp" class="direct">깡통전세 예방</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10422080000002023083011.jsp" class="direct">전세사기피해 온라인지원센터</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/online/OnlineListF.do?ocIdx=housingprice" class="direct">개별주택가격 365 열린창구</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10424011400002024021304.jsp">지역커뮤니티</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10424011400002024021304.jsp">반딧불센터</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10424011400002024021304.jsp" class="direct">소개</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10424010201002024021503.jsp">이용안내</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10416010000002015070810.jsp">「서리풀 커뮤니티 활성화 사업」 </a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10416010000002015070810.jsp" class="direct">「서리풀 커뮤니티 활성화 사업」 이란?</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/View.do?cbIdx=57&amp;bcIdx=399631" target="_blank" title="새창" rel="noopener noreferrer">「서리풀 커뮤니티 활성화 사업」  공지사항</a></li>
+					</ul>
+				</li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10425010000002024091910.jsp">스마트도시</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10425010000002024091910.jsp" class="direct">서초 스마트 정책</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10425110000002026021004.jsp" class="direct">서초 AI 사업</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10425070000002024103104.jsp" class="direct">서초 빅데이터플랫폼</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10425020000002024091910.jsp" class="direct">착한 서초코인</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10425030100002024091910.jsp">서초스마트허브센터</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10425030100002024091910.jsp" class="direct">사업개요</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10425030200002024091910.jsp" class="direct">기본시설</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10425030400002024091910.jsp" class="direct">최첨단! CCTV 통합관제 시스템</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10425040500002025122410.jsp" class="direct">CCTV 설치 및 정비요청</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10425040000002024091910.jsp" class="direct">서초 스마트시티(앱)</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10425050000002024101410.jsp" class="direct">주민 생활실험플랫폼</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=456" class="direct">스마트사업 제안 참여</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/02/10227050100002025020505.jsp">주민 디지털 리터러시 교육</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10425080000002025121702.jsp" class="direct">서초 AI전트</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10425090000002026012301.jsp" class="direct">서초 공공셔틀버스 실시간 위치안내</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10425100000002026012610.jsp" class="direct">서초에코쉼터</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/04/10426010000002025070809.jsp">청년</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10426010000002025070809.jsp" class="direct">청년정책</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10426020000002025070809.jsp" class="direct">서초청년센터</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10426030000002025070809.jsp" class="direct">청년네트워크</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10426040000002025070809.jsp" class="direct">서초청년갤러리</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/04/10426050100002025070809.jsp">취업촉진 및 역량강화</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10426050100002025070809.jsp" class="direct">서초 AI 칼리지</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10426050200002025070809.jsp" class="direct">청년 능력개발 교육과정</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/04/10426050400002025070809.jsp" class="direct">서초 청사진 아카데미</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/online/OnlineListF.do?ocIdx=testfee" class="direct">서초청년 자격증 응시료 지원</a></li>
+					</ul>
+				</li>
+			</ul>
+		</li>
+	</ul>
+</li>
+<li id="sortOrder1050000000000" class="active"><a href="https://www.seocho.go.kr/site/seocho/05/10501000000002015062601.jsp">열린구청</a>
+	<ul class="all-dep2">
+		<li><a href="https://www.seocho.go.kr/site/seocho/05/10501000000002015062601.jsp" class="direct">열린구청장실</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/05/10502010000002015062601.jsp">서초구소개</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10502010000002015062601.jsp" class="direct">연혁</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10502020000002015070810.jsp" class="direct">위치/면적</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10502030000002015070810.jsp" class="direct">행정구역</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10502040100002015070810.jsp">지명유래</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502040100002015070810.jsp" class="direct">서초구</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502040200002015070810.jsp" class="direct">서초동</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502040300002015070810.jsp" class="direct">잠원동</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502040400002015070810.jsp" class="direct">반포동</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502040500002015070810.jsp" class="direct">방배동</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502040600002015070810.jsp" class="direct">양재동</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502040700002015070810.jsp" class="direct">우면동</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502040800002015070810.jsp" class="direct">원지동</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502040900002015070810.jsp" class="direct">내곡동</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502041000002015070810.jsp" class="direct">염곡동</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502041100002015070810.jsp" class="direct">신원동</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10502050000002015070810.jsp" class="direct">상징물</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/06/10602080000002015081907.jsp" class="direct">구정슬로건</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/07/10702100000002016082305.jsp" class="direct">마을사업 통합슬로건</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10502060101002015070810.jsp">친선결연도시</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502060101002015070810.jsp">국내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502060201002015070810.jsp">해외</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/07/10702100300002020042002.jsp" class="direct">농ㆍ특산물 온라인쇼핑몰</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=402" class="direct">서초친구 소식</a></li>
+					</ul>
+				</li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/05/10503010100002015062601.jsp">행정조직</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10503010100002015062601.jsp">행정조직도</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10503010100002015062601.jsp" class="direct">조직도보기</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/group/emp2020/DepartList.do" class="direct">부서안내</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/group/emp2020/EmployeeList.do" class="direct">직원찾기</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/05/10504010100002015062601.jsp">청사안내</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10504010100002015062601.jsp" class="direct">구청</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10504010200002015070811.jsp" class="direct">보건소</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10504010300002015070811.jsp" class="direct">서초문화예술회관</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/05/10505010000002015062601.jsp">행정정보</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10505010000002015062601.jsp" class="direct">구정기본현황</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=56" class="direct">서초전자구보</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/stat/StatPopulMonthlyF.do">서초통계</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/stat/StatPopulMonthlyF.do">주민등록인구통계</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/07/10705030300002017072804.jsp">서초통계소식</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/07/10705030500002017072804.jsp" class="direct">통계관련사이트</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10507040000002026082709.jsp" class="direct">주요 평가 결과</a></li>
+			</ul>
+		</li>
+		<li class="active"><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=57">서초구소식</a>
+			<ul class="all-dep3">
+				<li class="active"><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=57" class="direct">공지사항</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10506020000002015070811.jsp" class="direct">고시/공고</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/07/10707140000002020021904.jsp" class="direct">채용공고</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10506030000002015070811.jsp" class="direct">입법예고</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=59" class="direct">행사안내</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=60" class="direct">강좌안내</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=61" class="direct">보도자료</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10509080500002025101504.jsp">서초구소식지</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10509080500002025101504.jsp" class="direct">소식지 보기</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/online/OnlineListF.do?ocIdx=newsletter" class="direct">우편구독신청</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/online/OnlineListF.do?ocIdx=newsletterSuggest" class="direct">리뷰&제안코너</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/online/OnlineListF.do?ocIdx=newsletterAd" class="direct">광고게재신청</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=69" class="direct">타기관소식</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=313" class="direct">카드뉴스</a></li>
+			</ul>
+		</li>
+	</ul>
+</li>
+<li id="sortOrder1060000000000" class="mobileOnly"><a href="https://www.seocho.go.kr/site/seocho/login/Login.do">회원</a>
+	<ul class="all-dep2">
+		<li><a href="https://www.seocho.go.kr/site/seocho/login/Login.do" class="direct">로그인</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/user/User_Step_01.do" class="direct">회원가입</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/user/User_Id_Search_Step_01.do">ID/PW 찾기</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/user/User_Id_Search_Step_01.do" class="direct">아이디 찾기</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/user/User_Pwd_Search_Step_01.do" class="direct">비밀번호찾기</a></li>
+			</ul>
+		</li>
+	</ul>
+</li>
+<li id="sortOrder1070000000000" class="mobileOnly"><a href="https://www.seocho.go.kr/site/seocho/foffice/user/User_Mod_Step_02.do">마이서초</a>
+	<ul class="all-dep2">
+		<li><a href="https://www.seocho.go.kr/site/seocho/foffice/ex/lecture/myLecture/MyLecture_List.do">나의 강의실</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/foffice/ex/lecture/myLecture/MyLecture_List.do" class="direct">수강확인</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/foffice/ex/lecture/myLecture/MyRollBook_List.do" class="direct">출석확인</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/foffice/ex/reservation/ms00110.do">나의예약</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/foffice/ex/reservation/ms00110.do" class="direct">행사예약확인</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/foffice/board/MyMinwonList.do" class="direct">나의민원</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/foffice/board/MyBoardList.do" class="direct">나의게시글</a></li>
+	</ul>
+</li>
+<li id="sortOrder1080000000000" class="mobileOnly"><a href="https://www.seocho.go.kr/site/seocho/ex/siteMap/SiteMap.do">이용안내</a>
+	<ul class="all-dep2">
+		<li><a href="https://www.seocho.go.kr/site/seocho/ex/siteMap/SiteMap.do" class="direct">사이트맵</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/08/10802000000002015072105.jsp" class="direct">RSS서비스</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/08/10803010000002015072105.jsp">개인정보처리방침</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/08/10803010000002015072105.jsp" class="direct">서초구 개인정보 처리방침</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/08/10803020000002015072105.jsp">서초구 영상정보처리기기 운영·관리방침</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/08/10803020000002015072105.jsp" class="direct">영상정보처리기기 운영·관리방침</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=464" class="direct">영상정보처리기기 자체점검 결과</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/08/10803030100002015072105.jsp">제한적본인확인제 / I-PIN제도안내</a>
+					<ul class="all-dep4">
+						<li><a href="https://www.seocho.go.kr/site/seocho/08/10803030100002015072105.jsp" class="direct">제한적본인확인제</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/08/10803030200002015072105.jsp" class="direct">I-PIN제도안내</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/08/10803040000002015072105.jsp" class="direct">유해정보차단 S/W</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/08/10804000000002015072105.jsp" class="direct">저작권정책</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/11/11105010000002022102601.jsp">서초구 안전보건 경영방침 및 목표 안내</a>
+			<ul class="all-dep3">
+				<li><a href="https://www.seocho.go.kr/site/seocho/11/11105010000002022102601.jsp" class="direct">서초구 안전보건 경영방침</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/11/11105020000002022102601.jsp" class="direct">서초구 안전보건 목표</a></li>
+			</ul>
+		</li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/08/10805000000002015072105.jsp" class="direct">이메일 무단수집거부</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/MainPopupZoneList.do" class="direct">서초구에서 알려드립니다.</a></li>
+		<li><a href="https://www.seocho.go.kr/site/seocho/MainPopupList.do" class="direct">서초구 배너 모음</a></li>
+	</ul>
+</li>
+<li id="sortOrder1090000000000" class="mobileOnly"><a href="https://www.seocho.go.kr/jsp/search/search.jsp" class="direct">통합 검색</a></li>
+
+				</ul>
+				<!-- 전체메뉴 끝 -->
+			</div>
+		</nav>
+	</div>
+	<!-- //allMenu -->
+
+
+
+
+
+
+
+
+
+
+
+<div id="container" class="sub-container">
+
+		<div class="inner">
+
+<!-- ============================================================ //서브컨텐츠 ============================================================ -->
+
+		<div id="snav">
+			
+<div class="snav-top">
+	<h2>열린구청</h2>
+</div>
+<nav>
+	<ul class="snav-dep1">
+		<li><a href="https://www.seocho.go.kr/site/seocho/05/10501000000002015062601.jsp">열린구청장실</a></li>
+		<li class="arr"><a href="https://www.seocho.go.kr/site/seocho/05/10502010000002015062601.jsp">서초구소개</a>
+			<ul class="snav-dep2">
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10502010000002015062601.jsp">연혁</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10502020000002015070810.jsp">위치/면적</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10502030000002015070810.jsp">행정구역</a></li>
+				<li class="arr"><a href="https://www.seocho.go.kr/site/seocho/05/10502040100002015070810.jsp">지명유래</a>
+					<ul class="snav-dep3">
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502040100002015070810.jsp">서초구</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502040200002015070810.jsp">서초동</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502040300002015070810.jsp">잠원동</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502040400002015070810.jsp">반포동</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502040500002015070810.jsp">방배동</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502040600002015070810.jsp">양재동</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502040700002015070810.jsp">우면동</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502040800002015070810.jsp">원지동</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502040900002015070810.jsp">내곡동</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502041000002015070810.jsp">염곡동</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502041100002015070810.jsp">신원동</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10502050000002015070810.jsp">상징물</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/06/10602080000002015081907.jsp">구정슬로건</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/07/10702100000002016082305.jsp">마을사업 통합슬로건</a></li>
+				<li class="arr"><a href="https://www.seocho.go.kr/site/seocho/05/10502060101002015070810.jsp">친선결연도시</a>
+					<ul class="snav-dep3">
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502060101002015070810.jsp">국내</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10502060201002015070810.jsp">해외</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/07/10702100300002020042002.jsp">농ㆍ특산물 온라인쇼핑몰</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=402">서초친구 소식</a></li>
+					</ul>
+				</li>
+			</ul>
+		</li>
+		<li class="arr"><a href="https://www.seocho.go.kr/site/seocho/05/10503010100002015062601.jsp">행정조직</a>
+			<ul class="snav-dep2">
+				<li class="arr"><a href="https://www.seocho.go.kr/site/seocho/05/10503010100002015062601.jsp">행정조직도</a>
+					<ul class="snav-dep3">
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10503010100002015062601.jsp">조직도보기</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/group/emp2020/DepartList.do">부서안내</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/group/emp2020/EmployeeList.do">직원찾기</a></li>
+			</ul>
+		</li>
+		<li class="arr"><a href="https://www.seocho.go.kr/site/seocho/05/10504010100002015062601.jsp">청사안내</a>
+			<ul class="snav-dep2">
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10504010100002015062601.jsp">구청</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10504010200002015070811.jsp">보건소</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10504010300002015070811.jsp">서초문화예술회관</a></li>
+			</ul>
+		</li>
+		<li class="arr"><a href="https://www.seocho.go.kr/site/seocho/05/10505010000002015062601.jsp">행정정보</a>
+			<ul class="snav-dep2">
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10505010000002015062601.jsp">구정기본현황</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=56">서초전자구보</a></li>
+				<li class="arr"><a href="https://www.seocho.go.kr/site/seocho/ex/stat/StatPopulMonthlyF.do">서초통계</a>
+					<ul class="snav-dep3">
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/stat/StatPopulMonthlyF.do">주민등록인구통계</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/07/10705030300002017072804.jsp">서초통계소식</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/07/10705030500002017072804.jsp">통계관련사이트</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10507040000002026082709.jsp">주요 평가 결과</a></li>
+			</ul>
+		</li>
+		<li class="arr on"><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=57">서초구소식</a>
+			<ul class="snav-dep2">
+				<li class="on"><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=57">공지사항</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10506020000002015070811.jsp">고시/공고</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/07/10707140000002020021904.jsp">채용공고</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/05/10506030000002015070811.jsp">입법예고</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=59">행사안내</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=60">강좌안내</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=61">보도자료</a></li>
+				<li class="arr"><a href="https://www.seocho.go.kr/site/seocho/05/10509080500002025101504.jsp">서초구소식지</a>
+					<ul class="snav-dep3">
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10509080500002025101504.jsp">소식지 보기</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/online/OnlineListF.do?ocIdx=newsletter">우편구독신청</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/online/OnlineListF.do?ocIdx=newsletterSuggest">리뷰&제안코너</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/online/OnlineListF.do?ocIdx=newsletterAd">광고게재신청</a></li>
+					</ul>
+				</li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=69">타기관소식</a></li>
+				<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=313">카드뉴스</a></li>
+			</ul>
+		</li>
+	</ul>
+</nav>
+		</div><!-- //snv -->
+		<div class="content-area" id="content-area">
+			<div class="contents-top">
+				<nav class="breadcrumb">
+					<ol>
+<li><a href="https://www.seocho.go.kr/site/seocho/main.do" class="home">홈</a></li>
+<li><a href="https://www.seocho.go.kr/site/seocho/05/10501000000002015062601.jsp">열린구청</a></li>
+<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=57">서초구소식</a></li>
+<li><a href="https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=57">공지사항</a></li>
+</ol>
+				</nav>
+				<h3 data-brl-use="PT">
+					
+					
+						
+						
+							
+						
+					
+					공지사항
+				</h3>
+				<div class="contents-top-util">
+					<ul>
+						
+						<!--<li><a href="javascript:exportBrl('btag', '공지사항');">&nbsp;</a></li>-->
+						<li><a href="javascript:openBrlViewerAx('공지사항');" title="새창 열림"><img src="/images/seocho_2022/layout/dot_viewer.png" alt="전자점자 뷰어보기"></a></li>
+						<li><a href="javascript:exportBrlAx('공지사항');"><img src="/images/seocho_2022/layout/dot_down.png" alt="전자점자 다운로드"></a></li>
+						
+
+						
+
+						<li class="sns_u"><a href="javascript:fnClipBoardCopy();"><img src="/images/seocho_2022/layout/sns_u_pc.png" alt="URL 복사하기"></a></li>
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						<li class="print"><a href="javascript:doCommonPopup('/site/seocho/common/Print.do', 1000, 800);" title="새창열림"><img src="/images/seocho_2022/layout/btn_print.png" alt="인쇄"></a></li>
+						
+						
+					</ul>
+					<script type="text/javascript">
+					//<![CDATA[
+						function openBrlViewerAx(menuTitle) {
+							
+							$.ajax({
+								type: "POST",
+								url: "/site/seocho/ex/edot/EdotDownloadLogFRegAx.do",
+								data : {"url":location.href, "menuTitle":menuTitle, "type":"V"},
+								dataType : "json",
+								success:function(data) {
+									if(data.result) {
+										openBrlViewer(menuTitle);
+									}
+								},
+								error: function(xhr, status, error) {
+									alert(status);
+								}
+							});
+						}
+
+						function exportBrlAx(menuTitle) {
+							
+							$.ajax({
+								type: "POST",
+								url: "/site/seocho/ex/edot/EdotDownloadLogFRegAx.do",
+								data : {"url":location.href, "menuTitle":menuTitle, "type":"D"},
+								dataType : "json",
+								success:function(data) {
+									if(data.result) {
+										exportBrl('brl', menuTitle);
+									}
+								},
+								error: function(xhr, status, error) {
+									alert(status);
+								}
+							});
+						}
+					//]]>
+					</script>
+				</div>
+			</div>
+			<div id="contents">
+
+			
+
+			
+
+				<!-- 상단 컨텐츠부분  -->
+				
+				<!-- 상단 컨텐츠부분  -->
+
+<form id="BbsContentFVo" name="BbsContentFVo" action="/site/seocho/ex/bbs/List.do;jsessionid=XFo3FYhnzaXIltjT0ZnVQIOYwqbGCbGCrKoCkNrE7np0Tpdlj4mshvtBfnhSdf14.was_servlet_engine5?cbIdx=57" method="GET">
+<input id="pageIndex" name="pageIndex" type="hidden" value="1"/>
+<input id="pageUnit" name="pageUnit" type="hidden" value="10"/>
+<input id="cbIdx" name="cbIdx" type="hidden" value="57"/>
+<input id="searchMedia" name="searchMedia" type="hidden" value=""/>
+<input type="hidden" id="bcIdx" name="bcIdx" value="0" />
+
+
+	
+
+	
+	<div class="delReasonButton btns">
+		<a href="#open" id="openReason" onclick="openReason();return false;" class="type1" role="button">게시글삭제사유 자세히보기</a>
+		<a href="#close" id="closeReason" style="display:none;" onclick="closeReason();return false;" class="type1" role="button">게시글삭제사유 닫기</a>
+	</div>
+	<div id="delReasonList" class="mgt20" style="display:none;">
+		<h4 class="con-title1">서울특별시 서초구 홈페이지 설치 및 운영 조례</h4>
+		<div class="con-wrap">
+			<p>제5조(홈페이지 정보관리)  ③ 구청장은 홈페이지의 건전한 운영을 위하여 이용자가 올린 게시물 중 다음 각 호의 어느 하나에 해당하는 게시물을 삭제할 수 있다. 이 경우 삭제한 이유를 해당 게시판 등에 공개하여야 한다. </p>
+			<ul class="con-icon2 mgt10">
+				<li>[1호] 1. 국가안전을 저해하거나 보안관련 법규에 위배되는 내용을 포함한 게시물</li>
+				<li>[2호] 2. 정치적 목적이 있는 게시물</li>
+				<li>[3호] 3. 특정기관ㆍ단체 및 행정기관을 근거 없이 비난하는 게시물 </li>
+				<li>[4호] 4. 특정인을 비방하거나 명예훼손의 우려가 있는 게시물 </li>
+				<li>[5호] 5. 영리목적의 상업성 광고 및 저작권을 침해할 수 있는 게시물 </li>
+				<li>[6호] 6. 욕설ㆍ음란물 등 불건전한 게시물 </li>
+				<li>[7호] 7. 실명을 원칙으로 하는 경우에 실명을 사용하지 아니하거나 실명이 아닌 것으로 판명된 게시물 </li>
+				<li>[8호] 8. 같은 사람 또는 같은 사람이라고 인정되는 사람이, 같거나 유사한 내용을 반복적으로 올리는 게시물 </li>
+				<li>[9호] 9. 그 밖에 공익을 저해하거나 게시판 운영 취지에 맞지 아니하는 게시물 </li>
+			</ul>
+		</div>
+	</div>
+
+	<div class="board-top">
+		
+		<span class="count">총 <em>14,192</em>건</span>
+		
+		
+		
+		
+		
+			
+			
+			<div class="right board-list-opt">
+				<span class="blind">목록 개수 선택</span>
+				<button type="button" onclick="javascript:jsBoardOpt(10)" class="active" title="선택됨">10<span class="blind">개씩 보기</span></button>
+				<button type="button" onclick="javascript:jsBoardOpt(20)" >20<span class="blind">개씩 보기</span></button>
+				<button type="button" onclick="javascript:jsBoardOpt(30)" >30<span class="blind">개씩 보기</span></button>
+				<button type="button" onclick="javascript:jsBoardOpt(40)" >40<span class="blind">개씩 보기</span></button>
+				<button type="button" onclick="javascript:jsBoardOpt(50)" >50<span class="blind">개씩 보기</span></button>
+			</div>
+			<script type="text/javascript">
+				function jsBoardOpt(num) {
+					$("#pageUnit").val(num);
+					doBbsContentFPag(1);
+				}
+			</script>
+			
+			
+		
+		
+	</div>
+	<div class="board">
+		
+		
+
+
+
+
+
+
+
+
+
+		<div class="board-list">
+		
+			<p id="b_summary" class="hide">
+				공지사항의
+				
+					글번호
+				
+					, 글제목
+				
+					, 담당부서
+				
+					, 등록일
+				
+					, 조회수
+				
+				안내
+			</p>
+		
+			<table class="list mobile_list" aria-describedby="b_summary">
+				<caption>공지사항 목록</caption>
+				<colgroup>
+					
+						<col class="w10">
+					
+						<col class="w45">
+					
+						<col class="w15">
+					
+						<col class="w15">
+					
+						<col class="w10">
+					
+				</colgroup>
+				<thead>
+					<tr>
+					
+						<th scope="col">글번호</th>
+					
+						<th scope="col">글제목</th>
+					
+						<th scope="col">담당부서</th>
+					
+						<th scope="col">등록일</th>
+					
+						<th scope="col">조회수</th>
+					
+					</tr>
+				</thead>
+				<tbody>
+					
+					
+					<tr >
+						
+							
+							
+							
+							
+							
+							
+						
+							
+								<td class="no">14192</td>
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+								
+								
+								
+									<td class="title">
+								
+									
+										
+										
+										
+										<a href="/site/seocho/ex/bbs/View.do?cbIdx=57&bcIdx=412932" onclick="doBbsContentFView(412932);return false;" title="14192번글">
+										
+										
+											서초구보건소 만성질환관리팀 기간제근로자 채용 최종 합격자 공고
+										
+										</a>
+										
+									
+									
+								
+									</td>
+								
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+								<td data-label="담당부서">
+									
+									의료지원과
+								</td>
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+							
+								<td data-label="등록일">
+									
+										
+										
+										
+										
+										
+										2026.11.30
+										
+									
+								</td>
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+								<td data-label="조회수">28</td>
+							
+						
+						
+					</tr>
+					
+					<tr >
+						
+							
+							
+							
+							
+							
+							
+						
+							
+								<td class="no">14191</td>
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+								
+								
+								
+									<td class="title">
+								
+									
+										
+										
+										
+										<a href="/site/seocho/ex/bbs/View.do?cbIdx=57&bcIdx=412930" onclick="doBbsContentFView(412930);return false;" title="14191번글">
+										
+										
+											2027년 서초평생학습관 1분기(1~3월) 정규 프로그램 수강생 모집
+										
+										</a>
+										
+									
+									
+								
+									</td>
+								
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+								<td data-label="담당부서">
+									
+									교육지원과
+								</td>
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+							
+								<td data-label="등록일">
+									
+										
+										
+										
+										
+										
+										2026.11.30
+										
+									
+								</td>
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+								<td data-label="조회수">51</td>
+							
+						
+						
+					</tr>
+					
+					<tr >
+						
+							
+							
+							
+							
+							
+							
+						
+							
+								<td class="no">14190</td>
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+								
+								
+								
+									<td class="title">
+								
+									
+										
+										
+										
+										<a href="/site/seocho/ex/bbs/View.do?cbIdx=57&bcIdx=412912" onclick="doBbsContentFView(412912);return false;" title="14190번글">
+										
+										
+											소상공인 대상 AI 홍보 콘텐츠 제작 무료 온라인 교육
+										
+										</a>
+										
+									
+									
+								
+									</td>
+								
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+								<td data-label="담당부서">
+									
+									스마트도시과
+								</td>
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+							
+								<td data-label="등록일">
+									
+										
+										
+										
+										
+										
+										2026.11.27
+										
+									
+								</td>
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+								<td data-label="조회수">761</td>
+							
+						
+						
+					</tr>
+					
+					<tr >
+						
+							
+							
+							
+							
+							
+							
+						
+							
+								<td class="no">14189</td>
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+								
+								
+								
+									<td class="title">
+								
+									
+										
+										
+										
+										<a href="/site/seocho/ex/bbs/View.do?cbIdx=57&bcIdx=412910" onclick="doBbsContentFView(412910);return false;" title="14189번글">
+										
+										
+											강남역 집회 관련 버스 정류소 무정차 운행 안내
+										
+										</a>
+										
+									
+									
+								
+									</td>
+								
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+								<td data-label="담당부서">
+									
+									교통행정과
+								</td>
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+							
+								<td data-label="등록일">
+									
+										
+										
+										
+										
+										
+										2026.11.27
+										
+									
+								</td>
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+								<td data-label="조회수">463</td>
+							
+						
+						
+					</tr>
+					
+					<tr >
+						
+							
+							
+							
+							
+							
+							
+						
+							
+								<td class="no">14188</td>
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+								
+								
+								
+									<td class="title">
+								
+									
+										
+										
+										
+										<a href="/site/seocho/ex/bbs/View.do?cbIdx=57&bcIdx=412904" onclick="doBbsContentFView(412904);return false;" title="14188번글">
+										
+										
+											방배2동 통장 임명사항 공고(제8통)
+										
+										</a>
+										
+									
+									
+								
+									</td>
+								
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+								<td data-label="담당부서">
+									
+									방배2동
+								</td>
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+							
+								<td data-label="등록일">
+									
+										
+										
+										
+										
+										
+										2026.11.27
+										
+									
+								</td>
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+								<td data-label="조회수">170</td>
+							
+						
+						
+					</tr>
+					
+					<tr >
+						
+							
+							
+							
+							
+							
+							
+						
+							
+								<td class="no">14187</td>
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+								
+								
+								
+									<td class="title">
+								
+									
+										
+										
+										
+										<a href="/site/seocho/ex/bbs/View.do?cbIdx=57&bcIdx=412902" onclick="doBbsContentFView(412902);return false;" title="14187번글">
+										
+										
+											가축(오리) 등에 대한 일시 이동중지(Standstill) 명령 알림
+										
+										</a>
+										
+									
+									
+								
+									</td>
+								
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+								<td data-label="담당부서">
+									
+									체육진흥과
+								</td>
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+							
+								<td data-label="등록일">
+									
+										
+										
+										
+										
+										
+										2026.11.27
+										
+									
+								</td>
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+								<td data-label="조회수">149</td>
+							
+						
+						
+					</tr>
+					
+					<tr >
+						
+							
+							
+							
+							
+							
+							
+						
+							
+								<td class="no">14186</td>
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+								
+								
+								
+									<td class="title">
+								
+									
+										
+										
+										
+										<a href="/site/seocho/ex/bbs/View.do?cbIdx=57&bcIdx=412893" onclick="doBbsContentFView(412893);return false;" title="14186번글">
+										
+										
+											방배3동 통장 공개모집 공고(제12,19,22,23,26,27,30,31통)
+										
+										</a>
+										
+									
+									
+								
+									</td>
+								
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+								<td data-label="담당부서">
+									
+									방배3동
+								</td>
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+							
+								<td data-label="등록일">
+									
+										
+										
+										
+										
+										
+										2026.11.26
+										
+									
+								</td>
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+								<td data-label="조회수">287</td>
+							
+						
+						
+					</tr>
+					
+					<tr >
+						
+							
+							
+							
+							
+							
+							
+						
+							
+								<td class="no">14185</td>
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+								
+								
+								
+									<td class="title">
+								
+									
+										
+										
+										
+										<a href="/site/seocho/ex/bbs/View.do?cbIdx=57&bcIdx=412891" onclick="doBbsContentFView(412891);return false;" title="14185번글">
+										
+										
+											2027년 서초보건지소 기간제근로자(운동사) 채용 공고
+										
+										</a>
+										
+									
+									
+								
+									</td>
+								
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+								<td data-label="담당부서">
+									
+									서초보건지소
+								</td>
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+							
+								<td data-label="등록일">
+									
+										
+										
+										
+										
+										
+										2026.11.26
+										
+									
+								</td>
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+								<td data-label="조회수">487</td>
+							
+						
+						
+					</tr>
+					
+					<tr >
+						
+							
+							
+							
+							
+							
+							
+						
+							
+								<td class="no">14184</td>
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+								
+								
+								
+									<td class="title">
+								
+									
+										
+										
+										
+										<a href="/site/seocho/ex/bbs/View.do?cbIdx=57&bcIdx=412884" onclick="doBbsContentFView(412884);return false;" title="14184번글">
+										
+										
+											양재~올림픽대로간 지하도로 민간투자사업 전략환경영향평가서(초안) 공청회 개최 공고 안내
+										
+										</a>
+										
+									
+									
+								
+									</td>
+								
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+								<td data-label="담당부서">
+									
+									기후환경과
+								</td>
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+							
+								<td data-label="등록일">
+									
+										
+										
+										
+										
+										
+										2026.11.26
+										
+									
+								</td>
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+								<td data-label="조회수">343</td>
+							
+						
+						
+					</tr>
+					
+					<tr >
+						
+							
+							
+							
+							
+							
+							
+						
+							
+								<td class="no">14183</td>
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+								
+								
+								
+									<td class="title">
+								
+									
+										
+										
+										
+										<a href="/site/seocho/ex/bbs/View.do?cbIdx=57&bcIdx=412876" onclick="doBbsContentFView(412876);return false;" title="14183번글">
+										
+										
+											2027년 서울특별시 민방위 강사 선발 공고
+										
+										</a>
+										
+									
+									
+								
+									</td>
+								
+							
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+								<td data-label="담당부서">
+									
+									안전도시과
+								</td>
+							
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+							
+								<td data-label="등록일">
+									
+										
+										
+										
+										
+										
+										2026.11.26
+										
+									
+								</td>
+							
+							
+							
+							
+							
+							
+							
+						
+						
+							
+							
+							
+							
+							
+							
+						
+							
+							
+							
+							
+							
+							
+							
+							
+							
+							
+								<td data-label="조회수">239</td>
+							
+						
+						
+					</tr>
+					
+					
+				</tbody>
+			</table>
+		</div>
+		
+		<!--paginate -->
+		<div class="paging">
+				<a href="?pageIndex=1" onclick="doBbsContentFPag(1);return false;" class="first"><span>처음</span></a><a href="?pageIndex=1" onclick="doBbsContentFPag(1);return false;" class="prev"><span>이전</span></a><span class="num current">1</span><a href="?pageIndex=2" onclick="doBbsContentFPag(2);return false;" class="num">2<span>페이지</span></a><a href="?pageIndex=3" onclick="doBbsContentFPag(3);return false;" class="num">3<span>페이지</span></a><a href="?pageIndex=4" onclick="doBbsContentFPag(4);return false;" class="num">4<span>페이지</span></a><a href="?pageIndex=5" onclick="doBbsContentFPag(5);return false;" class="num">5<span>페이지</span></a><a href="?pageIndex=6" onclick="doBbsContentFPag(6);return false;" class="num">6<span>페이지</span></a><a href="?pageIndex=7" onclick="doBbsContentFPag(7);return false;" class="num">7<span>페이지</span></a><a href="?pageIndex=8" onclick="doBbsContentFPag(8);return false;" class="num">8<span>페이지</span></a><a href="?pageIndex=9" onclick="doBbsContentFPag(9);return false;" class="num">9<span>페이지</span></a><a href="?pageIndex=10" onclick="doBbsContentFPag(10);return false;" class="num">10<span>페이지</span></a><a href="?pageIndex=11" onclick="doBbsContentFPag(11);return false;" class="next"><span>다음</span></a><a href="?pageIndex=1420" onclick="doBbsContentFPag(1420);return false;" class="last"><span>마지막</span></a>
+
+		</div>
+		<!--//paginate -->
+			
+		
+
+		
+		<div class="board-search">
+			<fieldset>
+				<legend>게시판검색</legend>
+				
+				<select id="searchCondition" name="searchCondition" title="조건선택">
+				
+					<option value="subCont">글제목</option>
+				
+					<option value="nameCont">담당부서</option>
+				
+					<option value="clobCont">글내용</option>
+				
+				</select>
+				<input id="searchKeyword" name="searchKeyword" title="검색어입력" class="w30" type="text" value=""/>
+				<input type="image" src="/images/seocho/board/btn_search.gif" onclick="doBbsContentFPag('1');return false;" alt="검색">
+			</fieldset>
+		</div><!-- //search -->
+		
+		
+	</div><!-- //board -->
+</form>
+
+
+
+
+		
+				
+
+			</div><!-- //contents -->
+
+			<!-- 20240930 -->
+			<div class="satisfaction-box">
+				<h4>이 페이지에서 제공하는 정보에 대하여 만족하십니까?</h4>
+				<div class="answer-list">
+					<ul>
+						<li>
+							<input type="radio" name="feedbackAnswer" id="grade5" value="5">
+							<label for="grade5">매우만족</label>
+						</li>
+						<li>
+							<input type="radio" name="feedbackAnswer" id="grade4" value="4">
+							<label for="grade4">만족</label>
+						</li>
+						<li>
+							<input type="radio" name="feedbackAnswer" id="grade3" value="3">
+							<label for="grade3">보통</label>
+						</li>
+						<li>
+							<input type="radio" name="feedbackAnswer" id="grade2" value="2">
+							<label for="grade2">불만족</label>
+						</li>
+						<li>
+							<input type="radio" name="feedbackAnswer" id="grade1" value="1">
+							<label for="grade1">매우불만족</label>
+						</li>
+					</ul>
+					<button type="button" onclick="fnFeedbackReg();">
+						입력
+					</button>
+				</div>
+				<script>
+					function fnFeedbackReg() {
+
+						var scoreCnt = $("input:radio[name='feedbackAnswer']:checked").length;
+
+						if(scoreCnt == 0) {
+							alert("만족도를 선택해 주세요.");
+							return;
+						}
+
+						var score = $("input:radio[name='feedbackAnswer']:checked").val();
+						$.ajax({
+							type: "POST",
+							url: "/site/seocho/cn/log/EzLogUserFeedbackRegAx.do",
+							data : {"menuCode":"10506010000002015062601", "score":score},
+							dataType : "json",
+							success:function(data) {
+								alert(data.message);
+							},
+							error: function(xhr, status, error) {
+								alert(status);
+							}
+						});
+
+					}
+				</script>
+			</div>
+			<!-- //20240930 -->
+
+			
+				
+			
+			<!-- //컨텐츠 하단 -->
+		</div><!-- //content-area -->
+
+		</div><!-- inner-->
+
+	
+	</div>
+	<!-- //Main_Container -->
+
+	<footer id="footer">
+		<div id="footerLink">
+			<ul id="quickLink" class="related-site-wrap">
+				<li>
+					<div class="related-site-go site1 dropWrap">
+						<button type="button" class="btn-open dropLabel">서울시/자치구 <span class="toggle">목록 열기</span></button>
+						<div class="related-site-list dropMenu">
+							<ul>
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+								<li><a href="https://www.seoul.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">서울시</a></li>
+								
+							
+								
+								<li><a href="https://www.gangnam.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">강남구</a></li>
+								
+							
+								
+								<li><a href="https://www.gangdong.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">강동구</a></li>
+								
+							
+								
+								<li><a href="http://www.gangbuk.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">강북구</a></li>
+								
+							
+								
+								<li><a href="http://www.gangseo.seoul.kr/" target="_blank" rel="noopener noreferrer" title="새창">강서구</a></li>
+								
+							
+								
+								<li><a href="http://www.gwanak.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">관악구</a></li>
+								
+							
+								
+								<li><a href="https://www.gwangjin.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">광진구</a></li>
+								
+							
+								
+								<li><a href="https://www.guro.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">구로구</a></li>
+								
+							
+								
+								<li><a href="https://www.geumcheon.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">금천구</a></li>
+								
+							
+								
+								<li><a href="https://www.nowon.kr/" target="_blank" rel="noopener noreferrer" title="새창">노원구</a></li>
+								
+							
+								
+								<li><a href="https://www.dobong.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">도봉구</a></li>
+								
+							
+								
+								<li><a href="http://www.ddm.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">동대문구</a></li>
+								
+							
+								
+								<li><a href="http://www.dongjak.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">동작구</a></li>
+								
+							
+								
+								<li><a href="http://www.mapo.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">마포구</a></li>
+								
+							
+								
+								<li><a href="http://www.sdm.go.kr" target="_blank" rel="noopener noreferrer" title="새창">서대문구</a></li>
+								
+							
+								
+								<li><a href="http://www.sd.go.kr" target="_blank" rel="noopener noreferrer" title="새창">성동구</a></li>
+								
+							
+								
+								<li><a href="https://www.sb.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">성북구</a></li>
+								
+							
+								
+								<li><a href="https://www.songpa.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">송파구</a></li>
+								
+							
+								
+								<li><a href="https://www.yangcheon.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">양천구</a></li>
+								
+							
+								
+								<li><a href="https://www.ydp.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">영등포구</a></li>
+								
+							
+								
+								<li><a href="https://www.yongsan.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">용산구</a></li>
+								
+							
+								
+								<li><a href="https://www.ep.go.kr" target="_blank" rel="noopener noreferrer" title="새창">은평구</a></li>
+								
+							
+								
+								<li><a href="https://www.jongno.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">종로구</a></li>
+								
+							
+								
+								<li><a href="http://www.junggu.seoul.kr/" target="_blank" rel="noopener noreferrer" title="새창">중구</a></li>
+								
+							
+								
+								<li><a href="https://www.jungnang.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">중랑구</a></li>
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+							</ul>
+						</div>
+					</div>
+				</li>
+				<li>
+					<div class="related-site-go site2 dropWrap">
+						<button type="button" class="btn-open dropLabel">관련사이트 <span class="toggle">목록 열기</span></button>
+						<div class="related-site-list dropMenu">
+							<ul>
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+								<li><a href="https://www.seocho.go.kr/site/animal/main.do" target="_blank" rel="noopener noreferrer" title="새창">서초동물사랑센터</a></li>
+								
+							
+								
+								<li><a href="https://seocho.park119.or.kr/user/index.aspx" target="_blank" rel="noopener noreferrer" title="새창">거주자우선주차제</a></li>
+								
+							
+								
+								<li><a href="http://land.seocho.go.kr/land/" target="_blank" rel="noopener noreferrer" title="새창">부동산정보포털</a></li>
+								
+							
+								
+								<li><a href="https://eminwon.seocho.go.kr/emwp/gov/mogaha/ntis/web/emwp/cmmpotal/action/EmwpMainMgtAction.do" target="_blank" rel="noopener noreferrer" title="새창">새올전자민원</a></li>
+								
+							
+								
+								<li><a href="http://subang.seocho.go.kr" target="_blank" rel="noopener noreferrer" title="새창">서초구 수해예방정보</a></li>
+								
+							
+								
+								<li><a href="https://www.seocho.go.kr/site/hs/main.do" target="_blank" rel="noopener noreferrer" title="새창">횡성 서초휴양소</a></li>
+								
+							
+								
+								<li><a href="https://www.seocho.go.kr/site/ta/main.do" target="_blank" rel="noopener noreferrer" title="새창">태안 서초휴양소</a></li>
+								
+							
+								
+								<li><a href="https://cartax.seoul.go.kr/cartax/main/main.do" target="_blank" rel="noopener noreferrer" title="새창">주정차위반단속조회</a></li>
+								
+							
+								
+								<li><a href="https://public.seocholib.or.kr/" target="_blank" rel="noopener noreferrer" title="새창">서초구공공도서관</a></li>
+								
+							
+								
+								<li><a href="http://housing.seocho.go.kr" target="_blank" rel="noopener noreferrer" title="새창">서초구재건축정보포털</a></li>
+								
+							
+								
+								<li><a href="https://parents.seocho.go.kr" target="_blank" rel="noopener noreferrer" title="새창">건강부모e음</a></li>
+								
+							
+								
+								<li><a href="https://www.seocho.go.kr/site/tax/main.do" target="_blank" rel="noopener noreferrer" title="새창">세금알아보기</a></li>
+								
+							
+								
+								<li><a href="https://bigdata.seocho.go.kr/public" target="_blank" rel="noopener noreferrer" title="새창">서초 빅데이터플랫폼</a></li>
+								
+							
+								
+								<li><a href="http://www.elis.go.kr/newlaib/laibLaws/h1126/laws.jsp?regionId=11650" target="_blank" rel="noopener noreferrer" title="새창">자치법규</a></li>
+								
+							
+								
+								<li><a href="https://urban.seoul.go.kr/view/map/main.html?sggCd=11650" target="_blank" rel="noopener noreferrer" title="새창">서울시도시계획포털</a></li>
+								
+							
+								
+								<li><a href="http://scgmhc.or.kr/main/" target="_blank" rel="noopener noreferrer" title="새창">서초구마음건강센터</a></li>
+								
+							
+								
+								<li><a href="https://www.seocho.go.kr/sports/fmcs/1" target="_blank" rel="noopener noreferrer" title="새창">서초구공공체육시설통합예약</a></li>
+								
+							
+								
+								<li><a href="https://www.liveinkorea.kr" target="_blank" rel="noopener noreferrer" title="새창">다문화가족지원 포털</a></li>
+								
+							
+								
+								<li><a href="https://seochobus.seocho.go.kr/#/" target="_blank" rel="noopener noreferrer" title="새창">서초 공공셔틀버스 실시간 위치정보</a></li>
+								
+							
+								
+								<li><a href="https://seocho.dadora.kr/" target="_blank" rel="noopener noreferrer" title="새창">서초구 스마트관광 전자지도</a></li>
+								
+							
+								
+								<li><a href="https://culture.seocho.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">서초문화포털</a></li>
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+							</ul>
+						</div>
+					</div>
+				</li>
+				<li>
+					<div class="related-site-go site3 dropWrap">
+						<button type="button" class="btn-open dropLabel">유관기관 <span class="toggle">목록 열기</span></button>
+						<div class="related-site-list dropMenu">
+							<ul>
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+								<li><a href="https://www.ftc.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">공정거래위원회</a></li>
+								
+							
+								
+								<li><a href="http://www.kcomwel.or.kr/" target="_blank" rel="noopener noreferrer" title="새창">근로복지공단</a></li>
+								
+							
+								
+								<li><a href="https://stn.hcn.co.kr/index.do" target="_blank" rel="noopener noreferrer" title="새창">HCN 서초방송</a></li>
+								
+							
+								
+								<li><a href="https://www.smpa.go.kr/home/homeIndex.do?menuCode=bb" target="_blank" rel="noopener noreferrer" title="새창">방배경찰서</a></li>
+								
+							
+								
+								<li><a href="https://www.moleg.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">법제처</a></li>
+								
+							
+								
+								<li><a href="https://www.police.go.kr/index.do" target="_blank" rel="noopener noreferrer" title="새창">경찰청</a></li>
+								
+							
+								
+								<li><a href="https://sll.seoul.go.kr" target="_blank" rel="noopener noreferrer" title="새창">서울시평생학습포털</a></li>
+								
+							
+								
+								<li><a href="https://www.smpa.go.kr/home/homeIndex.do?menuCode=sc" target="_blank" rel="noopener noreferrer" title="새창">서초경찰서</a></li>
+								
+							
+								
+								<li><a href="http://job.seoul.go.kr/seocho/Main.do?method=getMain" target="_blank" rel="noopener noreferrer" title="새창">서초구 취업정보센터</a></li>
+								
+							
+								
+								<li><a href="http://socc.or.kr/" target="_blank" rel="noopener noreferrer" title="새창">서초문화원</a></li>
+								
+							
+								
+								<li><a href="https://s.nts.go.kr/sc/Default.asp" target="_blank" rel="noopener noreferrer" title="새창">서초세무서</a></li>
+								
+							
+								
+								<li><a href="https://fire.seoul.go.kr/seocho/main/main.do" target="_blank" rel="noopener noreferrer" title="새창">서초소방서</a></li>
+								
+							
+								
+								<li><a href="http://www.koreapost.go.kr/se/137/" target="_blank" rel="noopener noreferrer" title="새창">서초우체국</a></li>
+								
+							
+								
+								<li><a href="https://www.safedriving.or.kr/main.do" target="_blank" rel="noopener noreferrer" title="새창">안전운전 통합민원</a></li>
+								
+							
+								
+								<li><a href="https://www.mois.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">행정안전부</a></li>
+								
+							
+								
+								<li><a href="http://gnscedu.sen.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">강남서초교육지원청</a></li>
+								
+							
+								
+								<li><a href="http://www.namk.or.kr" target="_blank" rel="noopener noreferrer" title="새창">전국시장·군수·구청장협의회</a></li>
+								
+							
+								
+								<li><a href="https://www.mcfamily.or.kr" target="_blank" rel="noopener noreferrer" title="새창">한울타리</a></li>
+								
+							
+								
+								<li><a href="https://www.laiis.go.kr/lips/mlo/lcl/organizationList.do" target="_blank" rel="noopener noreferrer" title="새창">내고장알리미</a></li>
+								
+							
+								
+								<li><a href="https://www.clean.go.kr/index.es?sid=a1" target="_blank" rel="noopener noreferrer" title="새창">청렴포털 부패공익신고</a></li>
+								
+							
+								
+								<li><a href="https://www.seochocf.or.kr/" target="_blank" rel="noopener noreferrer" title="새창">서초문화재단</a></li>
+								
+							
+								
+								<li><a href="https://swec.co.kr/" target="_blank" rel="noopener noreferrer" title="새창">서초여성일자리주식회사</a></li>
+								
+							
+								
+								<li><a href="https://www.lost112.go.kr/" target="_blank" rel="noopener noreferrer" title="새창">경찰청 유실물 통합포털</a></li>
+								
+							
+								
+								<li><a href="https://www.naqs.go.kr/jsp/falsdisp/violatorPublic4NAQS.jsp" target="_blank" rel="noopener noreferrer" title="새창">원산지표시위반정보공표</a></li>
+								
+							
+								
+								<li><a href="https://global.seoul.go.kr/web/cent/gvct/gseo/centInfoPage.do?cent_cd=04" target="_blank" rel="noopener noreferrer" title="새창">서래글로벌빌리지센터</a></li>
+								
+							
+								
+								<li><a href="https://www.120dasan.or.kr/dsnc/main/contents.do?menuNo=200020" target="_blank" rel="noopener noreferrer" title="새창">120 외국어 상담</a></li>
+								
+							
+								
+								<li><a href="https://www.120dasan.or.kr/dsnc/main/contents.do?menuNo=200018 " target="_blank" rel="noopener noreferrer" title="새창">120 수어 상담</a></li>
+								
+							
+								
+								<li><a href="https://seochowcf.or.kr" target="_blank" rel="noopener noreferrer" title="새창">서초복지돌봄재단</a></li>
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+							</ul>
+						</div>
+					</div>
+				</li>
+				<li>
+					<div class="related-site-go site4 dropWrap">
+						<button type="button" class="btn-open dropLabel">위탁기관 <span class="toggle">목록 열기</span></button>
+						<div class="related-site-list dropMenu">
+							<ul>
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+							
+								
+								<li><a href="https://www.seochofamily.com/" target="_blank" rel="noopener noreferrer" title="새창">서초구 가족센터</a></li>
+								
+							
+								
+								<li><a href="http://www.mybanpo.org" target="_blank" rel="noopener noreferrer" title="새창">반포종합사회복지관</a></li>
+								
+							
+								
+								<li><a href="http://bb.sporex.com" target="_blank" rel="noopener noreferrer" title="새창">방배열린문화센터</a></li>
+								
+							
+								
+								<li><a href="http://www.sc9988.or.kr" target="_blank" rel="noopener noreferrer" title="새창">구립서초노인요양센터</a></li>
+								
+							
+								
+								<li><a href="http://www.bbsenior.org" target="_blank" rel="noopener noreferrer" title="새창">서초구립 방배노인종합복지관</a></li>
+								
+							
+								
+								<li><a href="http://www.seochosenior.org" target="_blank" rel="noopener noreferrer" title="새창">서초구립 양재노인종합복지관</a></li>
+								
+							
+								
+								<li><a href="http://www.seochonoin.org" target="_blank" rel="noopener noreferrer" title="새창">서초구립 중앙노인종합복지관</a></li>
+								
+							
+								
+								<li><a href="http://www.shc.or.kr" target="_blank" rel="noopener noreferrer" title="새창">서초구립 한우리정보문화센터</a></li>
+								
+							
+								
+								<li><a href="http://www.seochoymca.com/" target="_blank" rel="noopener noreferrer" title="새창">서초구민체육센터</a></li>
+								
+							
+								
+								<li><a href="https://www.scscc.or.kr/" target="_blank" rel="noopener noreferrer" title="새창">서초구육아종합지원센터 </a></li>
+								
+							
+								
+								<li><a href="https://seochov.or.kr/" target="_blank" rel="noopener noreferrer" title="새창">서초구자원봉사센터</a></li>
+								
+							
+								
+								<li><a href="https://seocho.seouldementia.or.kr/Default.asp" target="_blank" rel="noopener noreferrer" title="새창">서초구치매안심센터</a></li>
+								
+							
+								
+								<li><a href="http://www.scy.or.kr/" target="_blank" rel="noopener noreferrer" title="새창">서초유스센터</a></li>
+								
+							
+								
+								<li><a href="http://www.yangjaewc.or.kr/" target="_blank" rel="noopener noreferrer" title="새창">양재종합사회복지관</a></li>
+								
+							
+								
+								<li><a href="http://www.eonnamcscenter.com" target="_blank" rel="noopener noreferrer" title="새창">서초구립 언남문화체육센터</a></li>
+								
+							
+								
+								<li><a href="http://woomyun.or.kr" target="_blank" rel="noopener noreferrer" title="새창">우면종합사회복지관</a></li>
+								
+							
+								
+								<li><a href="https://papa-power.com/" target="_blank" rel="noopener noreferrer" title="새창">서초구 아버지센터</a></li>
+								
+							
+								
+								<li><a href="https://www.seocholib.or.kr/" target="_blank" rel="noopener noreferrer" title="새창">서초구립 반포도서관</a></li>
+								
+							
+								
+								<li><a href="https://www.seochoedu.or.kr" target="_blank" rel="noopener noreferrer" title="새창">서초구 교육지원센터</a></li>
+								
+							
+								
+								<li><a href="https://women.co.kr/seocho/index.do" target="_blank" rel="noopener noreferrer" title="새창">서초여성가족플라자 잠원센터</a></li>
+								
+							
+								
+								<li><a href="http://www.seochowomen.kr" target="_blank" rel="noopener noreferrer" title="새창">서초여성가족플라자 서초센터</a></li>
+								
+							
+								
+								<li><a href="http://www.bbcenter.or.kr" target="_blank" rel="noopener noreferrer" title="새창">서초여성가족플라자 방배센터</a></li>
+								
+							
+								
+								<li><a href="https://www.seochoyc.org/main/main.php" target="_blank" rel="noopener noreferrer" title="새창">서초청년센터</a></li>
+								
+							
+							</ul>
+						</div>
+					</div>
+				</li>
+			</ul>
+		</div>
+		<!-- //footerLink -->
+
+
+
+
+		<div class="inner footer-contents">
+			<div class="footer-flex-group">
+				<div class="footer-logo">
+				<img src="/images/seocho_2025/layout/top_logo.svg" alt="오늘 행복하고 내일이 기다려지는 서초">
+				</div>
+				<div class="footerNav">
+					<ul>
+						<li><a href="https://www.seocho.go.kr/site/seocho/ex/siteMap/SiteMap.do">사이트맵</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/08/10803010000002015072105.jsp" class="privacy">개인정보 처리방침</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/05/10504010100002015062601.jsp">찾아오시는 길</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/08/10802000000002015072105.jsp">RSS</a></li>
+						<li><a href="https://www.seocho.go.kr/site/seocho/11/11105010000002022102601.jsp">서초구 안전보건 경영방침 및 목표 안내</a></li>
+					</ul>
+				</div>
+			</div>
+			<div class="footer-contact">
+				<div class="contact">
+					<p class="addr"><span class="addr">(06750) 서울특별시 서초구 남부순환로 2584 (서초동)</span></p>
+					<p class="tel"><span>Tel. 02-2155-6114 (120 다산콜센터로 연결)</span>  <span>02-2155-6100~3 (야간·공휴일/당직실)</span></p>
+				</div>
+				<p class="copyright">COPYRIGHT 2025 SEOCHO-GU OFFICE, ALL RIGHTS RESERVED.</p>
+			</div>
+			<div class="footer-mark">
+				<a href="https://www.mois.go.kr/frt/sub/popup/p_taegugki_banner/screen.do" target="_blank" title="새창" class="go-symbol">
+					<span>국가상징 알아보기</span>
+				</a>
+				<a href="http://www.wa.or.kr/waMark/status_new.asp" target="_blank" title="새창" class="go-wa"><img src="/images/seocho_2025/layout/img_mark_20260923.png" alt="과학기술정보통신부 WA WEB 접근성 한국웹접근성인증평가원 2026.09.24~2027.09.23"></a>
+			</div>
+		</div>
+
+		<a href="#" class="btnTopMove" title="위로이동">위로이동</a>
+	</footer>
+	
+
+</div>
+<!-- //wrap -->
+
+<div id="overlay"></div>
+
+<script src="/js/aigent/seocho-aigent-home.js"></script>
+
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-63070587-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-63070587-1');
+</script>
+
+
+</body>
+</html>
+	
+	
