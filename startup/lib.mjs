@@ -1,0 +1,62 @@
+// 스타트업 화면 공용 계산 (브라우저·Node 공용, 의존성 0) — 숫자 표기와 '통계로 읽는 법' 문장
+// 문장은 화면에 실린 숫자에서만 만든다. 숫자가 없으면 그 문장을 싣지 않는다.
+
+const n0 = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 });
+const n1 = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 1 });
+
+// 억 원 단위 값 → 읽기 쉬운 금액(1조 2,000억 · 350억 · 3.5억)
+export function eok(v, { unit = true } = {}) {
+  if (v == null || !Number.isFinite(v)) return '—';
+  const u = unit ? ' 원' : '';
+  if (v >= 10000) {
+    const jo = Math.floor(v / 10000), rest = Math.round(v - jo * 10000);
+    return `${n0.format(jo)}조${rest ? ` ${n0.format(rest)}억` : ''}${u}`;
+  }
+  return `${v < 10 ? n1.format(v) : n0.format(Math.round(v))}억${u}`;
+}
+// 숫자와 단위를 따로(큰 숫자 + 작은 단위 조판)
+export function eokParts(v) {
+  if (v == null || !Number.isFinite(v)) return { num: '—', unit: '' };
+  if (v >= 10000) return { num: n1.format(v / 10000), unit: '조 원' };
+  return { num: v < 10 ? n1.format(v) : n0.format(Math.round(v)), unit: '억 원' };
+}
+export const pct = (r) => (r == null ? '—' : `${Math.round(r * 100)}%`);
+
+// 두 기간 건수 비교 — 포아송 근사: 차이가 2×√(두 건수의 합) 안이면 우연한 흔들림과 구분하기 어렵다(약 95%)
+export function compareCounts(cur, prev) {
+  if (cur == null || prev == null) return { verdict: 'none', text: '' };
+  const d = cur - prev, band = 2 * Math.sqrt(cur + prev);
+  if (cur + prev < 6) return { verdict: 'small', d, band, text: `직전 기간 ${prev}건 · 건수가 작아 증감을 말하지 않습니다` };
+  if (Math.abs(d) <= band) return { verdict: 'flat', d, band, text: `직전 기간 ${prev}건 · 평소 흔들림(±${n0.format(Math.ceil(band))}건) 안` };
+  return { verdict: d > 0 ? 'up' : 'down', d, band, text: `직전 기간 ${prev}건 · 흔들림 범위(±${n0.format(Math.ceil(band))}건)를 넘어 ${d > 0 ? '늘었습니다' : '줄었습니다'}` };
+}
+
+export const PERIOD_LABEL = { 1: '최근 24시간', 7: '최근 7일', 30: '최근 30일' };
+
+// '통계로 읽는 법' — 통계 전문가가 옆에서 설명하듯, 지금 화면의 숫자로
+export function explain(st) {
+  if (!st) return [];
+  const out = [], d = st.deals;
+  if (d.disclosed >= 2 && d.mean != null && d.median != null) {
+    const sk = d.skew;
+    out.push({ k: '중앙값', h: '평균 대신 가운데 값을 씁니다',
+      p: `공개 금액의 평균은 ${eok(d.mean)}, 가운데 값(중앙값)은 ${eok(d.median)}입니다.${sk && sk >= 1.3 ? ` 큰 한두 건이 평균을 중앙값의 ${n1.format(sk)}배로 끌어올렸습니다.` : ''} 투자금은 '대부분 작고 소수가 아주 큰' 분포라, 한 건이 평균을 흔듭니다. 한 반에 용돈을 아주 많이 받는 학생이 한 명 끼면 평균 용돈은 치솟아도 중앙값은 거의 그대로인 것과 같습니다.` });
+  }
+  if (d.disclosed >= 4 && d.p25 != null) {
+    out.push({ k: '사분위 범위', h: '‘보통’의 폭', p: `금액을 줄 세웠을 때 가운데 절반이 ${eok(d.p25, { unit: false })}–${eok(d.p75)} 사이에 있습니다. 이 폭이 넓을수록 ‘보통 라운드’라는 말이 가리키는 범위도 넓습니다.` });
+  }
+  if (d.n > 0) {
+    out.push({ k: '결측', h: '밝힌 금액만 셉니다', p: `투자 ${d.n}건 중 금액을 밝힌 건은 ${d.disclosed}건(${pct(d.disclosedRate)})입니다. 금액 공개가 규모와 무관하지 않다면 — 예컨대 작은 라운드일수록 덜 밝힌다면 — 공개 금액만으로 낸 중앙값은 실제보다 높게 나옵니다. 그래서 금액 통계에는 늘 공개 건수를 함께 적습니다.${d.usd ? ` 달러로만 밝힌 ${d.usd}건은 환율 가정을 넣지 않으려 원화 통계에서 뺐습니다.` : ''}` });
+  }
+  if (st.articles > st.events) {
+    out.push({ k: '사건 단위', h: '기사 수가 아니라 사건 수', p: `기사 ${n0.format(st.articles)}건을 같은 사건끼리 묶어 ${n0.format(st.events)}건으로 셉니다. 보도자료 한 장을 열 곳이 받아쓰면 기사는 열 건이지만 사건은 하나 — 기사로 세면 홍보를 많이 한 회사가 부풀려집니다. 출처 분석 탭의 ‘재인용은 원천 하나’와 같은 원칙입니다.` });
+  }
+  const c = compareCounts(d.n, d.prevN);
+  if (c.verdict !== 'none') {
+    out.push({ k: '흔들림', h: '늘었나, 그냥 흔들렸나', p: c.verdict === 'small' ? `건수가 작을 때(두 기간 합 6건 미만)는 한두 건 차이가 우연인지 추세인지 가를 수 없어 증감을 말하지 않습니다.` : `건수는 가만히 있어도 흔들립니다. 두 기간 차이가 2×√(두 건수의 합) — 지금은 약 ±${n0.format(Math.ceil(c.band))}건 — 안이면 우연한 흔들림과 구분하기 어렵습니다(포아송 근사, 약 95%). 이번 차이는 ${c.d > 0 ? '+' : ''}${c.d}건으로 ${c.verdict === 'flat' ? '그 범위 안입니다.' : '그 범위를 넘습니다.'}` });
+  }
+  if (d.small && d.disclosed > 0) {
+    out.push({ k: '작은 표본', h: '숫자 하나가 크게 흔들 때', p: `공개 금액이 ${d.disclosed}건뿐입니다(5건 미만). 이때 중앙값은 한 건의 값에 가깝게 움직이니 방향만 참고하고, 7일·30일 보기로 넓혀 확인하십시오.` });
+  }
+  return out;
+}

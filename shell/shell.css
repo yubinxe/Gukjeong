@@ -1,0 +1,66 @@
+/* 국정 상황판 · 탐색 계층 3.1 — 위쪽 탭 줄 · 전체 메뉴 · 아래 탭 막대의 질서.
+   원칙: 묶음은 색이 아니라 간격과 가는 세로선으로 · '출처 분석'은 늘 맨 오른쪽 · 넘치는 메뉴는 가장자리 그늘로 알린다.
+   운영 style.css 토큰(--panel · --line · --brass · --serif)만 쓴다. */
+
+/* ── 위쪽 탭 줄 ── */
+.views { --vw-pad: 13px; }
+.views-in { gap: 0; padding: 0 0 0 12px; align-items: stretch; overscroll-behavior-x: contain; scroll-behavior: auto; }
+.views a {
+  padding: 13px var(--vw-pad) 11px; font-size: 14px; letter-spacing: -.008em; line-height: 1.35;
+  color: var(--muted); text-decoration: none; outline-offset: -3px;
+}
+.views a:hover { color: var(--text); }
+.views a[aria-selected="true"] { color: var(--text); }
+.views a:focus-visible { outline: 2px solid var(--brass); }
+/* 묶음 사이: 간격 + 가는 세로선(글자 높이만큼) */
+.views a[data-g] { margin-left: 15px; position: relative; }
+.views a[data-g]::before { content: ""; position: absolute; left: -8px; top: 50%; width: 1px; height: 13px; margin-top: -6px; background: var(--line); }
+/* 출처 분석: 맨 오른쪽 고정. 넓은 화면에서는 오른쪽 끝으로 밀고, 좁아 넘치면 그 자리에 붙어 남는다 */
+.views a[data-pin] { margin-left: auto; position: sticky; right: 0; z-index: 2; background: var(--panel); padding-left: calc(var(--vw-pad) + 9px); padding-right: calc(var(--vw-pad) + 12px); }
+.views a[data-pin]::before { left: 0; }
+.views.vw-r a[data-pin] { box-shadow: -22px 0 16px -10px var(--panel); }
+/* 왼쪽으로 넘친 메뉴가 있으면 왼쪽 가장자리를 흐리게 */
+.views { isolation: isolate; }
+.views::before { content: ""; position: absolute; left: 0; top: 0; bottom: 1px; width: 40px; z-index: 3; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, var(--panel) 30%, color-mix(in srgb, var(--panel) 0%, transparent)); transition: opacity var(--mo-micro, 140ms) ease; }
+.views.vw-l::before { opacity: 1; }
+/* 마우스 화면에서 넘칠 때만 나타나는 넘기기 단추 */
+.vw-arr { position: absolute; top: 0; bottom: 1px; z-index: 4; width: 30px; display: none; place-items: center; padding: 0; border: 0; background: var(--panel); color: var(--muted); cursor: pointer; }
+.vw-arr svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.vw-prev { box-shadow: 14px 0 12px -6px var(--panel); }
+.vw-next { box-shadow: -14px 0 12px -6px var(--panel); }
+.vw-arr:hover { color: var(--text); }
+.vw-arr:focus-visible { outline: 2px solid var(--brass); outline-offset: -4px; }
+@media (hover: hover) and (pointer: fine) {
+  .views.vw-l .vw-prev, .views.vw-r .vw-next { display: grid; }
+}
+
+/* ── 휴대폰·좁은 화면: 탭 줄을 머리 아래에 남긴다(전체 메뉴를 열지 않고도 모든 화면이 한 줄에) ── */
+@media (max-width: 760px), (max-height: 520px) and (orientation: landscape) and (max-width: 1000px) {
+  .views { display: block; }
+  .views { --vw-pad: 11px; }
+  .views-in { padding: 0 0 0 6px; }
+  .views a { padding: 11px var(--vw-pad) 10px; font-size: 13.5px; }
+  .views a[data-g] { margin-left: 11px; }
+  .views a[data-g]::before { left: -6px; height: 12px; }
+  .views a[data-pin] { padding-left: calc(var(--vw-pad) + 7px); padding-right: calc(var(--vw-pad) + 6px); }
+}
+
+/* 모듈 페이지 머리: 테마 단추는 오른쪽 끝(운영 홈의 머리 배치와 같게) */
+.bar-in > .theme-btn { margin-left: auto; flex: none; }
+
+/* ── 전체 메뉴(더보기): 묶음 제목으로 나눈다 ── */
+.sh-grp { margin-top: 14px; }
+.sh-grp:first-of-type { margin-top: 8px; }
+.sh-gh { margin: 0 0 2px; padding: 0 4px; font: 700 11.5px/1.6 var(--font); letter-spacing: .14em; color: var(--brass); }
+.sh-grp .sh-list { margin-top: 0; }
+.sh-grp .sh-list li:last-child a { border-bottom: 0; }
+.sh-grp + .sh-grp { border-top: 1px solid var(--line); padding-top: 12px; }
+.sh-list a { transition: background-color var(--mo-micro, 140ms) ease; }
+.sh-list a:active { background: color-mix(in srgb, var(--brass) 8%, transparent); }
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 1000px) {
+  .sh-grp .sh-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .views::before, .sh-list a { transition: none; } }
+@media print { .vw-arr { display: none !important; } }

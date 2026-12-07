@@ -1,4 +1,4 @@
-// 국정 상황판 · 브리핑 — 실시간 기회 추적 (의존성 0). 자료: /api/opportunities (서울 리전, CDN 20분)
+// 국정 상황판 · 데일리 브리핑 — 실시간 기회 추적 (의존성 0). 자료: /api/opportunities (서울 리전, CDN 20분)
 import { GROUPS, GRADE, keyOf, rankItems, newSince, ageDays } from './lib.mjs?v=1';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -135,7 +135,7 @@ function render() {
   const ok = d.sources.filter((s) => s.ok).length;
   $('#bfStatus').innerHTML = `<span class="dot ${ok === d.sources.length ? 'ok' : 'warn'}"></span>마지막 확인 ${KT.format(new Date(d.generatedAt))} · 게시판 ${d.sources.length}곳 중 ${ok}곳 정상 · 지난 방문 뒤 새 공고 <b>${freshKeys.size}</b>건`;
   $('#bfSrc').innerHTML = d.sources.map((s) => `<li class="${s.ok ? 'ok' : 'bad'}">${avatar(s.id)}<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a><span>${s.ok ? `모집 글 ${s.found}건` : `읽기 실패${s.error ? ` · ${esc(s.error)}` : ''}`}</span></li>`).join('');
-  document.title = `${freshKeys.size ? `(${freshKeys.size}) ` : ''}브리핑 — 실시간 기회 추적 · 국정 상황판`;
+  document.title = `${freshKeys.size ? `(${freshKeys.size}) ` : ''}데일리 브리핑 — 실시간 기회 추적 · 국정 상황판`;
 }
 
 async function load(force = false) {

@@ -1,20 +1,54 @@
-// 운영 소스(정적 홈)에 증분 모듈을 잇는다 — 모션 계층 · 공용 계층(자동 갱신·상태·겹침 수정) · 오늘의 브리핑 · 공직자 재산 동향.
+// 운영 소스(정적 홈)에 증분 모듈을 잇는다 — 모션 계층 · 공용 계층(자동 갱신·상태·겹침 수정) · 탐색 계층(shell) · 오늘의 브리핑 · 공직자 재산 동향 · 스타트업.
 //   node scripts/integrate.mjs <운영 소스 폴더>          바꿀 내용을 보여 주고 적용
 //   node scripts/integrate.mjs <운영 소스 폴더> --dry    보여 주기만
-// 기존 메뉴는 지우거나 옮기지 않는다. 아래 탭 막대(휴대폰)는 지금 구성을 그대로 두고, 새 메뉴는 위쪽 탭 줄과 '더보기' 시트에 넣는다.
+// 위쪽 탭 줄·전체 메뉴는 NAV 표로 다시 만든다(보기 이름·data-view 는 운영 app.js 와 같게). 아래 탭 막대(휴대폰) 5칸 구성은 그대로.
 // 기준 표지를 못 찾으면 아무것도 쓰지 않고 멈춘다. 두 번 돌려도 결과가 같다.
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { rebrand, OLD as OLD_NAME, NEW as NEW_NAME } from "./brand.mjs";
 
-const MOTION_V = "1", CORE_V = "2";
-export const MENUS = [
-  { href: "/briefing/", label: "오늘의 브리핑", sub: "요약 · 해석 · 묻고 답하기", after: "home", top: false }, // 위쪽 탭 줄의 '브리핑'과 겹치지 않게 전체 메뉴에만
-  { href: "/officials/", label: "공직자 재산 동향", sub: "국회의원 재산공개 · 지역 분포 · 대수 비교", after: "policy" },
-  { href: "/elections/", label: "선거 후 시장", sub: "선거 뒤 코스피·환율 변동성 · 1992년 이후 26번", after: "economy" },
-  { href: "/brief/", label: "브리핑", sub: "실시간 기회 추적 · 우선순위 · 새 공고", after: "realty" },
+const MOTION_V = "1", CORE_V = "2", SHELL_V = "1";
+// 3.1 탐색 구조 — 위쪽 탭 줄과 전체 메뉴를 이 표 하나로 다시 만든다(순서·묶음·이름이 늘 같다).
+// 묶음: 보도 → 시장 → 정책 → 기회 → 검증. '출처 분석'은 보도를 읽는 잣대라 맨 오른쪽에 고정(pin).
+// view 가 있는 항목은 운영 app.js 가 다루는 보기(data-view 유지), 없는 항목은 모듈 페이지.
+export const NAV_V = "3";
+export const NAV = [
+  { g: "보도", items: [
+    { href: "./", view: "home", label: "종합 상황판", sub: "오늘 가장 많이 다룬 사안 · 시장 · 신호" },
+    { href: "/briefing/", label: "오늘의 브리핑", sub: "뉴스 요약 · AI 해석 · 묻고 답하기", top: false },
+    { href: "?v=global", view: "global", label: "해외 토픽", sub: "미국 · 미·중 · 전쟁 · 세계 경제" },
+    { href: "?v=world", view: "world", label: "세계가 본 한국", sub: "해외 언론 보도" },
+    { href: "?v=compare", view: "compare", label: "국내외 보도 비교", sub: "같은 사안, 국내와 해외의 차이" },
+  ] },
+  { g: "시장", items: [
+    { href: "?v=economy", view: "economy", label: "경제", sub: "시장 분석 · 우량주 · 한국은행 지표 · 이슈노트" },
+    { href: "?v=realty", view: "realty", label: "부동산 동향", sub: "가격 · 미분양 · 금리 · 주간 보도" },
+    { href: "/elections/", label: "선거 후 시장", sub: "선거 뒤 코스피·환율 변동성 · 1992년 이후 26번" },
+  ] },
+  { g: "정책", items: [
+    { href: "?v=policy", view: "policy", label: "입법·정책", sub: "입법예고 · 국회 일정 · 보도자료" },
+    { href: "/officials/", label: "공직자 재산 동향", sub: "국회의원 재산공개 · 지역 분포 · 대수 비교" },
+  ] },
+  { g: "기회", items: [
+    { href: "/brief/", label: "데일리 브리핑", sub: "실시간 기회 추적 · 우선순위 · 새 공고" },
+    { href: "/startup/", label: "스타트업", sub: "투자 유치 · 상장·인수 · 지원사업 · 통계로 읽기" },
+  ] },
+  { g: "검증", items: [
+    { href: "?v=sources", view: "sources", label: "출처 분석", sub: "매체 분포 · 통신사 의존도", pin: true },
+  ] },
 ];
+export function navTabs(selected = "home") {
+  const out = [];
+  NAV.forEach((grp, gi) => grp.items.filter((x) => x.top !== false).forEach((x, i) => {
+    const attrs = [`href="${x.href}"`, 'role="tab"', x.view ? `data-view="${x.view}"` : "", `aria-selected="${x.view === selected}"`, i === 0 && gi > 0 ? `data-g="${grp.g}"` : "", x.pin ? "data-pin" : ""].filter(Boolean).join(" ");
+    out.push(`    <a ${attrs}>${x.label}</a>`);
+  }));
+  return out.join("\n");
+}
+export function navSheet() {
+  return NAV.map((grp) => `    <section class="sh-grp" aria-label="${grp.g}"><h3 class="sh-gh">${grp.g}</h3>\n    <ol class="sh-list">\n${grp.items.map((x) => `      <li><a href="${x.href}"${x.view ? ` data-view="${x.view}"` : ""}><b>${x.label}</b><span>${x.sub}</span></a></li>`).join("\n")}\n    </ol></section>`).join("\n");
+}
 
 function must(re, text, what) {
   const m = text.match(re);
@@ -35,6 +69,11 @@ export function patchIndex(html) {
     html = html.replace(/(<link rel="stylesheet" href="\/motion\/motion\.css[^"]*">)/, `$1\n<link rel="stylesheet" href="/core/core.css?v=${CORE_V}">`);
     html = html.replace(/(<script type="module" src="\/motion\/motion\.js[^"]*"><\/script>)/, `$1\n<script type="module" src="/core/core.js?v=${CORE_V}"></script>`);
     changes.push("머리: 공용 계층(core.css · core.js) 연결");
+  }
+  if (!html.includes("/shell/shell.css")) {
+    html = html.replace(/(<link rel="stylesheet" href="\/core\/core\.css[^"]*">)/, `$1\n<link rel="stylesheet" href="/shell/shell.css?v=${SHELL_V}">`);
+    html = html.replace(/(<script type="module" src="\/core\/core\.js[^"]*"><\/script>)/, `$1\n<script type="module" src="/shell/shell.js?v=${SHELL_V}"></script>`);
+    changes.push("머리: 탐색 계층(shell.css · shell.js) 연결 — 탭 줄 묶음·고정·넘침 표시, 휴대폰 탭 줄");
   }
   const term = '<div><dt>임기</dt><dd id="term">-</dd></div>';
   if (html.includes(term)) {
@@ -81,17 +120,15 @@ export function patchIndex(html) {
     html = html.replace(/\s*<li><a href="\?v=macro" data-view="macro">[\s\S]*?<\/li>/, "");
     changes.push("경제: 시장 분석과 거시경제 읽기를 한 탭으로(옛 주소도 경제로) · 아래 탭 막대에 브리핑");
   }
-  for (const m of MENUS) {
-    const inTop = html.includes(`<a href="${m.href}" role="tab"`), inSheet = html.includes(`<li><a href="${m.href}">`);
-    if (m.top !== false && !inTop) {
-      const top = must(new RegExp(`(<a href="[^"]*" role="tab" data-view="${m.after}"[^>]*>[^<]+</a>)`), html, `위쪽 탭 줄 data-view="${m.after}"`);
-      html = html.replace(top[1], `${top[1]}\n    <a href="${m.href}" role="tab" aria-selected="false">${m.label}</a>`);
-    }
-    if (!inSheet) {
-      const li = must(new RegExp(`(<li><a href="[^"]*" data-view="${m.after}">[\\s\\S]*?</li>)`), html, `전체 메뉴 data-view="${m.after}"`);
-      html = html.replace(li[1], `${li[1]}\n      <li><a href="${m.href}"><b>${m.label}</b><span>${m.sub}</span></a></li>`);
-    }
-    if ((m.top !== false && !inTop) || !inSheet) changes.push(`${m.top === false ? "전체 메뉴" : "위쪽 탭 줄·전체 메뉴"}: '${m.label}' 추가`);
+  // 탐색 3.1: 위쪽 탭 줄·전체 메뉴를 NAV 표로 다시 만든다(멱등 — 같은 표면 같은 결과). 국정 온도 칸(nav-temp)은 그대로 둔다
+  {
+    const tl = must(/(<div class="views-in" role="tablist"[^>]*>)([\s\S]*?)(\n    <a href="[^"]*" class="nav-temp"[\s\S]*?<\/a>)?(\n  <\/div>\n<\/nav>)/, html, "위쪽 탭 줄");
+    const next = `<div class="views-in" role="tablist" data-nav="${NAV_V}">\n${navTabs()}${tl[3] || ""}${tl[4]}`;
+    if (tl[0] !== next) { html = html.replace(tl[0], () => next); changes.push("위쪽 탭 줄: 묶음 순서(보도·시장·정책·기회·검증) · '데일리 브리핑' 오른쪽에 '스타트업' · '출처 분석' 맨 오른쪽 고정"); }
+    const sl = must(/(<header class="sh-h">[\s\S]*?<\/header>\n)([\s\S]*?)(\n    <div class="sh-tools">)/, html, "전체 메뉴 목록");
+    const list = navSheet();
+    if (sl[2] !== list) { html = html.replace(sl[0], () => `${sl[1]}${list}${sl[3]}`); changes.push("전체 메뉴: 같은 묶음 제목으로 나눠 다시 배치(스타트업 포함)"); }
+    if (html.includes('<a href="/brief/"><svg')) { html = html.replace('<a href="/brief/"><svg', '<a href="/brief/" aria-label="데일리 브리핑"><svg'); changes.push("아래 탭 막대: 브리핑 칸 이름 '데일리 브리핑'(읽기 도구용, 보이는 글자는 짧게)"); }
   }
   if (!html.includes('id="gkLead"')) {
     const banner = must(/(\n  )(<section class="banner" aria-labelledby="banner-h">)/, html, "첫 화면 청와대 배너");
@@ -116,7 +153,7 @@ export function patchIndex(html) {
 
 // 모듈 페이지(브리핑·공직자 재산 동향)의 머리 탐색을 운영 홈과 똑같이 맞춘다 — 메뉴가 바뀌어도 한 번 돌리면 따라온다.
 // <!-- shell:views --> … <!-- /shell:views --> 처럼 표지 사이만 갈아 끼운다. app.js 가 없는 페이지이므로 data-view 를 빼고 주소를 절대 경로로.
-export const MODULE_PAGES = { "briefing/index.html": "/briefing/", "officials/index.html": "/officials/", "elections/index.html": "/elections/", "brief/index.html": "/brief/" };
+export const MODULE_PAGES = { "briefing/index.html": "/briefing/", "officials/index.html": "/officials/", "elections/index.html": "/elections/", "brief/index.html": "/brief/", "startup/index.html": "/startup/" };
 export function shellBlocks(indexHtml, active) {
   const grab = (re, what) => must(re, indexHtml, what)[0];
   const abs = (h) => h.replace(/ data-view="[^"]*"/g, "").replace(/ data-home(?=[\s>])/g, "").replace(/href="\.\/"/g, 'href="/"').replace(/href="\?/g, 'href="/?');
@@ -126,7 +163,8 @@ export function shellBlocks(indexHtml, active) {
     .replace(new RegExp(`(<a href="${active}" role="tab") aria-selected="false"`), '$1 aria-selected="true"');
   let tabbar = abs(grab(/<nav class="tabbar"[\s\S]*?<\/nav>/, "아래 탭 막대")).replace(/ aria-current="page"/g, "");
   // 이 페이지가 아래 탭 막대에 있으면(브리핑) 그 칸을 켜고, 없으면 '더보기'를 켠다
-  tabbar = tabbar.includes(`<a href="${active}">`) ? tabbar.replace(`<a href="${active}">`, `<a href="${active}" aria-current="page">`) : tabbar.replace(/(<button type="button" id="moreBtn")/, "$1 data-on");
+  const at = new RegExp(`<a href="${active}"(?=[\\s>])`);
+  tabbar = at.test(tabbar) ? tabbar.replace(at, (m) => `${m} aria-current="page"`) : tabbar.replace(/(<button type="button" id="moreBtn")/, "$1 data-on");
   const sheet = abs(grab(/<dialog id="moreSheet"[\s\S]*?<\/dialog>/, "전체 메뉴 시트")).replace(/ aria-current="page"/g, "").replace(new RegExp(`<a href="${active}">`), `<a href="${active}" aria-current="page">`);
   return { views, tabbar, sheet };
 }
