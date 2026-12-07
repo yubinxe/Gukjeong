@@ -197,7 +197,7 @@ export function stats(events, { days, now = Date.now(), coverFrom = null } = {})
   const cut = now - days * 86400e3, prevCut = now - 2 * days * 86400e3;
   const complete = coverFrom == null || cut >= coverFrom, comparable = coverFrom == null || prevCut >= coverFrom;
   const inWin = (e, a, b) => e.firstAt && Date.parse(e.firstAt) > a && Date.parse(e.firstAt) <= b;
-  const cur = events.filter((e) => inWin(e, cut, now)), prev = events.filter((e) => inWin(e, prevCut, cut));
+  const cur = events.filter((e) => inWin(e, cut, now + 3600e3)), prev = events.filter((e) => inWin(e, prevCut, cut));
   const deals = cur.filter((e) => e.kind === "deal");
   const krw = deals.map((e) => e.amount?.cur === "KRW" ? e.amount.krw100m : null).filter((v) => v != null).sort((a, b) => a - b);
   const byKind = {};
