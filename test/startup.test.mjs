@@ -65,6 +65,8 @@ test("금액: 억 원 단위 · 조/천억 · 달러는 환산하지 않음 · �
   assert.equal(amountOf("산은 넥스트라운드, 10년간 12.5조 벤처투자 유치"), null, "여러 해 합계");
   assert.equal(amountOf("50억엔 유치"), null, "엔·위안 등 다른 통화는 싣지 않음");
   assert.equal(amountOf("중기부 예산 18.3조"), null);
+  assert.equal(amountOf("산은, 넥스트라운드 출범 10년 … 1106개사 12.5조원 투자 유치"), null, "여러 회사 합계");
+  assert.equal(kindOf("산업은행 넥스트라운드 10년…스타트업 12.5조원 투자유치"), "fund", "합계 실적은 자본 시장 흐름");
 });
 
 test("사건 묶기: 같은 소식은 한 건(매체 수·기사 수), 72시간 넘게 떨어지면 따로", () => {
@@ -122,13 +124,17 @@ test("읽는 법: 포아송 흔들림 범위 · 화면 숫자로만 문장", () 
 
 test("원천 읽기: RSS·게시판, 실패는 상태만 남긴다", async () => {
   const media = await fx("media.xml");
-  const ok = await scanSource(SOURCES[0], { fetchImpl: async () => new Response(media, { headers: { "content-type": "application/rss+xml" } }), now: NOW });
+  const ok = await scanSource({ ...SOURCES[0], pages: 1 }, { fetchImpl: async () => new Response(media, { headers: { "content-type": "application/rss+xml" } }), now: NOW });
   assert.equal(ok.ok, true); assert.equal(ok.items.length, 21);
   assert.equal(ok.items[0].outlet, "플래텀");
   const board = SOURCES.find((s) => s.id === "kstartup");
   const html = `<ul><li><a href="javascript:go_view(176543)">2027년 초기창업패키지 창업기업 모집 공고</a><span>2026-12-05</span></li><li><a href="/web/main.do">사이트맵 바로가기 안내</a></li></ul>`;
   const b = await scanSource(board, { fetchImpl: async () => new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } }), now: NOW });
   assert.equal(b.items.length, 1); assert.equal(b.items[0].kind, "policy"); assert.equal(b.items[0].link, board.url);
+  const seen = [];
+  const paged = await scanSource({ ...SOURCES[0], pages: 3 }, { fetchImpl: async (u) => { seen.push(u); return u.endsWith("paged=3") ? new Response("<rss><channel></channel></rss>") : new Response(media); }, now: NOW });
+  assert.deepEqual(seen, ["https://platum.kr/feed", "https://platum.kr/feed?paged=2", "https://platum.kr/feed?paged=3"]);
+  assert.equal(paged.items.length, 42, "빈 쪽에서 멈춤");
   const bad = await scanSource(SOURCES[1], { fetchImpl: async () => { throw new TypeError("fetch failed"); }, now: NOW });
   assert.deepEqual([bad.ok, bad.error, bad.items.length], [false, "연결 실패", 0]);
 });

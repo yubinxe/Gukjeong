@@ -8,8 +8,8 @@ import { extract, parseDate, text as htmlText, decode, fetchKo } from "../_oppor
 const GN = (q) => `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=ko&gl=KR&ceid=KR:ko`;
 export const SOURCES = [
   // 전문 매체(RSS) — 창업 생태계를 매일 다루는 국내 매체
-  { id: "platum", group: "전문 매체", name: "플래텀", url: "https://platum.kr/feed", type: "rss" },
-  { id: "venturesquare", group: "전문 매체", name: "벤처스퀘어", url: "https://www.venturesquare.net/feed", type: "rss" },
+  { id: "platum", group: "전문 매체", name: "플래텀", url: "https://platum.kr/feed", type: "rss", pages: 3 },
+  { id: "venturesquare", group: "전문 매체", name: "벤처스퀘어", url: "https://www.venturesquare.net/feed", type: "rss", pages: 6 }, // 하루 수십 건 — 30건짜리 피드 1쪽은 약 8시간(실측)
   { id: "startupn", group: "전문 매체", name: "스타트업엔", url: "https://www.startupn.kr/rss/allArticle.xml", type: "rss" },
   { id: "startuptoday", group: "전문 매체", name: "스타트업투데이", url: "https://www.startuptoday.kr/rss/allArticle.xml", type: "rss" },
   // 일반 언론 검색(구글 뉴스 RSS) — 전문 매체가 놓친 투자·상장·인수 보도를 그물처럼 잡는다
@@ -63,10 +63,13 @@ export const KINDS = [
 export const KIND_LABEL = Object.fromEntries([...KINDS.map((k) => [k.id, k.label]), ["scene", "생태계"]]);
 // '투자 유치 지원·투자유치의 장·유치율'처럼 투자 행사·제도를 다룬 글은 투자 사건이 아니다
 const DEAL_NOISE = /(지원|의\s*장|도전|개최|포럼|설명회|데모데이|아카데미|유치율|전략은|교육|업무\s*협약|MOU|커넥트|한자리|기회|경험|홍보|성료|테크쇼|과정의)/;
+// 여러 회사·여러 해를 합친 실적('1106개사 12.5조', '넥스트라운드 10년…', '누적')은 한 라운드가 아니라 자본 시장 흐름
+export const AGGREGATE = /(\d+\s*년\s*(간|동안|새)|\d+\s*년\s*…|출범\s*\d+\s*년|\d[\d,]*\s*(개사|개\s*기업|개\s*팀)|합계|총액)/;
 export function kindOf(title) {
   for (const k of KINDS) {
     if (!k.re.test(title)) continue;
     if (k.id === "deal" && DEAL_NOISE.test(title)) continue;
+    if (k.id === "deal" && AGGREGATE.test(title)) return "fund";
     return k.id;
   }
   return "scene";
@@ -101,6 +104,7 @@ const OTHER_CUR = /^\s*(위안|엔(?!젤)|유로|파운드|루피|홍콩\s*달�
 const MONEY = /(\d+(?:\.\d+)?)\s*억\s*(?:(\d+)\s*천\s*만|(\d[\d,]*)\s*만)?\s*달러|(\d[\d,]*(?:\.\d+)?)\s*(천\s*만|만)\s*달러|(\d+(?:\.\d+)?)\s*조(?:\s*(\d+)\s*천\s*억|\s*(\d[\d,]*)\s*억)?|(\d+(?:\.\d+)?)\s*천\s*억|(\d[\d,]*(?:\.\d+)?)\s*억/g;
 export function amountOf(title) {
   const t = String(title).replace(/\s+/g, " ");
+  if (AGGREGATE.test(t)) return null;
   for (const m of t.matchAll(MONEY)) {
     const after = t.slice(m.index + m[0].length, m.index + m[0].length + 10);
     if (NOT_ROUND.test(t.slice(Math.max(0, m.index - 14), m.index)) || NOT_ROUND_AFTER.test(after) || OTHER_CUR.test(after)) continue;
@@ -210,7 +214,18 @@ export async function scanSource(src, { fetchImpl = fetch, timeout = 6000, now =
     const body = await decode(res);
     let raw;
     if (src.type === "rss") {
-      raw = parseFeed(body).map((x) => { const s = splitOutlet(x.title, x.source); return { ...x, title: s.title, outlet: s.outlet || src.name }; });
+      let list = parseFeed(body);
+      // 워드프레스 피드는 ?paged=N 으로 이전 글을 더 준다 — 수집 범위(관측 기간)를 넓힌다. 한 쪽이라도 실패하면 거기서 멈춤
+      for (let pg = 2; pg <= (src.pages || 1) && Date.now() - t0 < timeout; pg++) {
+        try {
+          const r = await fetchKo(`${src.url}${src.url.includes("?") ? "&" : "?"}paged=${pg}`, { fetchImpl, timeout: Math.max(1500, timeout - (Date.now() - t0)) });
+          if (!r.ok) break;
+          const more = parseFeed(await decode(r));
+          if (!more.length) break;
+          list = list.concat(more);
+        } catch { break; }
+      }
+      raw = list.map((x) => { const s = splitOutlet(x.title, x.source); return { ...x, title: s.title, outlet: s.outlet || src.name }; });
     } else {
       const base = res.finalUrl || res.url || src.url;
       raw = extract(body, base).filter((x) => PROGRAM_WANT.test(x.title))

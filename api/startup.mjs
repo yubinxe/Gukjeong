@@ -14,7 +14,7 @@ export function createHandler({ sources = SOURCES, scanner = scanSource, now = (
       const byHost = new Map();
       for (const s of sources) { const h = new URL(s.url).host; byHost.set(h, [...(byHost.get(h) || []), s]); }
       const done = new Map();
-      await Promise.all([...byHost.values()].map(async (list) => { for (const [i, s] of list.entries()) { if (i) await gap(); done.set(s, await scanner(s, { timeout: 6000, now: t })); } }));
+      await Promise.all([...byHost.values()].map(async (list) => { for (const [i, s] of list.entries()) { if (i) await gap(); done.set(s, await scanner(s, { timeout: s.pages ? 12000 : 6000, now: t })); } }));
       const results = sources.map((s) => done.get(s));
       const cut = t - 30 * 86400e3;
       // 날짜가 없는 글(공식 게시판 일부)은 통계에서 빼고 목록에만 둔다
