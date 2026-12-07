@@ -62,10 +62,13 @@ export const KINDS = [
 ];
 export const KIND_LABEL = Object.fromEntries([...KINDS.map((k) => [k.id, k.label]), ["scene", "생태계"]]);
 // '투자 유치 지원·투자유치의 장·유치율'처럼 투자 행사·제도를 다룬 글은 투자 사건이 아니다
-const DEAL_NOISE = /(지원|의\s*장|도전|개최|포럼|설명회|데모데이|아카데미|유치율|전략은|교육|업무\s*협약|MOU|커넥트|한자리|기회|경험|홍보|성료|테크쇼|과정의)/;
+const DEAL_NOISE = /(지원|의\s*장|도전|개최|포럼|설명회|데모데이|아카데미|유치율|전략은|논의|검토|교육|업무\s*협약|MOU|커넥트|한자리|기회|경험|홍보|성료|테크쇼|과정의)/;
 // 여러 회사·여러 해를 합친 실적('1106개사 12.5조', '넥스트라운드 10년…', '누적')은 한 라운드가 아니라 자본 시장 흐름
 export const AGGREGATE = /(\d+\s*년\s*(간|동안|새)|\d+\s*년\s*…|출범\s*\d+\s*년|\d[\d,]*\s*(개사|개\s*기업|개\s*팀)|합계|총액)/;
+// 여러 회사를 한데 엮은 소식 모음('[스타트업 안테나] A 80억·B 인수…')은 각 사건이 따로 보도되므로 다시 세지 않는다
+export const DIGEST = /^\s*[\[【]\s*([^\]】]*(안테나|서머리|브리핑|모음|위클리|주간|라운드\s*업|투자\s*(소식|동향)|한눈에|종합)[^\]】]*)[\]】]/i;
 export function kindOf(title) {
+  if (DIGEST.test(title)) return "scene";
   for (const k of KINDS) {
     if (!k.re.test(title)) continue;
     if (k.id === "deal" && DEAL_NOISE.test(title)) continue;

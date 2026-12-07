@@ -38,6 +38,10 @@ test("분류 · 단계: 제목의 낱말로, 위에서 먼저 걸리는 것", ()
   assert.equal(kindOf("기보 벤처캠프 투자 유치율 7.5%"), "scene", "투자 행사·제도는 투자 사건이 아님");
   assert.equal(kindOf("중기부, K-스타트업 투자유치 지원"), "policy");
   assert.equal(kindOf("원프레딕트, 28억 원 매출로 예심 청구"), "ipo");
+  assert.equal(kindOf("[스타트업 안테나] 가온 300억원 투자 유치·나래 인수"), "scene", "소식 모음은 다시 세지 않음");
+  assert.equal(kindOf("[AI서머리] 어사이드, 80억 규모 시드 투자 유치‧리포트 발간"), "scene");
+  assert.equal(kindOf("[단독] 가온, 80억 시드 투자 유치"), "deal", "[단독]은 모음이 아님");
+  assert.equal(kindOf("재단, 실리콘밸리서 65억 원 투자 논의"), "global", "논의는 성사된 투자가 아님");
   assert.equal(stageOf("시드 발표 98일 만에 유니콘…시리즈 A 1억 2,500만 달러"), "시리즈A", "여럿이면 가장 뒤 단계");
   const st = (t) => stageOf(t);
   assert.deepEqual(["시드 투자", "엔젤 투자", "프리시리즈A", "프리A 라운드", "시리즈 B", "시리즈C+", "시리즈E", "브릿지 투자", "프리 IPO", "투자 유치"].map(st),
