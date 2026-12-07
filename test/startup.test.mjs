@@ -35,6 +35,10 @@ test("분류 · 단계: 제목의 낱말로, 위에서 먼저 걸리는 것", ()
   assert.equal(kindOf("LPG 충전소 스타트업 행사"), "scene", "LP 는 LPG 에 걸리지 않는다");
   assert.equal(kindOf("중기부 예비창업패키지 공고"), "policy");
   assert.equal(kindOf("창업 생태계 송년 행사"), "scene");
+  assert.equal(kindOf("기보 벤처캠프 투자 유치율 7.5%"), "scene", "투자 행사·제도는 투자 사건이 아님");
+  assert.equal(kindOf("중기부, K-스타트업 투자유치 지원"), "policy");
+  assert.equal(kindOf("원프레딕트, 28억 원 매출로 예심 청구"), "ipo");
+  assert.equal(stageOf("시드 발표 98일 만에 유니콘…시리즈 A 1억 2,500만 달러"), "시리즈A", "여럿이면 가장 뒤 단계");
   const st = (t) => stageOf(t);
   assert.deepEqual(["시드 투자", "엔젤 투자", "프리시리즈A", "프리A 라운드", "시리즈 B", "시리즈C+", "시리즈E", "브릿지 투자", "프리 IPO", "투자 유치"].map(st),
     ["엔젤·시드", "엔젤·시드", "프리A", "프리A", "시리즈B", "시리즈C", "시리즈D 이후", "브릿지", "프리IPO", null]);
@@ -54,6 +58,13 @@ test("금액: 억 원 단위 · 조/천억 · 달러는 환산하지 않음 · �
   assert.deepEqual(amountOf("1억 달러 투자 유치"), { usd: 1e8, cur: "USD", raw: "1억 달러" });
   assert.equal(amountOf("1500만 달러 규모").usd, 1.5e7);
   assert.equal(amountOf("시리즈B 투자 유치…금액 비공개"), null);
+  // 운영 미리보기 실측 제목에서 나온 경우들
+  assert.equal(amountOf("테라퍼마, 시리즈 B 2억 9,000만 달러 유치…기업가치 29억 달러").usd, 2.9e8, "복합 달러");
+  assert.equal(amountOf("14억 달러 기업가치로 1억 4천만 달러 규모 시리즈 B").usd, 1.4e8, "뒤에 기업가치가 붙은 금액은 건너뜀");
+  assert.equal(amountOf("3천만 달러 시드").usd, 3e7);
+  assert.equal(amountOf("산은 넥스트라운드, 10년간 12.5조 벤처투자 유치"), null, "여러 해 합계");
+  assert.equal(amountOf("50억엔 유치"), null, "엔·위안 등 다른 통화는 싣지 않음");
+  assert.equal(amountOf("중기부 예산 18.3조"), null);
 });
 
 test("사건 묶기: 같은 소식은 한 건(매체 수·기사 수), 72시간 넘게 떨어지면 따로", () => {
@@ -85,6 +96,10 @@ test("통계: 중앙값·사분위·공개율·직전 기간 · 표본 작음 �
   assert.equal(s.deals.small, true);
   assert.equal(s.deals.prevN, 1);
   assert.equal(s.stages["시리즈A"], 1); assert.equal(s.stages["엔젤·시드"], 1);
+  assert.deepEqual([s.complete, s.comparable], [true, true]);
+  const c = stats(evs, { days: 7, now: NOW, coverFrom: NOW - 3 * 86400e3 });
+  assert.deepEqual([c.complete, c.comparable], [false, false], "수집 범위 3일이면 7일은 하한, 비교 불가");
+  assert.equal(stats(evs, { days: 1, now: NOW, coverFrom: NOW - 3 * 86400e3 }).comparable, true);
 });
 
 test("읽는 법: 포아송 흔들림 범위 · 화면 숫자로만 문장", () => {
@@ -92,6 +107,7 @@ test("읽는 법: 포아송 흔들림 범위 · 화면 숫자로만 문장", () 
   assert.equal(compareCounts(20, 16).verdict, "flat", "±2√36=±12 안");
   assert.equal(compareCounts(30, 10).verdict, "up");
   assert.equal(compareCounts(5, 25).verdict, "down");
+  assert.equal(compareCounts(100, 4, { comparable: false }).verdict, "nocover", "수집 범위 밖 기간과는 비교하지 않음");
   assert.equal(eok(12000), "1조 2,000억 원"); assert.equal(eok(3.5), "3.5억 원"); assert.equal(eok(45, { unit: false }), "45억"); assert.equal(eok(null), "—");
   const st = { events: 10, articles: 18, deals: { n: 8, prevN: 3, disclosed: 6, disclosedRate: .75, median: 40, mean: 200, skew: 5, p25: 15, p75: 90, usd: 1, small: false } };
   const out = explain(st);
@@ -99,6 +115,8 @@ test("읽는 법: 포아송 흔들림 범위 · 화면 숫자로만 문장", () 
   assert.match(out[0].p, /평균은 200억 원, 가운데 값\(중앙값\)은 40억 원/);
   assert.match(out[2].p, /6건\(75%\)/); assert.match(out[2].p, /달러로만 밝힌 1건/);
   assert.deepEqual(explain(null), []);
+  assert.ok(explain({ ...st, complete: false, comparable: false, days: 7 }, { cover: 2.5 }).some((x) => x.k === "관측 범위" && /2\.5일/.test(x.p)));
+  assert.ok(!explain({ ...st, complete: false, comparable: false, days: 7 }).some((x) => x.k === "흔들림"), "비교 불가면 흔들림 문장 없음");
   assert.ok(!explain({ events: 0, articles: 0, deals: { n: 0, prevN: 0, disclosed: 0 } }).some((x) => x.k === "중앙값"), "숫자가 없으면 문장도 없다");
 });
 
@@ -129,6 +147,7 @@ test("API: 읽기 전용 · 1·7·30일 통계 · 일부 원천 실패에도 응
   assert.equal(r.body.sources.filter((s) => s.ok).length, 1);
   assert.ok(r.body.events.every((e) => Date.parse(e.firstAt) > NOW - 7 * 86400e3));
   assert.ok(r.body.stats.d30.events >= r.body.stats.d7.events);
+  assert.ok(r.body.coverFrom && r.body.sources.find((x) => x.id === "platum").horizon, "수집 범위 공개");
   const n = calls; await h({ method: "GET", query: {} }, res()); assert.equal(calls, n, "5분 안에는 다시 수집하지 않는다");
 });
 

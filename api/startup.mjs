@@ -23,10 +23,14 @@ export function createHandler({ sources = SOURCES, scanner = scanSource, now = (
       for (const x of items) { const k = x.link.replace(/[?#].*$/, "") + "|" + x.title; if (!seen.has(k)) { seen.add(k); uniq.push(x); } }
       const events = cluster(uniq.filter((x) => x.at)).sort((a, b) => (b.lastAt || "").localeCompare(a.lastAt || ""));
       const undated = uniq.filter((x) => !x.at).slice(0, 30);
+      // 가장 짧게 닿는 원천의 범위가 전체 범위(그보다 이른 기간은 일부 원천만 집계됨)
+      const hz = results.filter((r) => r.ok && r.horizon).map((r) => r.horizon);
+      const coverFrom = hz.length ? Math.max(...hz) : null;
       const value = {
         generatedAt: new Date(t).toISOString(), region: process.env.VERCEL_REGION || null,
-        sources: results.map(({ items: list, ...r }) => ({ id: r.id, group: r.group, name: r.name, url: r.url, ok: r.ok, status: r.status, error: r.error || null, ms: r.ms, found: list.length })),
-        stats: { d1: stats(events, { days: 1, now: t }), d7: stats(events, { days: 7, now: t }), d30: stats(events, { days: 30, now: t }) },
+        sources: results.map(({ items: list, ...r }) => ({ id: r.id, group: r.group, name: r.name, url: r.url, ok: r.ok, status: r.status, error: r.error || null, ms: r.ms, found: list.length, horizon: r.horizon ? new Date(r.horizon).toISOString() : null })),
+        coverFrom: coverFrom ? new Date(coverFrom).toISOString() : null,
+        stats: Object.fromEntries([1, 7, 30].map((d) => [`d${d}`, stats(events, { days: d, now: t, coverFrom })])),
         events: events.slice(0, MAX_EVENTS), undated,
       };
       memo = { at: t, value };

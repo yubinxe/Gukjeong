@@ -23,8 +23,9 @@ export function eokParts(v) {
 export const pct = (r) => (r == null ? '—' : `${Math.round(r * 100)}%`);
 
 // 두 기간 건수 비교 — 포아송 근사: 차이가 2×√(두 건수의 합) 안이면 우연한 흔들림과 구분하기 어렵다(약 95%)
-export function compareCounts(cur, prev) {
+export function compareCounts(cur, prev, { comparable = true } = {}) {
   if (cur == null || prev == null) return { verdict: 'none', text: '' };
+  if (!comparable) return { verdict: 'nocover', text: '직전 기간은 수집 범위 밖이라 비교하지 않습니다' };
   const d = cur - prev, band = 2 * Math.sqrt(cur + prev);
   if (cur + prev < 6) return { verdict: 'small', d, band, text: `직전 기간 ${prev}건 · 건수가 작아 증감을 말하지 않습니다` };
   if (Math.abs(d) <= band) return { verdict: 'flat', d, band, text: `직전 기간 ${prev}건 · 평소 흔들림(±${n0.format(Math.ceil(band))}건) 안` };
@@ -34,7 +35,12 @@ export function compareCounts(cur, prev) {
 export const PERIOD_LABEL = { 1: '최근 24시간', 7: '최근 7일', 30: '최근 30일' };
 
 // '통계로 읽는 법' — 통계 전문가가 옆에서 설명하듯, 지금 화면의 숫자로
-export function explain(st) {
+export function coverDays(coverFrom, now) {
+  if (!coverFrom) return null;
+  return Math.max(0, (now - Date.parse(coverFrom)) / 86400e3);
+}
+
+export function explain(st, { cover = null } = {}) {
   if (!st) return [];
   const out = [], d = st.deals;
   if (d.disclosed >= 2 && d.mean != null && d.median != null) {
@@ -51,8 +57,12 @@ export function explain(st) {
   if (st.articles > st.events) {
     out.push({ k: '사건 단위', h: '기사 수가 아니라 사건 수', p: `기사 ${n0.format(st.articles)}건을 같은 사건끼리 묶어 ${n0.format(st.events)}건으로 셉니다. 보도자료 한 장을 열 곳이 받아쓰면 기사는 열 건이지만 사건은 하나 — 기사로 세면 홍보를 많이 한 회사가 부풀려집니다. 출처 분석 탭의 ‘재인용은 원천 하나’와 같은 원칙입니다.` });
   }
-  const c = compareCounts(d.n, d.prevN);
-  if (c.verdict !== 'none') {
+  const c = compareCounts(d.n, d.prevN, { comparable: st.comparable !== false });
+  if (st.complete === false || c.verdict === 'nocover') {
+    const cd = cover != null ? (cover < 2 ? `${n0.format(Math.round(cover * 24))}시간` : `${n1.format(cover)}일`) : null;
+    out.push({ k: '관측 범위', h: '보이지 않는 기간은 0이 아닙니다', p: `피드마다 실어 주는 글 수가 정해져 있어, 모든 원천이 함께 닿는 범위는 ${cd ? `최근 약 ${cd}` : '일부 기간'}입니다. 그보다 이른 날은 일부 원천만 잡혀 건수가 실제보다 적게 보입니다. 그래서 ${st.complete === false ? `이 ${st.days}일 숫자는 하한(적어도 이만큼)으로 읽고, ` : ''}직전 기간과의 증감은 같은 조건으로 잴 수 있을 때만 말합니다.` });
+  }
+  if (c.verdict !== 'none' && c.verdict !== 'nocover') {
     out.push({ k: '흔들림', h: '늘었나, 그냥 흔들렸나', p: c.verdict === 'small' ? `건수가 작을 때(두 기간 합 6건 미만)는 한두 건 차이가 우연인지 추세인지 가를 수 없어 증감을 말하지 않습니다.` : `건수는 가만히 있어도 흔들립니다. 두 기간 차이가 2×√(두 건수의 합) — 지금은 약 ±${n0.format(Math.ceil(c.band))}건 — 안이면 우연한 흔들림과 구분하기 어렵습니다(포아송 근사, 약 95%). 이번 차이는 ${c.d > 0 ? '+' : ''}${c.d}건으로 ${c.verdict === 'flat' ? '그 범위 안입니다.' : '그 범위를 넘습니다.'}` });
   }
   if (d.small && d.disclosed > 0) {

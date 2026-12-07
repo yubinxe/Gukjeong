@@ -1,5 +1,5 @@
 // 국정 상황판 · 스타트업 — 창업 생태계 (의존성 0). 자료: /api/startup (서울 리전, CDN 15분)
-import { eok, eokParts, pct, compareCounts, explain, PERIOD_LABEL } from './lib.mjs?v=1';
+import { eok, eokParts, pct, compareCounts, explain, coverDays, PERIOD_LABEL } from './lib.mjs?v=2';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -41,14 +41,14 @@ function renderTools() {
 function renderFig(st) {
   const el = $('#stFig');
   if (!st) { el.innerHTML = ''; return; }
-  const d = st.deals, c = compareCounts(d.n, d.prevN);
+  const d = st.deals, c = compareCounts(d.n, d.prevN, { comparable: st.comparable !== false });
   const med = eokParts(d.median), max = eokParts(d.max);
   const tone = { up: 'is-up', down: 'is-down' }[c.verdict] || '';
   el.innerHTML = `
-    <div class="fg"><p class="fg-k">투자 유치</p><p class="fg-v"><b>${d.n}</b><small>건</small></p><p class="fg-s ${tone}">${esc(c.text) || '&nbsp;'}</p></div>
+    <div class="fg"><p class="fg-k">투자 유치</p><p class="fg-v"><b>${d.n}</b><small>건${st.complete === false ? ' 이상' : ''}</small></p><p class="fg-s ${tone}">${esc(c.text) || '&nbsp;'}</p></div>
     <div class="fg"><p class="fg-k">공개 금액 중앙값</p><p class="fg-v"><b>${med.num}</b><small>${med.unit}</small></p><p class="fg-s">${d.disclosed ? `${d.disclosed}건 공개 · 공개율 ${pct(d.disclosedRate)}${d.small ? ' · 표본 적음' : ''}` : '금액을 밝힌 투자가 없습니다'}</p></div>
     <div class="fg"><p class="fg-k">가장 큰 라운드</p><p class="fg-v"><b>${max.num}</b><small>${max.unit}</small></p><p class="fg-s">${d.p25 != null && d.disclosed >= 4 ? `가운데 절반 ${eok(d.p25, { unit: false })}–${eok(d.p75)}` : d.sum != null ? `공개 금액 합계 ${eok(d.sum)}` : '&nbsp;'}</p></div>
-    <div class="fg"><p class="fg-k">보도된 사건</p><p class="fg-v"><b>${st.events}</b><small>건</small></p><p class="fg-s">기사 ${st.articles}건을 같은 소식끼리 묶음</p></div>`;
+    <div class="fg"><p class="fg-k">보도된 사건</p><p class="fg-v"><b>${st.events}</b><small>건${st.complete === false ? ' 이상' : ''}</small></p><p class="fg-s">기사 ${st.articles}건을 같은 소식끼리 묶음</p></div>`;
 }
 
 /* ── 투자 유치: 금액을 왼쪽 큰 숫자로(원장처럼) ── */
@@ -76,7 +76,7 @@ function renderStages(st) {
 }
 
 function renderRead(st) {
-  const items = explain(st);
+  const items = explain(st, { cover: coverDays(S.data?.coverFrom, Date.parse(S.data?.generatedAt)) });
   $('#stRead').innerHTML = items.length ? items.map((x) => `<div><dt><span>${esc(x.k)}</span>${esc(x.h)}</dt><dd>${esc(x.p)}</dd></div>`).join('')
     : '<div><dd class="st-none">설명할 숫자가 아직 모이지 않았습니다.</dd></div>';
 }
@@ -110,7 +110,9 @@ function renderStatus() {
   if (S.err && !S.data) { el.innerHTML = `<span class="dot warn"></span>수집 함수에 닿지 못했습니다(${esc(S.err)}) · <button type="button" class="st-link" data-retry>다시 시도</button>`; return; }
   if (!S.data) { el.innerHTML = ''; return; }
   const ok = S.data.sources.filter((s) => s.ok).length, all = S.data.sources.length;
-  el.innerHTML = `<span class="dot ${ok === all ? 'ok' : ok ? 'warn' : ''}"></span><b>${KT.format(new Date(S.data.generatedAt))}</b> 기준 · 원천 ${all}곳 중 ${ok}곳 확인${S.loading ? ' · 확인 중' : ''}`;
+  const cd = coverDays(S.data.coverFrom, Date.parse(S.data.generatedAt));
+  const cover = cd == null ? '' : ` · 모든 원천이 닿는 범위 최근 ${cd < 2 ? `${Math.round(cd * 24)}시간` : `${cd.toFixed(1)}일`}`;
+  el.innerHTML = `<span class="dot ${ok === all ? 'ok' : ok ? 'warn' : ''}"></span><b>${KT.format(new Date(S.data.generatedAt))}</b> 기준 · 원천 ${all}곳 중 ${ok}곳 확인${cover}${S.loading ? ' · 확인 중' : ''}`;
 }
 
 function render() {
