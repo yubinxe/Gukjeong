@@ -62,17 +62,23 @@ export const KINDS = [
 ];
 export const KIND_LABEL = Object.fromEntries([...KINDS.map((k) => [k.id, k.label]), ["scene", "생태계"]]);
 // '투자 유치 지원·투자유치의 장·유치율'처럼 투자 행사·제도를 다룬 글은 투자 사건이 아니다
-const DEAL_NOISE = /(지원|의\s*장|도전|개최|포럼|설명회|데모데이|아카데미|유치율|전략은|논의|검토|교육|업무\s*협약|MOU|커넥트|한자리|기회|경험|홍보|성료|테크쇼|과정의)/;
+const DEAL_NOISE = /(지원|의\s*장|도전|개최|포럼|설명회|데모데이|아카데미|유치율|전략은|논의|검토|교육|업무\s*협약|MOU|커넥트|한자리|기회|경험|홍보|성료|테크쇼|과정의|성과)/;
 // 여러 회사·여러 해를 합친 실적('1106개사 12.5조', '넥스트라운드 10년…', '누적')은 한 라운드가 아니라 자본 시장 흐름
-export const AGGREGATE = /(\d+\s*년\s*(간|동안|새)|\d+\s*년\s*…|출범\s*\d+\s*년|\d[\d,]*\s*(개사|개\s*기업|개\s*팀)|합계|총액)/;
+export const AGGREGATE = /(\d+\s*년\s*(간|동안|새)|\d+\s*년\s*…|출범\s*\d+\s*년|\d[\d,]*\s*(개사|개\s*기업|개\s*팀)|(기업|스타트업|팀)\s*\d+\s*곳|합계|총액)/;
 // 여러 회사를 한데 엮은 소식 모음('[스타트업 안테나] A 80억·B 인수…')은 각 사건이 따로 보도되므로 다시 세지 않는다
 export const DIGEST = /^\s*[\[【]\s*([^\]】]*(안테나|서머리|브리핑|모음|위클리|주간|라운드\s*업|투자\s*(소식|동향)|한눈에|종합)[^\]】]*)[\]】]/i;
+// 정부 예산('예산 29조…7대 시드 투자 강화')의 '시드·투자'는 창업 라운드가 아니다
+// 해외 기업의 라운드('美 방산 스타트업 커버넌트 7500억')는 국내 투자 통계에 섞지 않고 '해외'로
+const FOREIGN = /((美|中|日|英|佛|獨)\s*\S{0,6}\s*스타트업|(미국|중국|일본|영국|프랑스|독일|이스라엘|유럽|실리콘밸리)\s*(의\s*)?(\S{1,6}\s*)?스타트업)/;
+const BUDGET = /(예산|\d{4}\s*예산|정부\s*출연)/;
 export function kindOf(title) {
   if (DIGEST.test(title)) return "scene";
   for (const k of KINDS) {
     if (!k.re.test(title)) continue;
     if (k.id === "deal" && DEAL_NOISE.test(title)) continue;
     if (k.id === "deal" && AGGREGATE.test(title)) return "fund";
+    if (k.id === "deal" && BUDGET.test(title)) return "policy";
+    if (k.id === "deal" && FOREIGN.test(title)) return "global";
     return k.id;
   }
   return "scene";
@@ -100,8 +106,8 @@ function stageName(raw) {
 // ── 금액: 원화 '억 원' 단위로. 달러 금액은 환산하지 않고 따로 둔다(환율 가정을 넣지 않기 위해) ──
 // 기업가치·매출·누적 투자처럼 '이번 라운드 금액'이 아닌 숫자는 건너뛴다
 const num = (s) => Number(String(s).replace(/,/g, ""));
-const NOT_ROUND = /(기업\s*가치|가치|밸류에이션|평가액|매출|누적|시가\s*총액|시총|영업\s*이익|순이익|손실|적자|거래액|예산|\d+\s*년\s*간|\d+\s*년\s*동안)\s*(투자\s*(금|액)?|금액|규모)?\s*(은|는|이|가|을|를)?\s*(약|총)?\s*$/;
-const NOT_ROUND_AFTER = /^\s*(원\s*)?(의\s*)?(기업\s*가치|가치|밸류|평가)/;
+const NOT_ROUND = /(ARR|MAU|기업\s*가치|가치|밸류에이션|평가액|매출|누적|시가\s*총액|시총|영업\s*이익|순이익|손실|적자|거래액|예산|\d+\s*년\s*간|\d+\s*년\s*동안)\s*(투자\s*(금|액)?|금액|규모)?\s*(은|는|이|가|을|를)?\s*(약|총)?\s*$/;
+const NOT_ROUND_AFTER = /^\s*(원\s*)?((의\s*)?(기업\s*가치|가치|밸류|평가)|(을|를)?\s*(돌파|달성|넘))/;
 const OTHER_CUR = /^\s*(위안|엔(?!젤)|유로|파운드|루피|홍콩\s*달러|싱가포르\s*달러)/;
 // 달러(복합: 1억 4천만 · 2억 9,000만) → 원화(조·천억·억) 순으로 찾는다
 const MONEY = /(\d+(?:\.\d+)?)\s*억\s*(?:(\d+)\s*천\s*만|(\d[\d,]*)\s*만)?\s*달러|(\d[\d,]*(?:\.\d+)?)\s*(천\s*만|만)\s*달러|(\d+(?:\.\d+)?)\s*조(?:\s*(\d+)\s*천\s*억|\s*(\d[\d,]*)\s*억)?|(\d+(?:\.\d+)?)\s*천\s*억|(\d[\d,]*(?:\.\d+)?)\s*억/g;
@@ -144,7 +150,10 @@ export function cluster(items, { threshold = 0.42, windowH = 72 } = {}) {
       if (it.at && c.lastAt && Math.abs(Date.parse(it.at) - Date.parse(c.lastAt)) > windowH * 3600e3) continue;
       let s = jaccard(g, c.g);
       const sameMoney = it.amount && c.amount && moneyKey(it.amount) === moneyKey(c.amount);
-      if (sameMoney && it.stage && it.stage === c.stage) s += 0.2;
+      // 500억 원(5천만 달러) 이상이 72시간 안에 똑같이 두 번 나오는 일은 드물다 — 표기(1.6조·1조6000억)가 달라도 같은 사건
+      const big = sameMoney && (it.amount.cur === "KRW" ? it.amount.krw100m >= 500 : it.amount.usd >= 5e7);
+      if (big) s += 0.3;
+      else if (sameMoney && it.stage && it.stage === c.stage) s += 0.2;
       else if (sameMoney) s += 0.12;
       if (s > bestS) { bestS = s; best = c; }
     }

@@ -69,6 +69,15 @@ test("금액: 억 원 단위 · 조/천억 · 달러는 환산하지 않음 · �
   assert.equal(amountOf("산은 넥스트라운드, 10년간 12.5조 벤처투자 유치"), null, "여러 해 합계");
   assert.equal(amountOf("50억엔 유치"), null, "엔·위안 등 다른 통화는 싣지 않음");
   assert.equal(amountOf("중기부 예산 18.3조"), null);
+  assert.equal(kindOf("[2027 예산] 과기정통부, 29조7290억 확정…3대메가·7대시드 투자 강화"), "policy", "정부 예산은 라운드가 아님");
+  assert.equal(amountOf("가온, ARR 500억원 돌파에 300억원 투자 유치").krw100m, 300, "실적 숫자는 건너뜀");
+  assert.equal(amountOf("가온, 매출 500억 원을 돌파…300억 원 시리즈B").krw100m, 300);
+  assert.equal(amountOf("강남구 육성 스타트업 6곳, 109억원 투자 유치"), null, "여러 회사 합계");
+  assert.equal(amountOf("가온, 투자사 3곳서 100억 원 시리즈A").krw100m, 100, "투자사 여럿은 한 라운드");
+  assert.equal(kindOf("[단독] 美 방산 스타트업 커버넌트, 7500억원 투자 유치"), "global", "해외 기업 라운드는 해외로");
+  assert.equal(kindOf("미국 AI 스타트업 앤트, 시리즈B 투자 유치"), "global");
+  assert.equal(kindOf("가온, 미국 투자사서 100억 원 투자 유치"), "deal", "국내 기업이 해외 투자자에게 받은 건 국내 라운드");
+  assert.equal(kindOf("김해 스타트업 투자유치 107억 원, 성과공유회서 전략 모색"), "scene", "지역 성과 행사");
   assert.equal(amountOf("산은, 넥스트라운드 출범 10년 … 1106개사 12.5조원 투자 유치"), null, "여러 회사 합계");
   assert.equal(kindOf("산업은행 넥스트라운드 10년…스타트업 12.5조원 투자유치"), "fund", "합계 실적은 자본 시장 흐름");
 });
@@ -87,6 +96,13 @@ test("사건 묶기: 같은 소식은 한 건(매체 수·기사 수), 72시간 
   assert.deepEqual(g.outlets.sort(), ["가상일보", "플래텀"]);
   assert.equal(g.firstAt, new Date(NOW - 4 * 3600e3).toISOString(), "첫 보도 시각");
   assert.ok(ev.some((e) => /누리칩스/.test(e.title) && e.count === 2), "1,200억 = 1200억(표기만 다른 같은 금액)");
+  const big = cluster([
+    it("전설의 과학자 한결, 새 AI 스타트업으로 시드 투자 1.6조 유치", 5, "가상일보"),
+    it("‘업계의 전설’ 한결이 만든 AI 스타트업 1조6000억원 투자 유치… 개발 경쟁 본격화", 6, "가상신문"),
+    it("반려동물 헬스케어 다온, 80억 원 시드 투자 유치", 6, "가상신문"),
+    it("나래모빌리티 80억 시드…전기 셔틀 실증 착수", 7, "가상일보"),
+  ]);
+  assert.equal(big.length, 3, "큰 같은 금액은 표기가 달라도 한 사건 · 흔한 80억은 회사가 다르면 따로");
 });
 
 test("통계: 중앙값·사분위·공개율·직전 기간 · 표본 작음 표시", () => {
