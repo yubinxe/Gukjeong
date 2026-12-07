@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { parseFeed, splitOutlet, kindOf, stageOf, amountOf, cluster, stats, quantile, scanSource, SOURCES } from "../api/_startup/lib.mjs";
+import { parseFeed, splitOutlet, kindOf, stageOf, amountOf, subjectOf, cluster, stats, quantile, scanSource, SOURCES } from "../api/_startup/lib.mjs";
 import { createHandler } from "../api/startup.mjs";
 import { eok, compareCounts, explain } from "../startup/lib.mjs";
 import { MODULES } from "../scripts/apply.mjs";
@@ -102,6 +102,14 @@ test("사건 묶기: 같은 소식은 한 건(매체 수·기사 수), 72시간 
     it("반려동물 헬스케어 다온, 80억 원 시드 투자 유치", 6, "가상신문"),
     it("나래모빌리티 80억 시드…전기 셔틀 실증 착수", 7, "가상일보"),
   ]);
+  assert.equal(subjectOf("물류 로봇 스타트업 가온랩스, 120억 원 시리즈A"), "가온랩스");
+  assert.equal(subjectOf("[단독] 다온, 80억 유치"), "다온");
+  assert.equal(subjectOf("국내외 스타트업 한자리에…창진원"), null, "주어가 아닌 머리말");
+  const same = cluster([
+    it("채널코퍼레이션, 300억 원 투자 유치∙∙∙마케팅·세일즈로 사업 영역 확대", 3, "가상일보"),
+    it("채널코퍼레이션, ARR 500억원 돌파에 300억원 투자 유치…상담 AI에서 비즈니스 AI로", 9, "가상신문"),
+  ]);
+  assert.equal(same.length, 1, "같은 회사·같은 금액은 문장이 달라도 한 사건");
   assert.equal(big.length, 3, "큰 같은 금액은 표기가 달라도 한 사건 · 흔한 80억은 회사가 다르면 따로");
 });
 
@@ -160,6 +168,9 @@ test("원천 읽기: RSS·게시판, 실패는 상태만 남긴다", async () =>
   assert.equal(paged.items.length, 42, "빈 쪽에서 멈춤");
   const bad = await scanSource(SOURCES[1], { fetchImpl: async () => { throw new TypeError("fetch failed"); }, now: NOW });
   assert.deepEqual([bad.ok, bad.error, bad.items.length], [false, "연결 실패", 0]);
+  let tries = 0;
+  const rl = await scanSource({ ...SOURCES[0], pages: 1 }, { fetchImpl: async () => (++tries === 1 ? new Response("", { status: 429 }) : new Response(media)), now: NOW, retryWait: 0 });
+  assert.deepEqual([tries, rl.ok, rl.items.length], [2, true, 21], "429 는 한 번 쉬고 다시");
 });
 
 test("API: 읽기 전용 · 1·7·30일 통계 · 일부 원천 실패에도 응답 · 캐시 15분", async () => {
@@ -178,6 +189,17 @@ test("API: 읽기 전용 · 1·7·30일 통계 · 일부 원천 실패에도 응
   assert.ok(r.body.stats.d30.events >= r.body.stats.d7.events);
   assert.ok(r.body.coverFrom && r.body.sources.find((x) => x.id === "platum").horizon, "수집 범위 공개");
   const n = calls; await h({ method: "GET", query: {} }, res()); assert.equal(calls, n, "5분 안에는 다시 수집하지 않는다");
+  // 직전 성공분 재사용: 두 번째 수집에서 platum 이 막혀도 1시간 안이면 이전 글로 메운다
+  let t = NOW, down = false;
+  const h2 = createHandler({ scanner: async (s) => (s.id === "platum" && !down ? scanSource(s, { fetchImpl: async () => new Response(media), now: t }) : { ...s, ok: false, status: 429, items: [] }), now: () => t, gap: async () => {} });
+  await h2({ method: "GET", query: {} }, res());
+  down = true; t += 10 * 60e3;
+  const r2 = res(); await h2({ method: "GET", query: {} }, r2);
+  const pl = r2.body.sources.find((x) => x.id === "platum");
+  assert.ok(pl.ok && pl.stale && pl.found > 0, "이전 수집분 표시");
+  t += 61 * 60e3;
+  const r3 = res(); await h2({ method: "GET", query: {} }, r3);
+  assert.equal(r3.body.sources.find((x) => x.id === "platum").ok, false, "1시간이 지나면 실패 그대로");
 });
 
 test("배포 묶음·모듈 페이지에 스타트업·탐색 계층 포함", () => {

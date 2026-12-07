@@ -6,6 +6,8 @@ import { SOURCES, scanSource, cluster, stats } from "./_startup/lib.mjs";
 const MAX_EVENTS = 900; // 30일 사건 전부(통계와 목록이 같은 모집단이어야 한다)
 export function createHandler({ sources = SOURCES, scanner = scanSource, now = () => Date.now(), gap = () => new Promise((r) => setTimeout(r, 800)) } = {}) {
   let memo = null, inflight = null;
+  const lastGood = new Map(); // 원천이 잠깐 막히면(429 등) 1시간 안의 마지막 성공분으로 메운다 — 화면엔 '이전 수집'으로 표시
+  const KEEP = 60 * 60e3;
   async function collect() {
     const t = now();
     if (memo && t - memo.at < 5 * 60e3) return memo.value;
@@ -15,7 +17,11 @@ export function createHandler({ sources = SOURCES, scanner = scanSource, now = (
       for (const s of sources) { const h = new URL(s.url).host; byHost.set(h, [...(byHost.get(h) || []), s]); }
       const done = new Map();
       await Promise.all([...byHost.values()].map(async (list) => { for (const [i, s] of list.entries()) { if (i) await gap(); done.set(s, await scanner(s, { timeout: s.pages ? 12000 : 6000, now: t })); } }));
-      const results = sources.map((s) => done.get(s));
+      const results = sources.map((s) => {
+        const r = done.get(s), prev = lastGood.get(s.id);
+        if (r.ok) { lastGood.set(s.id, { at: t, r }); return r; }
+        return prev && t - prev.at < KEEP ? { ...prev.r, status: r.status, error: r.error, ms: r.ms, stale: new Date(prev.at).toISOString() } : r;
+      });
       const cut = t - 30 * 86400e3;
       // 날짜가 없는 글(공식 게시판 일부)은 통계에서 빼고 목록에만 둔다
       const items = results.flatMap((r) => r.items).filter((x) => !x.at || Date.parse(x.at) > cut);
@@ -28,7 +34,7 @@ export function createHandler({ sources = SOURCES, scanner = scanSource, now = (
       const coverFrom = hz.length ? Math.max(...hz) : null;
       const value = {
         generatedAt: new Date(t).toISOString(), region: process.env.VERCEL_REGION || null,
-        sources: results.map(({ items: list, ...r }) => ({ id: r.id, group: r.group, name: r.name, url: r.url, ok: r.ok, status: r.status, error: r.error || null, ms: r.ms, found: list.length, horizon: r.horizon ? new Date(r.horizon).toISOString() : null })),
+        sources: results.map(({ items: list, ...r }) => ({ id: r.id, group: r.group, name: r.name, url: r.url, ok: r.ok, status: r.status, error: r.error || null, ms: r.ms, found: list.length, horizon: r.horizon ? new Date(r.horizon).toISOString() : null, stale: r.stale || null })),
         coverFrom: coverFrom ? new Date(coverFrom).toISOString() : null,
         stats: Object.fromEntries([1, 7, 30].map((d) => [`d${d}`, stats(events, { days: d, now: t, coverFrom })])),
         events: events.slice(0, MAX_EVENTS).map(({ summary, source, group, ...e }) => e), undated,

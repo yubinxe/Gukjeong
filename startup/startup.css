@@ -106,6 +106,7 @@
 .st-src li a { text-decoration: none; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
 .st-src li span:last-child { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .st-src li.bad span:last-child { color: var(--brass); }
+.st-src li.stale span:last-child { color: var(--muted); font-style: italic; }
 .st-note { font-size: 12px; line-height: 1.75; color: var(--muted); max-width: 900px; }
 
 /* 불러오는 중: 칸 높이만 미리 잡아 내용이 튀지 않게 */

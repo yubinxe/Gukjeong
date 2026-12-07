@@ -102,7 +102,7 @@ function renderStream(list) {
 }
 
 function renderSources(d) {
-  $('#stSrc').innerHTML = (d.sources || []).map((s) => `<li class="${s.ok ? '' : 'bad'}"><span class="g">${esc(s.group)}</span><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a><span>${s.ok ? `${s.found}건` : esc(s.error || `응답 ${s.status}`)}</span></li>`).join('');
+  $('#stSrc').innerHTML = (d.sources || []).map((s) => `<li class="${s.ok ? (s.stale ? 'stale' : '') : 'bad'}" ${s.stale ? 'title="원천이 잠시 응답하지 않아 직전 성공분을 씁니다"' : ''}><span class="g">${esc(s.group)}</span><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a><span>${s.ok ? `${s.found}건${s.stale ? ` · ${new Date(s.stale).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false })} 수집분` : ''}` : esc(s.error || `응답 ${s.status}`)}</span></li>`).join('');
 }
 
 function renderStatus() {

@@ -140,8 +140,15 @@ export function jaccard(a, b) {
   for (const x of a) if (b.has(x)) n++;
   return n / (a.size + b.size - n);
 }
+// 제목 첫머리의 주어('물류 로봇 스타트업 가온랩스, …' → 가온랩스). 쉼표·말줄임 앞 마지막 낱말, 2–12자일 때만
+export function subjectOf(title) {
+  const head = String(title).replace(/^\s*(\[[^\]]*\]|【[^】]*】)\s*/, "").split(/[,，…∙·:]|\s[-–—]\s/)[0].trim();
+  if (!head || head.length > 30) return null;
+  const w = head.replace(/[‘’“”'"]/g, "").split(/\s+/).pop();
+  return w && w.length >= 2 && w.length <= 12 && !/^(스타트업|기업|업계|정부|국내|해외|투자|유치)$/.test(w) && !/(에|에서|을|를|은|는|의|도|와|과|다)$/.test(w) ? w : null; // 조사로 끝나면 주어가 아니라 서술
+}
 export function cluster(items, { threshold = 0.42, windowH = 72 } = {}) {
-  const sorted = [...items].sort((a, b) => (a.at || "").localeCompare(b.at || ""));
+  const sorted = [...items].sort((a, b) => (a.at || "").localeCompare(b.at || "")).map((x) => ({ ...x, subject: subjectOf(x.title) }));
   const out = [];
   for (const it of sorted) {
     const g = grams(it.title);
@@ -152,7 +159,9 @@ export function cluster(items, { threshold = 0.42, windowH = 72 } = {}) {
       const sameMoney = it.amount && c.amount && moneyKey(it.amount) === moneyKey(c.amount);
       // 500억 원(5천만 달러) 이상이 72시간 안에 똑같이 두 번 나오는 일은 드물다 — 표기(1.6조·1조6000억)가 달라도 같은 사건
       const big = sameMoney && (it.amount.cur === "KRW" ? it.amount.krw100m >= 500 : it.amount.usd >= 5e7);
-      if (big) s += 0.3;
+      const sameSubject = it.subject && it.subject === c.subject;
+      if (big || (sameMoney && sameSubject)) s += 0.3;
+      else if (sameSubject && it.kind === c.kind && it.kind !== "scene") s += 0.15;
       else if (sameMoney && it.stage && it.stage === c.stage) s += 0.2;
       else if (sameMoney) s += 0.12;
       if (s > bestS) { bestS = s; best = c; }
@@ -168,7 +177,7 @@ export function cluster(items, { threshold = 0.42, windowH = 72 } = {}) {
     }
     out.push({ ...it, g: new Set(g), articles: [it], outlets: it.outlet ? [it.outlet] : [], firstAt: it.at, lastAt: it.at });
   }
-  return out.map(({ g, articles, ...c }) => ({
+  return out.map(({ g, articles, subject, ...c }) => ({
     ...c,
     count: articles.length,
     related: articles.slice(1).map((a) => ({ title: a.title, link: a.link, outlet: a.outlet, at: a.at })).slice(0, 6),
@@ -218,10 +227,15 @@ export function stats(events, { days, now = Date.now(), coverFrom = null } = {})
 
 // ── 한 원천 읽기 ──
 const PROGRAM_WANT = /(모집|공고|지원|선정|공모|참가|접수|신청|창업|벤처|스타트업|팁스|TIPS)/i;
-export async function scanSource(src, { fetchImpl = fetch, timeout = 6000, now = Date.now() } = {}) {
+export async function scanSource(src, { fetchImpl = fetch, timeout = 6000, now = Date.now(), retryWait = 1500 } = {}) {
   const t0 = Date.now();
   try {
-    const res = await fetchKo(src.url, { fetchImpl, timeout });
+    let res = await fetchKo(src.url, { fetchImpl, timeout });
+    // 구글 뉴스 검색은 연달아 부르면 429 를 준다 — 한 번만, 잠깐 쉬고 다시
+    if ((res.status === 429 || res.status === 503) && Date.now() - t0 < timeout - 3000) {
+      await new Promise((r) => setTimeout(r, retryWait));
+      res = await fetchKo(src.url, { fetchImpl, timeout: Math.max(1500, timeout - (Date.now() - t0)) });
+    }
     if (!res.ok) return { ...src, ok: false, status: res.status, ms: Date.now() - t0, items: [] };
     const body = await decode(res);
     let raw;
