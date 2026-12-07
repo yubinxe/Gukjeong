@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>브리핑 — 실시간 기회 추적 · 국정 상황판</title>
-<meta name="description" content="정당·서초구·서울시·중앙부처·청년 공식 게시판을 직접 읽어 모집·위촉·행사 공고만 모으고, 우선순위로 정렬해 보여 주는 국정 상황판의 기회 추적 화면.">
-<meta property="og:title" content="브리핑 — 국정 상황판">
+<title>데일리 브리핑 — 실시간 기회 추적 · 국정 상황판</title>
+<meta name="description" content="정당·서초구·서울시·중앙부처·청년 공식 게시판을 직접 읽어 모집·위촉·행사 공고만 모으고, 우선순위로 정렬해 보여 주는 국정 상황판의 데일리 브리핑(기회 추적) 화면.">
+<meta property="og:title" content="데일리 브리핑 — 국정 상황판">
 <meta property="og:description" content="놓치면 안 되는 모집·기회를 공식 게시판에서 바로.">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:image" content="https://gukjeong-hannune.vercel.app/og/site.png">
@@ -24,11 +24,13 @@
 <!-- 사이트 공용 스타일. 이 파일이 없는 배포(저장소 미리보기 등)에서는 운영 사본을 쓴다 -->
 <link rel="stylesheet" href="/assets/style.css" onerror="this.onerror=null;this.href='https://gukjeong-hannune.vercel.app/assets/style.css'">
 <link rel="stylesheet" href="/motion/motion.css?v=1">
+<link rel="stylesheet" href="/shell/shell.css?v=1">
 <link rel="stylesheet" href="brief.css?v=2">
 <script>
   try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
 </script>
 <script type="module" src="/motion/motion.js?v=1"></script>
+<script type="module" src="/shell/shell.js?v=1"></script>
 <script type="module" src="/cite/auto.js?v=1"></script>
 <script type="module" src="brief.js?v=2"></script>
 </head>
@@ -40,7 +42,7 @@
     <div class="brand">
       <span class="mark" aria-hidden="true"></span>
       <h1><a href="/" class="home-link" title="처음 화면으로">국정 상황판</a></h1>
-      <span class="brand-sub">브리핑 · 실시간 기회 추적</span>
+      <span class="brand-sub">데일리 브리핑 · 실시간 기회 추적</span>
     </div>
     <button type="button" class="theme-btn" id="themeBtn" aria-label="화면 테마 전환">어둡게</button>
   </div>
@@ -48,18 +50,19 @@
 
 <!-- shell:views -->
 <nav class="views" aria-label="보기 선택">
-  <div class="views-in" role="tablist">
+  <div class="views-in" role="tablist" data-nav="3">
     <a href="/" role="tab" aria-selected="false">종합 상황판</a>
     <a href="/?v=global" role="tab" aria-selected="false">해외 토픽</a>
-    <a href="/?v=policy" role="tab" aria-selected="false">입법·정책</a>
-    <a href="/officials/" role="tab" aria-selected="false">공직자 재산 동향</a>
-    <a href="/?v=economy" role="tab" aria-selected="false">경제</a>
-    <a href="/elections/" role="tab" aria-selected="false">선거 후 시장</a>
     <a href="/?v=world" role="tab" aria-selected="false">세계가 본 한국</a>
     <a href="/?v=compare" role="tab" aria-selected="false">국내외 보도 비교</a>
-    <a href="/?v=sources" role="tab" aria-selected="false">출처 분석</a>
+    <a href="/?v=economy" role="tab" aria-selected="false" data-g="시장">경제</a>
     <a href="/?v=realty" role="tab" aria-selected="false">부동산 동향</a>
-    <a href="/brief/" role="tab" aria-selected="true">브리핑</a>
+    <a href="/elections/" role="tab" aria-selected="false">선거 후 시장</a>
+    <a href="/?v=policy" role="tab" aria-selected="false" data-g="정책">입법·정책</a>
+    <a href="/officials/" role="tab" aria-selected="false">공직자 재산 동향</a>
+    <a href="/brief/" role="tab" aria-selected="true" data-g="기회">데일리 브리핑</a>
+    <a href="/startup/" role="tab" aria-selected="false">스타트업</a>
+    <a href="/?v=sources" role="tab" aria-selected="false" data-g="검증" data-pin>출처 분석</a>
   </div>
 </nav>
 <!-- /shell:views -->
@@ -67,7 +70,7 @@
 <main id="bf2-main" class="bf2">
   <header class="bf2-head">
     <div>
-      <p class="bf2-kicker">브리핑</p>
+      <p class="bf2-kicker">데일리 브리핑</p>
       <h2>놓치면 안 되는 모집·기회</h2>
       <p class="bf2-sub">더불어민주당·서초구·서울시·중앙부처 게시판과 서울청년포털을 서울에서 직접 읽습니다. 당에서 잡을 기회, 마감이 가까운 청년 지원사업, 모든 모집 공고 순으로 정리합니다.</p>
     </div>
@@ -98,7 +101,7 @@
 </main>
 
 <footer class="foot">
-  <p>브리핑은 각 기관 공식 게시판 목록의 제목·게시일·원문 링크만 가져옵니다. 지원 자격·마감·제출 서류는 반드시 원문 공고로 확인하십시오.</p>
+  <p>데일리 브리핑은 각 기관 공식 게시판 목록의 제목·게시일·원문 링크만 가져옵니다. 지원 자격·마감·제출 서류는 반드시 원문 공고로 확인하십시오.</p>
   <p class="maker">기획·개발 <a href="https://yubinxe.github.io/Portfolio/" target="_blank" rel="author noopener">김유빈 Yubin Kim · 포트폴리오 ↗</a></p>
 </footer>
 
@@ -108,7 +111,7 @@
   <a href="/?v=global"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16"/><path d="M12 4c2.4 2.2 3.6 4.9 3.6 8s-1.2 5.8-3.6 8c-2.4-2.2-3.6-4.9-3.6-8s1.2-5.8 3.6-8z"/></svg><span>해외</span></a>
   <a href="/?v=economy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M5 15l4-4 3 3 6-7"/><path d="M14 7h4v4"/></svg><span>경제</span></a>
   <a href="/?v=realty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg><span>부동산</span></a>
-  <a href="/brief/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>브리핑</span></a>
+  <a href="/brief/" aria-current="page" aria-label="데일리 브리핑"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>브리핑</span></a>
   <button type="button" id="moreBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>더보기</span></button>
 </nav>
 <!-- /shell:tabbar -->
@@ -118,20 +121,34 @@
   <div class="sh-in">
     <span class="sh-grip" aria-hidden="true"></span>
     <header class="sh-h"><h2 id="moreTitle">전체 메뉴</h2><button type="button" class="sh-x" data-close-sheet aria-label="닫기">닫기</button></header>
+    <section class="sh-grp" aria-label="보도"><h3 class="sh-gh">보도</h3>
     <ol class="sh-list">
       <li><a href="/"><b>종합 상황판</b><span>오늘 가장 많이 다룬 사안 · 시장 · 신호</span></a></li>
-      <li><a href="/briefing/"><b>오늘의 브리핑</b><span>요약 · 해석 · 묻고 답하기</span></a></li>
-      <li><a href="/?v=global"><b>해외 토픽</b><span>미국 중간선거 · 미·중 · 전쟁 · 세계 경제</span></a></li>
-      <li><a href="/?v=economy"><b>경제</b><span>시장 분석 · 우량주 · 한국은행 지표 · 이슈노트</span></a></li>
-      <li><a href="/elections/"><b>선거 후 시장</b><span>선거 뒤 코스피·환율 변동성 · 1992년 이후 26번</span></a></li>
-      <li><a href="/?v=realty"><b>부동산 동향</b><span>가격 · 미분양 · 금리 · 주간 보도</span></a></li>
-      <li><a href="/brief/" aria-current="page"><b>브리핑</b><span>실시간 기회 추적 · 우선순위 · 새 공고</span></a></li>
-      <li><a href="/?v=policy"><b>입법·정책</b><span>입법예고 · 국회 일정 · 보도자료</span></a></li>
-      <li><a href="/officials/"><b>공직자 재산 동향</b><span>국회의원 재산공개 · 지역 분포 · 대수 비교</span></a></li>
+      <li><a href="/briefing/"><b>오늘의 브리핑</b><span>뉴스 요약 · AI 해석 · 묻고 답하기</span></a></li>
+      <li><a href="/?v=global"><b>해외 토픽</b><span>미국 · 미·중 · 전쟁 · 세계 경제</span></a></li>
       <li><a href="/?v=world"><b>세계가 본 한국</b><span>해외 언론 보도</span></a></li>
       <li><a href="/?v=compare"><b>국내외 보도 비교</b><span>같은 사안, 국내와 해외의 차이</span></a></li>
+    </ol></section>
+    <section class="sh-grp" aria-label="시장"><h3 class="sh-gh">시장</h3>
+    <ol class="sh-list">
+      <li><a href="/?v=economy"><b>경제</b><span>시장 분석 · 우량주 · 한국은행 지표 · 이슈노트</span></a></li>
+      <li><a href="/?v=realty"><b>부동산 동향</b><span>가격 · 미분양 · 금리 · 주간 보도</span></a></li>
+      <li><a href="/elections/"><b>선거 후 시장</b><span>선거 뒤 코스피·환율 변동성 · 1992년 이후 26번</span></a></li>
+    </ol></section>
+    <section class="sh-grp" aria-label="정책"><h3 class="sh-gh">정책</h3>
+    <ol class="sh-list">
+      <li><a href="/?v=policy"><b>입법·정책</b><span>입법예고 · 국회 일정 · 보도자료</span></a></li>
+      <li><a href="/officials/"><b>공직자 재산 동향</b><span>국회의원 재산공개 · 지역 분포 · 대수 비교</span></a></li>
+    </ol></section>
+    <section class="sh-grp" aria-label="기회"><h3 class="sh-gh">기회</h3>
+    <ol class="sh-list">
+      <li><a href="/brief/" aria-current="page"><b>데일리 브리핑</b><span>실시간 기회 추적 · 우선순위 · 새 공고</span></a></li>
+      <li><a href="/startup/"><b>스타트업</b><span>투자 유치 · 상장·인수 · 지원사업 · 통계로 읽기</span></a></li>
+    </ol></section>
+    <section class="sh-grp" aria-label="검증"><h3 class="sh-gh">검증</h3>
+    <ol class="sh-list">
       <li><a href="/?v=sources"><b>출처 분석</b><span>매체 분포 · 통신사 의존도</span></a></li>
-    </ol>
+    </ol></section>
     <div class="sh-tools">
       <button type="button" id="sheetRefresh">지금 갱신</button>
       <button type="button" id="sheetTheme">화면 밝기 전환</button>

@@ -158,22 +158,28 @@ test("원문 항목표 → 자료: 분류 · 천원 단위 · 총계 대조 · �
   assert.ok(buildSnapshot(meta, [{ ...rows[0], official: "이영희" }], registry).errors.some((e) => /명부에 없음/.test(e)));
 });
 
-test("운영 홈 통합: 모션 계층 · 새 메뉴 두 곳 · countUp 연결 · 두 번 돌려도 같다", async () => {
+test("운영 홈 통합: 모션·탐색 계층 · 묶음 탐색(데일리 브리핑 → 스타트업 → 출처 분석 맨 오른쪽) · 두 번 돌려도 같다", async () => {
   const html = await readFile(new URL("./fixtures/prod-2-9-1/index.html", import.meta.url), "utf8");
   const a = patchIndex(html);
-  assert.ok(a.changes.some((c) => /오늘의 브리핑/.test(c)) && a.changes.some((c) => /공직자 재산 동향/.test(c)) && a.changes.some((c) => /모션 계층/.test(c)));
+  assert.ok(a.changes.some((c) => /스타트업/.test(c)) && a.changes.some((c) => /모션 계층/.test(c)) && a.changes.some((c) => /탐색 계층/.test(c)));
   assert.match(a.html, /<link rel="stylesheet" href="\/motion\/motion\.css\?v=1">/);
   assert.match(a.html, /<script type="module" src="\/motion\/motion\.js\?v=1"><\/script>/);
-  for (const href of ["/officials/", "/elections/"]) assert.equal((a.html.match(new RegExp(`href="${href}"`, "g")) || []).length, 2, `${href}: 위쪽 탭 줄 + 전체 메뉴`);
-  assert.equal((a.html.match(/href="\/briefing\/"/g) || []).length, 1, "오늘의 브리핑은 전체 메뉴에만('브리핑' 탭과 겹치지 않게)");
-  assert.equal((a.html.match(/href="\/brief\/"/g) || []).length, 3, "브리핑: 위쪽 탭 줄 + 아래 탭 막대 + 전체 메뉴");
+  assert.match(a.html, /<link rel="stylesheet" href="\/shell\/shell\.css\?v=1">/);
+  assert.match(a.html, /<script type="module" src="\/shell\/shell\.js\?v=1"><\/script>/);
+  for (const href of ["/officials/", "/elections/", "/startup/"]) assert.equal((a.html.match(new RegExp(`href="${href}"`, "g")) || []).length, 2, `${href}: 위쪽 탭 줄 + 전체 메뉴`);
+  assert.equal((a.html.match(/href="\/briefing\/"/g) || []).length, 1, "오늘의 브리핑은 전체 메뉴에만");
+  assert.equal((a.html.match(/href="\/brief\/"/g) || []).length, 3, "데일리 브리핑: 위쪽 탭 줄 + 아래 탭 막대 + 전체 메뉴");
   const bar = a.html.match(/<nav class="tabbar"[\s\S]*?<\/nav>/)[0];
   assert.deepEqual(bar.match(/<span>[^<]+<\/span>/g).map((x) => x.slice(6, -7)), ["종합", "해외", "경제", "부동산", "브리핑", "더보기"], "아래 탭 막대");
+  assert.match(bar, /<a href="\/brief\/" aria-label="데일리 브리핑">/);
   const nav = a.html.match(/<nav class="views"[\s\S]*?<\/nav>/)[0];
   assert.ok(!/data-view="(street|macro)"/.test(nav) && nav.includes('data-view="economy"'), "시장·거시경제는 경제 하나로");
-  assert.ok(nav.indexOf('href="/brief/"') > nav.indexOf('data-view="realty"'), "브리핑은 부동산 다음");
-  const views = a.html.match(/<nav class="views"[\s\S]*?<\/nav>/)[0];
-  assert.ok(views.indexOf("/officials/") > views.indexOf('data-view="policy"'), "공직자 재산 동향은 입법·정책 다음");
+  const labels = [...nav.matchAll(/role="tab"[^>]*>([^<]+)<\/a>/g)].map((m) => m[1]);
+  assert.deepEqual(labels, ["종합 상황판", "해외 토픽", "세계가 본 한국", "국내외 보도 비교", "경제", "부동산 동향", "선거 후 시장", "입법·정책", "공직자 재산 동향", "데일리 브리핑", "스타트업", "출처 분석"]);
+  assert.match(nav, /data-view="sources"[^>]*data-pin>출처 분석/, "출처 분석은 맨 오른쪽 고정");
+  assert.ok(nav.includes('id="navTemp"'), "국정 온도 칸(운영 app.js 가 찾는 id)은 그대로");
+  for (const v of ["home", "global", "policy", "world", "compare", "sources", "realty", "economy"]) assert.ok(a.html.includes(`<li><a href="${v === "home" ? "./" : `?v=${v}`}" data-view="${v}">`), `전체 메뉴 ${v}`);
+  assert.equal((a.html.match(/class="sh-gh"/g) || []).length, 5, "전체 메뉴 묶음 제목 5개");
   assert.equal(patchIndex(a.html).changes.length, 0);
   const js = await readFile(new URL("./fixtures/prod-2-9-1/app.js", import.meta.url), "utf8");
   const b = patchApp(js);
@@ -182,6 +188,9 @@ test("운영 홈 통합: 모션 계층 · 새 메뉴 두 곳 · countUp 연결 �
   assert.throws(() => patchIndex("<html></html>"), /기준 표지/);
   const page = "<body><!-- shell:views -->\n<!-- /shell:views --><!-- shell:tabbar -->\n<!-- /shell:tabbar --><!-- shell:sheet -->\n<!-- /shell:sheet --></body>";
   const s = syncShell(page, a.html, "/officials/").html;
+  const b2 = syncShell(page, a.html, "/brief/").html;
+  assert.match(b2, /<a href="\/brief\/" aria-current="page" aria-label="데일리 브리핑">/, "데일리 브리핑 페이지는 아래 탭 막대 칸을 켠다");
+  assert.match(syncShell(page, a.html, "/startup/").html, /<a href="\/startup\/" role="tab" aria-selected="true">스타트업<\/a>/);
   assert.ok(!/data-view=/.test(s), "app.js 가 없는 페이지에는 data-view 를 넣지 않는다");
   assert.match(s, /<a href="\/officials\/" role="tab" aria-selected="true">/);
   assert.match(s, /id="moreBtn" data-on/);
