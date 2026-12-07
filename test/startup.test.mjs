@@ -117,6 +117,9 @@ test("읽는 법: 포아송 흔들림 범위 · 화면 숫자로만 문장", () 
   assert.match(out[0].p, /평균은 200억 원, 가운데 값\(중앙값\)은 40억 원/);
   assert.match(out[2].p, /6건\(75%\)/); assert.match(out[2].p, /달러로만 밝힌 1건/);
   assert.deepEqual(explain(null), []);
+  const mon = Date.parse("2026-12-07T09:00:00Z"); // 월요일 18시(한국) — 직전 24시간은 일요일
+  assert.ok(explain({ ...st, days: 1, deals: { ...st.deals, n: 15, prevN: 2 } }, { now: mon }).some((x) => x.k === "요일 효과"));
+  assert.ok(!explain({ ...st, days: 1, deals: { ...st.deals, n: 15, prevN: 2 } }, { now: Date.parse("2026-12-09T09:00:00Z") }).some((x) => x.k === "요일 효과"), "수요일은 요일 효과 없음");
   assert.ok(explain({ ...st, complete: false, comparable: false, days: 7 }, { cover: 2.5 }).some((x) => x.k === "관측 범위" && /2\.5일/.test(x.p)));
   assert.ok(!explain({ ...st, complete: false, comparable: false, days: 7 }).some((x) => x.k === "흔들림"), "비교 불가면 흔들림 문장 없음");
   assert.ok(!explain({ events: 0, articles: 0, deals: { n: 0, prevN: 0, disclosed: 0 } }).some((x) => x.k === "중앙값"), "숫자가 없으면 문장도 없다");

@@ -40,7 +40,14 @@ export function coverDays(coverFrom, now) {
   return Math.max(0, (now - Date.parse(coverFrom)) / 86400e3);
 }
 
-export function explain(st, { cover = null } = {}) {
+// 24시간 비교에서 한쪽만 주말이면 요일 효과(주말엔 보도 자체가 적다)가 섞인다
+export function weekendMismatch(days, now) {
+  if (days !== 1 || !Number.isFinite(now)) return false;
+  const wd = (t) => new Date(t + 9 * 3600e3).getUTCDay(), we = (d) => d === 0 || d === 6;
+  return we(wd(now - 12 * 3600e3)) !== we(wd(now - 36 * 3600e3));
+}
+
+export function explain(st, { cover = null, now = null } = {}) {
   if (!st) return [];
   const out = [], d = st.deals;
   if (d.disclosed >= 2 && d.mean != null && d.median != null) {
@@ -61,6 +68,9 @@ export function explain(st, { cover = null } = {}) {
   if (st.complete === false || c.verdict === 'nocover') {
     const cd = cover != null ? (cover < 2 ? `${n0.format(Math.round(cover * 24))}시간` : `${n1.format(cover)}일`) : null;
     out.push({ k: '관측 범위', h: '보이지 않는 기간은 0이 아닙니다', p: `피드마다 실어 주는 글 수가 정해져 있어, 모든 원천이 함께 닿는 범위는 ${cd ? `최근 약 ${cd}` : '일부 기간'}입니다. 그보다 이른 날은 일부 원천만 잡혀 건수가 실제보다 적게 보입니다. 그래서 ${st.complete === false ? `이 ${st.days}일 숫자는 하한(적어도 이만큼)으로 읽고, ` : ''}직전 기간과의 증감은 같은 조건으로 잴 수 있을 때만 말합니다.` });
+  }
+  if (c.verdict !== 'none' && c.verdict !== 'nocover' && c.verdict !== 'small' && weekendMismatch(st.days, now)) {
+    out.push({ k: '요일 효과', h: '주말과 평일을 견주면', p: `직전 24시간과 지금 24시간 중 한쪽만 주말입니다. 주말엔 기업 발표와 보도 자체가 적어, 건수 차이의 상당 부분은 투자 흐름이 아니라 달력 때문일 수 있습니다. 추세는 7일 보기(요일이 한 바퀴 도는 길이)로 확인하십시오.` });
   }
   if (c.verdict !== 'none' && c.verdict !== 'nocover') {
     out.push({ k: '흔들림', h: '늘었나, 그냥 흔들렸나', p: c.verdict === 'small' ? `건수가 작을 때(두 기간 합 6건 미만)는 한두 건 차이가 우연인지 추세인지 가를 수 없어 증감을 말하지 않습니다.` : `건수는 가만히 있어도 흔들립니다. 두 기간 차이가 2×√(두 건수의 합) — 지금은 약 ±${n0.format(Math.ceil(c.band))}건 — 안이면 우연한 흔들림과 구분하기 어렵습니다(포아송 근사, 약 95%). 이번 차이는 ${c.d > 0 ? '+' : ''}${c.d}건으로 ${c.verdict === 'flat' ? '그 범위 안입니다.' : '그 범위를 넘습니다.'}` });

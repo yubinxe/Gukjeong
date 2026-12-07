@@ -1,5 +1,5 @@
 // 국정 상황판 · 스타트업 — 창업 생태계 (의존성 0). 자료: /api/startup (서울 리전, CDN 15분)
-import { eok, eokParts, pct, compareCounts, explain, coverDays, PERIOD_LABEL } from './lib.mjs?v=2';
+import { eok, eokParts, pct, compareCounts, explain, coverDays, weekendMismatch, PERIOD_LABEL } from './lib.mjs?v=3';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -45,7 +45,7 @@ function renderFig(st) {
   const med = eokParts(d.median), max = eokParts(d.max);
   const tone = { up: 'is-up', down: 'is-down' }[c.verdict] || '';
   el.innerHTML = `
-    <div class="fg"><p class="fg-k">투자 유치</p><p class="fg-v"><b>${d.n}</b><small>건${st.complete === false ? ' 이상' : ''}</small></p><p class="fg-s ${tone}">${esc(c.text) || '&nbsp;'}</p></div>
+    <div class="fg"><p class="fg-k">투자 유치</p><p class="fg-v"><b>${d.n}</b><small>건${st.complete === false ? ' 이상' : ''}</small></p><p class="fg-s ${tone}">${esc(c.text) || '&nbsp;'}${['up', 'down', 'flat'].includes(c.verdict) && weekendMismatch(S.days, Date.parse(S.data.generatedAt)) ? ' · 주말과 비교(요일 효과)' : ''}</p></div>
     <div class="fg"><p class="fg-k">공개 금액 중앙값</p><p class="fg-v"><b>${med.num}</b><small>${med.unit}</small></p><p class="fg-s">${d.disclosed ? `${d.disclosed}건 공개 · 공개율 ${pct(d.disclosedRate)}${d.small ? ' · 표본 적음' : ''}` : '금액을 밝힌 투자가 없습니다'}</p></div>
     <div class="fg"><p class="fg-k">가장 큰 라운드</p><p class="fg-v"><b>${max.num}</b><small>${max.unit}</small></p><p class="fg-s">${d.p25 != null && d.disclosed >= 4 ? `가운데 절반 ${eok(d.p25, { unit: false })}–${eok(d.p75)}` : d.sum != null ? `공개 금액 합계 ${eok(d.sum)}` : '&nbsp;'}</p></div>
     <div class="fg"><p class="fg-k">보도된 사건</p><p class="fg-v"><b>${st.events}</b><small>건${st.complete === false ? ' 이상' : ''}</small></p><p class="fg-s">기사 ${st.articles}건을 같은 소식끼리 묶음</p></div>`;
@@ -76,7 +76,8 @@ function renderStages(st) {
 }
 
 function renderRead(st) {
-  const items = explain(st, { cover: coverDays(S.data?.coverFrom, Date.parse(S.data?.generatedAt)) });
+  const now = Date.parse(S.data?.generatedAt);
+  const items = explain(st, { cover: coverDays(S.data?.coverFrom, now), now });
   $('#stRead').innerHTML = items.length ? items.map((x) => `<div><dt><span>${esc(x.k)}</span>${esc(x.h)}</dt><dd>${esc(x.p)}</dd></div>`).join('')
     : '<div><dd class="st-none">설명할 숫자가 아직 모이지 않았습니다.</dd></div>';
 }

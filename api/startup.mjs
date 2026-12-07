@@ -3,7 +3,7 @@
 // 서울 리전(icn1) — 공식 기관 게시판 일부가 해외 접속을 막는다(vercel.json). 페이지 요청마다 수집하지 않도록 CDN 15분 보관.
 import { SOURCES, scanSource, cluster, stats } from "./_startup/lib.mjs";
 
-const MAX_EVENTS = 240;
+const MAX_EVENTS = 900; // 30일 사건 전부(통계와 목록이 같은 모집단이어야 한다)
 export function createHandler({ sources = SOURCES, scanner = scanSource, now = () => Date.now(), gap = () => new Promise((r) => setTimeout(r, 800)) } = {}) {
   let memo = null, inflight = null;
   async function collect() {
@@ -31,7 +31,7 @@ export function createHandler({ sources = SOURCES, scanner = scanSource, now = (
         sources: results.map(({ items: list, ...r }) => ({ id: r.id, group: r.group, name: r.name, url: r.url, ok: r.ok, status: r.status, error: r.error || null, ms: r.ms, found: list.length, horizon: r.horizon ? new Date(r.horizon).toISOString() : null })),
         coverFrom: coverFrom ? new Date(coverFrom).toISOString() : null,
         stats: Object.fromEntries([1, 7, 30].map((d) => [`d${d}`, stats(events, { days: d, now: t, coverFrom })])),
-        events: events.slice(0, MAX_EVENTS), undated,
+        events: events.slice(0, MAX_EVENTS).map(({ summary, source, group, ...e }) => e), undated,
       };
       memo = { at: t, value };
       return value;
