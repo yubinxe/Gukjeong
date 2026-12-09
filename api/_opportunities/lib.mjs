@@ -3,32 +3,43 @@
 //   이 함수는 서울 리전(icn1)에서 돌아 한국 게시판을 대신 읽고, 정리된 목록만 돌려준다.
 // 원칙: 게시판에 실제로 있는 글만. 날짜를 못 읽은 글은 date:null 로 두고 추정하지 않는다.
 
+import { parseFields, posterOf, parseCoex, starfieldEventIds, parseStarfieldEvent, parseTagTitle, enrich, kstToday } from "./life.mjs";
+
 export const SOURCES = [
   // 정당 (더불어민주당 계열 — 유빈 님 기준). feed: 모집 글이 아니어도 당 소식으로 함께 보여 준다(민주당 섹션)
   { id: "minjoo-notice", group: "정당", name: "더불어민주당 공지", url: "https://theminjoo.kr/main/sub/news/list.php?brd=1" },
   { id: "minjoo-press", group: "정당", name: "더불어민주당 보도자료", url: "https://theminjoo.kr/main/sub/news/list.php?brd=188", feed: true },
   { id: "minjoo-briefing", group: "정당", name: "더불어민주당 논평·브리핑", url: "https://theminjoo.kr/main/sub/news/list.php?brd=11", feed: true },
-  { id: "minjoo-seoul", group: "정당", name: "더불어민주당 서울시당 공지", url: "https://seoul.theminjoo.kr/bbs/board.php?bo_table=s2_2" },
+  { id: "minjoo-seoul", group: "정당", name: "더불어민주당 서울시당 공지", url: "https://seoul.theminjoo.kr/bbs/board.php?bo_table=s2_2", zone: "서울" },
   { id: "idp", group: "정당", name: "민주연구원", url: "http://idptheminjoo.kr/" },
+  // 강남 — 같은 생활권(코엑스·별마당도서관·강남구청·강남문화재단). match: 글 주소 형식만(메뉴 링크 제외), detail: 앞 N건은 상세에서 포스터·기간까지
+  { id: "gangnam-notice", group: "강남", zone: "강남", name: "강남구청 공지사항", url: "https://www.gangnam.go.kr/board/B_000001/list.do?mid=ID05_040101", match: /\/board\/B_000001\/\d+\/view/, detail: 4 },
+  { id: "gangnam-event", group: "강남", zone: "강남", name: "강남구청 행사", url: "https://www.gangnam.go.kr/board/B_000045/list.do?mid=ID05_040103", match: /\/board\/B_000045\/\d+\/view/, wide: true, detail: 4 },
+  { id: "gangnam-jobs", group: "강남", zone: "강남", name: "강남구청 채용공고", url: "https://www.gangnam.go.kr/notice/list.do?gubunfield=05&mid=ID05_040202", match: /not_ancmt_mgt_no=/ },
+  { id: "gfac-course", group: "강남", zone: "강남", name: "강남문화재단 문화예술 프로그램", url: "https://www.gangnam.go.kr/office/gfac/board/gfac_course/list.do?mid=gfac_perform0301", match: /gfac_course\/\d+\/view/, wide: true, detail: 3 },
+  { id: "starfield", group: "강남", zone: "강남", name: "별마당도서관 강연·공연", url: "https://www.starfield.co.kr/coexmall/main.do", parser: "starfield", home: "https://www.starfield.co.kr/coexmall/starfieldLibrary/lecture.do" },
+  { id: "coex", group: "강남", zone: "강남", name: "코엑스 행사 일정", url: "https://www.coex.co.kr/event/full-schedules/", parser: "coex" },
   // 서초
-  { id: "seocho-notice", group: "서초", name: "서초구청 공지사항", url: "https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=57" },
-  { id: "seocho-council", group: "서초", name: "서초구의회 공지", url: "https://www.sdc.seoul.kr/kr/news/bbsNotice.do" },
-  { id: "seocho-council-news", group: "서초", name: "서초구청 구의회소식", url: "https://www.seocho.go.kr/site/seocho/ex/bbs/internet/council/BbsCustomFList.do" },
+  { id: "seocho-notice", group: "서초", zone: "서초", name: "서초구청 공지사항", url: "https://www.seocho.go.kr/site/seocho/ex/bbs/List.do?cbIdx=57" },
+  { id: "seocho-council", group: "서초", zone: "서초", name: "서초구의회 공지", url: "https://www.sdc.seoul.kr/kr/news/bbsNotice.do" },
+  { id: "seocho-council-news", group: "서초", zone: "서초", name: "서초구청 구의회소식", url: "https://www.seocho.go.kr/site/seocho/ex/bbs/internet/council/BbsCustomFList.do" },
+  // 청년 — 서초청년센터가 강남·서초 도서관 특강·일자리·창업 소식을 [지역/분야] 머리표로 모아 둔 게시판(3쪽)과
+  //   서울청년포털(청년몽땅정보통)의 '모집중' 지원사업(사진·신청기간)·서울시 청년정책
+  { id: "syc-alarm", group: "청년", zone: "서초", name: "서초청년센터 청년 정책 알림", url: "https://seochoyc.org/sub_community/alarm.php", pages: ["https://seochoyc.org/sub_community/alarm.php?page=2", "https://seochoyc.org/sub_community/alarm.php?page=3"], parser: "sycAlarm", match: /mode=view/ },
+  { id: "youth-sprt", group: "청년", zone: "서울", name: "서울청년포털 지원사업 · 모집중", url: "https://youth.seoul.go.kr/infoData/sprtInfo/list.do?key=2309150001&recordCountPerPage=24&pageIndex=1&sc_rcritCurentSitu=%EB%AA%A8%EC%A7%91%EC%A4%91", parser: "youthSprt" },
+  { id: "youth-plcy", group: "청년", zone: "서울", name: "서울시 청년정책", url: "https://youth.seoul.go.kr/infoData/plcyInfo/ctList.do?key=2309150002", parser: "youthPlcy" },
   // 서울·중앙
-  { id: "smc", group: "서울", name: "서울특별시의회 공지", url: "https://www.smc.seoul.kr/board/BoardList.do?boardTypeId=1" },
+  { id: "smc", group: "서울", zone: "서울", name: "서울특별시의회 공지", url: "https://www.smc.seoul.kr/board/BoardList.do?boardTypeId=1" },
   { id: "opm", group: "중앙", name: "국무조정실", url: "https://www.opm.go.kr/" },
   { id: "mois", group: "중앙", name: "행정안전부 알립니다", url: "https://www.mois.go.kr/frt/bbs/type013/commonSelectBoardList.do?bbsId=BBSMSTR_000000000006" },
   { id: "acrc", group: "중앙", name: "국민권익위원회", url: "https://www.acrc.go.kr/" },
   { id: "molit", group: "중앙", name: "국토교통부", url: "https://www.molit.go.kr/portal.do" },
   { id: "kofia-license", group: "자격", name: "금융투자협회 자격시험", url: "https://license.kofia.or.kr/" },
-  // 청년 — 서울청년포털(청년몽땅정보통)의 '모집중' 지원사업(사진·신청기간)과 서울시 청년정책. 게시판형이 아니라 전용 파서로 읽는다
-  { id: "youth-sprt", group: "청년", name: "서울청년포털 지원사업 · 모집중", url: "https://youth.seoul.go.kr/infoData/sprtInfo/list.do?key=2309150001&recordCountPerPage=24&pageIndex=1&sc_rcritCurentSitu=%EB%AA%A8%EC%A7%91%EC%A4%91", parser: "youthSprt" },
-  { id: "youth-plcy", group: "청년", name: "서울시 청년정책", url: "https://youth.seoul.go.kr/infoData/plcyInfo/ctList.do?key=2309150002", parser: "youthPlcy" },
 ];
 
 // 모집·공모 신호어(제목 기준). 넓게 잡고, 우선순위는 따로 매긴다.
 const WANT = /(모집|공모|선발|위촉|위원|참여단|자문단|서포터즈|기자단|평가단|패널|아카데미|교육생|수강생|특위|위원회|채용|인턴|공개모집|신청|접수|포럼|토론회|간담회|설명회|발대식|행사|통장|주민자치|주민참여예산|시험|청년)/;
-const DROP = /(최종\s*합|선발시험\s*최|합격|결과\s*(공고|발표)|면접\s*대상|당선|낙찰|입찰|부고|사과문|정정\s*공고|임명사항|사퇴\s*공고|선거인명부|경고\s*조치|선거일\s*변경|수행업체|용역|위탁\s*운영업체|본선\s*진출자)/;
+const DROP = /(명단\s*공개|회의록|서류전형\s*결과|면접\s*(시험|심사|전형)|임용후보자|등록\s*안내|평가\s*결과|열람\s*공고|최종\s*합|선발시험\s*최|합격|결과\s*(공고|발표)|면접\s*대상|당선|낙찰|입찰|부고|사과문|정정\s*공고|임명사항|사퇴\s*공고|선거인명부|경고\s*조치|선거일\s*변경|수행업체|용역|위탁\s*운영업체|본선\s*진출자)/;
 const OPEN = /(모집|공모|선발|위촉|참가자|참여자|신청|접수|발대식|설명회|아카데미|교육생|수강생|서포터즈|기자단|평가단|배심원)/;
 const HIGH = /(운영위원|부위원장|위원장|특보|청년위원회|청년위|전국청년|대학생위원회|민주연구원|아카데미|정책위원|자문단|참여단|주민자치|주민참여예산|통장|공개모집|배심원단|대변인|청년[^\s]*\s.*모집|청년.*(공모|참가자))/;
 
@@ -61,7 +72,7 @@ export function extract(html, base) {
     // javascript:goView(123) 같은 글 열기 함수도 글 링크로 본다(주소는 게시판 목록으로 대신)
     if (!ARTICLE.test(href) && !ARTICLE.test(onclick) && !/^javascript:\s*[\w.]+\(\s*['"]?\d/i.test(href)) return;
     const title = clean(inner);
-    if (title.length < 6 || title.length > 160) return;
+    if (title.length < 6 || title.length > 160 || /^(자세히\s*보기|더\s*보기|바로\s*가기|상세\s*보기)/.test(title)) return;
     const end = m.index + m[0].length, next = anchors[k + 1]?.index ?? Math.min(h.length, end + 1500);
     const date = parseDate(inner) || parseDate(text(h.slice(end, Math.min(next, end + 1500))));
     let url = null;
@@ -73,10 +84,10 @@ export function extract(html, base) {
   return out;
 }
 
-export function classify(it, { feed = false } = {}) {
+export function classify(it, { feed = false, wide = false } = {}) {
   if (DROP.test(it.title)) return null;
-  // 소식 게시판(feed)은 글이 다 들어오므로 '실제로 신청·참여할 수 있는 글'만 모집으로 본다
-  const want = feed ? OPEN.test(it.title) : WANT.test(it.title);
+  // 소식 게시판(feed)은 글이 다 들어오므로 '실제로 신청·참여할 수 있는 글'만 모집으로 본다. 행사·강좌 게시판(wide)은 글 전부가 기회
+  const want = wide || (feed ? OPEN.test(it.title) : WANT.test(it.title));
   if (!want && !feed) return null;
   return { ...it, kind: want ? "opportunity" : "news", priority: want && HIGH.test(it.title) ? "high" : "normal" };
 }
@@ -168,29 +179,73 @@ export async function fetchKo(url, { fetchImpl = fetch, timeout = 9000, maxHops 
   throw new Error("리다이렉트가 끝나지 않음");
 }
 
-export async function scan(src, { fetchImpl = fetch, timeout = 9000 } = {}) {
+// 상세 몇 건을 동시에(n건씩) 읽되, 남은 시간(deadline) 안에서만. 못 읽으면 null
+async function details(list, n, { fetchImpl, deadline, per = 6000 }, fn) {
+  return pool(list, n, async (x) => {
+    const left = deadline - Date.now();
+    if (left < 1500) return null;
+    try { const r = await fetchKo(x.url, { fetchImpl, timeout: Math.min(per, left) }); return r.ok ? fn(await decode(r), r.finalUrl || x.url) : null; } catch { return null; }
+  });
+}
+
+export async function scan(src, { fetchImpl = fetch, timeout = 9000, deadline, now = Date.now() } = {}) {
   const t0 = Date.now();
+  const until = deadline ?? t0 + timeout + 9000;
+  const ref = kstToday(now);
   try {
     const res = await fetchKo(src.url, { fetchImpl, timeout });
     if (!res.ok) return { ...src, ok: false, status: res.status, ms: Date.now() - t0, items: [] };
     const html = await decode(res);
     const base = res.finalUrl || res.url || src.url;
     const image = ogImage(html, base);
-    const tag = (x) => ({ ...x, source: src.id, sourceName: src.name, group: src.group });
+    const tag = (x) => enrich({ ...x, source: src.id, sourceName: src.name, group: src.group }, { zone: src.zone || null, ref });
+    const done = (items, extra = {}) => ({ ...src, ok: true, status: res.status, ms: Date.now() - t0, bytes: html.length, image, items, ...extra });
     if (src.parser === "youthSprt") {
       const list = parseYouthSprt(html, base);
       // 신청기간은 상세에만 있다 — 동시에 6건씩, 남은 시간 안에서만 읽고 못 읽으면 기간 없이 둔다
-      const left = () => Math.max(1500, timeout + 9000 - (Date.now() - t0));
-      const periods = await pool(list, 6, async (x) => { try { const r = await fetchKo(x.url, { fetchImpl, timeout: Math.min(6000, left()) }); return r.ok ? parsePeriod(await decode(r)) : null; } catch { return null; } });
-      const items = list.map((x, i) => tag({ kind: "youth", title: x.title, url: x.url, image: x.image, cate: x.cate, state: x.state, period: periods[i], date: periods[i]?.start || null, priority: /청년/.test(x.title) ? "high" : "normal" }));
-      return { ...src, ok: true, status: res.status, ms: Date.now() - t0, bytes: html.length, image, items };
+      const periods = await details(list, 6, { fetchImpl, deadline: until }, (h) => parsePeriod(h));
+      return done(list.map((x, i) => tag({ kind: "youth", title: x.title, url: x.url, image: x.image, cate: x.cate, state: x.state, period: periods[i], date: periods[i]?.start || null, priority: /청년/.test(x.title) ? "high" : "normal" })));
     }
     if (src.parser === "youthPlcy") {
-      const items = parseYouthPlcy(html, base).map((x) => tag({ kind: "policy", title: x.title, url: x.url, cate: x.cate, summary: x.summary, date: null, priority: "normal" }));
-      return { ...src, ok: true, status: res.status, ms: Date.now() - t0, bytes: html.length, image, items };
+      return done(parseYouthPlcy(html, base).map((x) => tag({ kind: "policy", title: x.title, url: x.url, cate: x.cate, summary: x.summary, date: null, priority: "normal" })));
     }
-    const items = extract(html, base).map((x) => classify(x, { feed: !!src.feed })).filter(Boolean).map((x) => tag({ ...x, url: x.url || src.url }));
-    return { ...src, ok: true, status: res.status, ms: Date.now() - t0, bytes: html.length, image, items };
+    if (src.parser === "coex") {
+      // 행사 기간이 끝나지 않은 것만. 게시일이 없으므로 date 는 시작일
+      return done(parseCoex(html, base).filter((x) => !(x.when?.end && x.when.end < ref)).slice(0, 24)
+        .map((x) => tag({ kind: "event", title: x.title, url: x.url, image: x.image, cate: x.cate, place: x.place, when: x.when, date: x.when?.start || null, priority: "normal" })));
+    }
+    if (src.parser === "starfield") {
+      const ids = starfieldEventIds(html).slice(0, 14);
+      const evs = await details(ids.map((id) => ({ url: new URL(`/coexmall/eventBenefit/events/${id}`, base).href })), 4, { fetchImpl, deadline: until }, (h, u) => parseStarfieldEvent(h, u, ref));
+      return done(evs.filter(Boolean).filter((x) => !(x.when?.end && x.when.end < ref))
+        .map((x) => tag({ kind: "event", title: x.title, url: x.url, image: x.image, summary: x.summary, place: x.place, when: x.when, date: x.when?.start || null, priority: "high", type: /특강|강연|명사/.test(`${x.title} ${x.summary}`) ? "특강·배움" : undefined })));
+    }
+    // 게시판형: 여러 쪽(pages)이면 같은 사이트를 차례로 읽는다
+    let rows = extract(html, base);
+    for (const u of src.pages || []) {
+      if (until - Date.now() < 3000) break;
+      try { const r = await fetchKo(u, { fetchImpl, timeout: Math.min(timeout, until - Date.now()) }); if (r.ok) rows = rows.concat(extract(await decode(r), r.finalUrl || u)); } catch { /* 다음 쪽 실패는 건너뛴다 */ }
+    }
+    if (src.match) rows = rows.filter((x) => src.match.test(x.url || ""));
+    if (src.parser === "sycAlarm") {
+      // '[강남/교육] 기관 <사업명> 모집 안내' — 지역·분야를 머리표에서, 모집기간·장소·대상은 상세에서
+      const seen = new Set();
+      rows = rows.filter((x) => { const k = x.url.replace(/&page=\d+|&cate1=[^&]*/g, ""); if (seen.has(k)) return false; seen.add(k); return true; })
+        .filter((x) => !(x.date && x.date < ref.replace(/^(\d{4})-(\d{2})/, (m, y, mo) => (+mo > 1 ? `${y}-${String(+mo - 1).padStart(2, "0")}` : `${+y - 1}-12`))));
+      const info = await details(rows, 4, { fetchImpl, deadline: until }, (h) => parseFields(text(h), ref));
+      return done(rows.map((x, i) => { const t = parseTagTitle(x.title); return { x, t, f: info[i] || {} }; })
+        .filter(({ x }) => !DROP.test(x.title))
+        .map(({ x, t, f }) => tag({ kind: "opportunity", title: t.title, org: t.org, region: t.region, field: t.field, url: x.url, date: x.date, period: f.period || null, when: f.when || null, place: f.place || null, target: f.target || null, fee: f.fee || null, priority: /청년/.test(x.title) ? "high" : "normal" })));
+    }
+    let items = rows.map((x) => classify(x, { feed: !!src.feed, wide: !!src.wide })).filter(Boolean).map((x) => ({ ...x, url: x.url || src.url }));
+    if (src.detail) {
+      // 앞 N건(최근 글)은 상세에서 포스터·신청기간·장소를 더 읽는다
+      const head = items.filter((x) => x.kind === "opportunity" && x.url !== src.url).slice(0, src.detail);
+      const info = await details(head, 3, { fetchImpl, deadline: until }, (h, u) => ({ image: posterOf(h, u), ...parseFields(text(h), ref) }));
+      const by = new Map(head.map((x, i) => [x, info[i]]));
+      items = items.map((x) => { const f = by.get(x); return f ? { ...x, image: f.image, period: f.period, when: f.when, place: f.place, target: f.target, fee: f.fee } : x; });
+    }
+    return done(items.map(tag));
   } catch (e) {
     return { ...src, ok: false, status: 0, error: e.name === "TimeoutError" ? "시간 초과" : "연결 실패", ms: Date.now() - t0, items: [] };
   }
