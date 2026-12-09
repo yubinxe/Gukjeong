@@ -30,7 +30,7 @@
       "includeFiles": "data/realty.json"
     },
     "api/opportunities.mjs": {
-      "maxDuration": 30
+      "maxDuration": 45
     }
   },
   "headers": [
