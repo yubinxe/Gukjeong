@@ -2,6 +2,7 @@
 // GET /api/opportunities?days=7&group=정당  → 묶음만
 // 아침 브리핑(예약 작업)이 해외에서 열지 못하는 한국 게시판을 대신 읽는다. 서울 리전(icn1) 배치는 vercel.json.
 import { SOURCES, scan, since, decode, text, fetchKo } from "./_opportunities/lib.mjs";
+import { buildFeed } from "./_opportunities/feed.mjs";
 
 export function createHandler({ sources = SOURCES, scanner = scan, now = () => Date.now(), gap = () => new Promise((r) => setTimeout(r, 1500)), probe = process.env.GK_PROBE === "1" } = {}) {
   return async function handler(req, res) {
@@ -25,8 +26,8 @@ export function createHandler({ sources = SOURCES, scanner = scan, now = () => D
     // 응답이 가끔 멈추는 게시판(실측 1~2초, 간헐적 무응답): 5초에 끊고 한 번 더. 함수 제한(30초) 안에서만 재시도
     const t0 = Date.now();
     const scanOnce = async (s) => {
-      const r = await scanner(s, { timeout: 5000 });
-      return !r.ok && r.error === "시간 초과" && Date.now() - t0 < 16000 ? scanner(s, { timeout: 5000 }) : r;
+      const r = await scanner(s, { timeout: 5000, deadline: t0 + 24000, now: now() });
+      return !r.ok && r.error === "시간 초과" && Date.now() - t0 < 16000 ? scanner(s, { timeout: 5000, deadline: t0 + 24000, now: now() }) : r;
     };
     const byHost = new Map();
     for (const s of pick) { const h = new URL(s.url).host; byHost.set(h, [...(byHost.get(h) || []), s]); }
@@ -47,8 +48,10 @@ export function createHandler({ sources = SOURCES, scanner = scan, now = () => D
     res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=3600");
     return res.status(200).json({
       generatedAt: new Date(now()).toISOString(), days, region: process.env.VERCEL_REGION || null,
-      sources: results.map(({ items, ...r }) => ({ id: r.id, group: r.group, name: r.name, url: r.url, image: r.image || null, ok: r.ok, status: r.status, error: r.error, ms: r.ms, found: items.length })),
+      sources: results.map(({ items, ...r }) => ({ id: r.id, group: r.group, name: r.name, url: r.url, home: r.home || null, image: r.image || null, ok: r.ok, status: r.status, error: r.error, ms: r.ms, found: items.length })),
       items: recent, undatedHigh: undated, youth, policies, party,
+      // 통합 피드: 모집·청년 지원·행사(강남·서초 생활권 포함)를 한 줄로. 순위는 화면(brief/lib.mjs)이 매긴다
+      feed: buildFeed(all, { now: now() }),
     });
   };
 }
