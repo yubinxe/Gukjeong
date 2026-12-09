@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>브리핑 — 실시간 기회 추적 · 국정 상황판</title>
-<meta name="description" content="정당·서초구·서울시·중앙부처·청년 공식 게시판을 직접 읽어 모집·위촉·행사 공고만 모으고, 우선순위로 정렬해 보여 주는 국정 상황판의 기회 추적 화면.">
+<meta name="description" content="강남·서초 생활권(코엑스·별마당도서관·구청·청년센터)과 정당·서울시·중앙부처 공식 게시판을 직접 읽어, 지금 신청할 수 있는 모집·특강·행사를 지렛대가 큰 순서로 보여 주는 국정 상황판의 기회 추적 화면.">
 <meta property="og:title" content="브리핑 — 국정 상황판">
-<meta property="og:description" content="놓치면 안 되는 모집·기회를 공식 게시판에서 바로.">
+<meta property="og:description" content="강남·서초에서 지금 잡을 기회 — 특강·행사·모집·당 활동을 한 화면에.">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:image" content="https://gukjeong-hannune.vercel.app/og/site.png">
 <meta property="og:image:width" content="1200">
@@ -24,13 +24,13 @@
 <!-- 사이트 공용 스타일. 이 파일이 없는 배포(저장소 미리보기 등)에서는 운영 사본을 쓴다 -->
 <link rel="stylesheet" href="/assets/style.css" onerror="this.onerror=null;this.href='https://gukjeong-hannune.vercel.app/assets/style.css'">
 <link rel="stylesheet" href="/motion/motion.css?v=1">
-<link rel="stylesheet" href="brief.css?v=2">
+<link rel="stylesheet" href="brief.css?v=3">
 <script>
   try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
 </script>
 <script type="module" src="/motion/motion.js?v=1"></script>
 <script type="module" src="/cite/auto.js?v=1"></script>
-<script type="module" src="brief.js?v=2"></script>
+<script type="module" src="brief.js?v=3"></script>
 </head>
 <body class="bf2-page">
 <a class="skip" href="#bf2-main">본문 바로가기</a>
@@ -40,8 +40,7 @@
     <div class="brand">
       <span class="mark" aria-hidden="true"></span>
       <h1><a href="/" class="home-link" title="처음 화면으로">국정 상황판</a></h1>
-      <span class="brand-sub">브리핑 · 실시간 기회 추적</span>
-    </div>
+          </div>
     <button type="button" class="theme-btn" id="themeBtn" aria-label="화면 테마 전환">어둡게</button>
   </div>
 </header>
@@ -64,37 +63,41 @@
 </nav>
 <!-- /shell:views -->
 
-<main id="bf2-main" class="bf2">
-  <header class="bf2-head">
-    <div>
-      <p class="bf2-kicker">브리핑</p>
-      <h2>놓치면 안 되는 모집·기회</h2>
-      <p class="bf2-sub">더불어민주당·서초구·서울시·중앙부처 게시판과 서울청년포털을 서울에서 직접 읽습니다. 당에서 잡을 기회, 마감이 가까운 청년 지원사업, 모든 모집 공고 순으로 정리합니다.</p>
-    </div>
-    <div class="bf2-status" id="bfStatus" aria-live="polite"></div>
-  </header>
+<main id="bf2-main" class="b4">
+  <section class="b4-hero" aria-labelledby="b4H">
+    <p class="b4-kick" id="b4Date">브리핑</p>
+    <h2 id="b4H">지금 잡을 기회 <b id="b4Total">—</b><span>건</span></h2>
+    <p class="b4-lede">강남·서초 생활권(코엑스·별마당도서관·구청·도서관·청년센터)과 더불어민주당, 서울시·중앙부처 게시판을 서울에서 직접 읽고, 지렛대가 큰 순서로 세웠습니다.</p>
+    <div class="b4-stats" id="b4Stats" role="group" aria-label="요약"></div>
+    <p class="b4-status" id="bfStatus" aria-live="polite"></p>
+  </section>
 
-  <section class="bf2-top" id="bfTop" aria-label="오늘의 최우선 공고"></section>
-  <section class="bf3-party" id="bfParty" aria-labelledby="bfPartyH" aria-live="off"></section>
-  <section class="bf3-youth" id="bfYouth" aria-labelledby="bfYouthH" aria-live="off"></section>
-  <h3 class="bf3-h" id="bfAllH">모든 모집 공고 <span>게시판 15곳 · 우선순위 순</span></h3>
-
-  <div class="bf2-tools" role="toolbar" aria-label="보기 조건">
-    <div class="bf2-seg" id="bfGroup" role="radiogroup" aria-label="게시판 묶음"></div>
-    <div class="bf2-seg" id="bfDays" role="radiogroup" aria-label="기간"></div>
-    <div class="bf2-seg" id="bfSort" role="radiogroup" aria-label="정렬"></div>
-    <label class="bf2-check"><input type="checkbox" id="bfStarOnly"> 관심만</label>
-    <button type="button" class="bf2-btn" id="bfRefresh">지금 확인</button>
+  <div class="b4-tabs" id="b4Tabs" role="toolbar" aria-label="보기">
+    <div class="b4-chips" id="b4Filter" role="radiogroup" aria-label="분류"></div>
   </div>
 
-  <ol class="bf2-list" id="bfList" aria-live="polite"></ol>
-
-  <section class="bf2-src" aria-labelledby="bfSrcH">
-    <h3 id="bfSrcH">감시 중인 게시판</h3>
-    <ul id="bfSrc"></ul>
-    <p class="bf2-note">우선순위 점수: 핵심 직책·참여 기구(운영위원·청년위원회·주민자치·통장·자문단 등) +4, 일반 모집 +1 · 정당 게시판 +3, 서초 +2, 그 밖 +1 · 오늘·어제 게시 +1 · 처음 보는 공고 +1. 7점 이상 최우선, 5~6점 주목. 마감일은 게시판 목록에 없어 원문에서 확인하셔야 합니다. 정당 게시판은 운영자의 관심 범위에 맞춰 더불어민주당 계열을 감시합니다. 관심 표시와 '확인함'은 이 기기에만 저장됩니다.</p>
-    <p class="bf2-note"><a href="/briefing/">오늘의 뉴스 브리핑(요약·해석·묻고 답하기) →</a></p>
-  </section>
+  <div class="b4-grid">
+    <div class="b4-main">
+      <section class="b4-picks" id="b4Picks" aria-labelledby="b4PicksH"></section>
+      <section class="b4-rail" id="b4Life" aria-labelledby="b4LifeH"></section>
+      <section class="b4-rail" id="b4Youth" aria-labelledby="b4YouthH"></section>
+      <section class="b4-all" aria-labelledby="b4AllH">
+        <header class="b4-sh"><div><h3 id="b4AllH">모든 기회</h3><p class="b4-alln" id="b4AllN"></p></div><div class="b4-sort" id="b4Sort" role="radiogroup" aria-label="정렬"></div></header>
+        <ol class="b4-list" id="bfList" aria-live="polite"></ol>
+        <button type="button" class="b4-more" id="b4More" hidden>더 보기</button>
+      </section>
+    </div>
+    <aside class="b4-side">
+      <section class="b4-party" id="bfParty" aria-labelledby="bfPartyH"></section>
+      <section class="b4-pol" id="b4Pol" aria-labelledby="b4PolH"></section>
+      <details class="b4-src">
+        <summary><span>감시 중인 게시판</span><b id="b4SrcN"></b></summary>
+        <ul id="bfSrc"></ul>
+        <p class="b4-note">점수 = 지렛대(참여·위촉 5 · 커리어·지원·네트워킹 3 · 특강 2 · 문화 1, 당 모집 +2) + 생활권(강남·서초 +3 · 서울 +1 · 다른 자치구 −1) + 대상(청년 +2 · 누구나 +1 · 대상 밖 −3) + 마감(사흘 안 +2 · 이레 안 +1) + 오늘·어제 게시 +1 + 처음 보는 공고 +1 + 무료 +1. 9점 이상 최우선, 6~8점 주목. 신청기간·장소는 원문에 적힌 것만 읽고, 못 읽으면 비워 둡니다. 관심 표시는 이 기기에만 저장됩니다.</p>
+        <p class="b4-note"><a href="/briefing/">오늘의 뉴스 브리핑 →</a></p>
+      </details>
+    </aside>
+  </div>
 </main>
 
 <footer class="foot">
