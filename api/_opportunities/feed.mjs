@@ -6,14 +6,19 @@ const norm = (t) => (String(t).match(/<([^>]{4,})>/)?.[1] ?? String(t)).replace(
 const shift = (ymd, d) => new Date(Date.parse(`${ymd}T00:00:00Z`) + d * 864e5).toISOString().slice(0, 10);
 const richness = (x) => (x.image ? 2 : 0) + (x.period?.end ? 2 : 0) + (x.when ? 1 : 0) + (x.place ? 1 : 0) + (x.target ? 1 : 0);
 
-export function buildFeed(all, { now = Date.now(), lookback = 40 } = {}) {
+// 지원기간·행사일이 지난 것은 내보내지 않는다(서버와 화면이 같은 규칙: expired)
+export function expired(x, today) {
+  if (x.period?.end) return x.period.end < today;                   // 신청 마감이 지났으면
+  const last = x.when?.end || x.when?.start;
+  return !!last && last < today;                                    // 행사가 끝났으면(하루 행사는 그날)
+}
+
+export function buildFeed(all, { now = Date.now(), lookback = 21 } = {}) {
   const today = kstToday(now), floor = shift(today, -lookback);
   const live = all.filter((x) => {
-    if (!["opportunity", "youth", "event"].includes(x.kind || "opportunity") || x.closed) return false;
-    if (x.period?.end) return x.period.end >= today;               // 신청 마감이 남았으면
-    if (x.when?.end) return x.when.end >= today;                   // 행사가 끝나지 않았으면
-    if (x.when?.start && !x.date) return x.when.start >= today;
-    return !!x.date && x.date >= floor;                            // 기간을 못 읽은 글은 최근 게시분만
+    if (!["opportunity", "youth", "event"].includes(x.kind || "opportunity") || x.closed || expired(x, today)) return false;
+    if (x.period?.end || x.when?.start) return true;
+    return !!x.date && x.date >= floor;                            // 기간을 못 읽은 글은 최근 3주 게시분만
   });
   const by = new Map();
   for (const x of live) {

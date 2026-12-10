@@ -17,6 +17,13 @@ export function kstDay(ms) { const d = new Date(ms + 9 * 3600e3); return d.toISO
 const dayDiff = (a, b) => Math.round((Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`)) / 864e5);
 export function ageDays(date, now) { return date ? dayDiff(kstDay(now), date) : null; }
 
+// 지원기간·행사일이 지났는가(서버 api/_opportunities/feed.mjs 의 expired 와 같은 규칙) — 저장된 화면을 다시 열 때 날이 바뀌었으면 여기서 걸러진다
+export function expired(x, today) {
+  if (x.period?.end) return x.period.end < today;
+  const last = x.when?.end || x.when?.start;
+  return !!last && last < today;
+}
+
 // 마감(신청 끝) 또는 행사일까지 남은 날. 신청 마감이 있으면 그것, 없으면 행사 시작(이미 시작했으면 끝)
 export function deadlineOf(x, now) {
   const today = kstDay(now);
