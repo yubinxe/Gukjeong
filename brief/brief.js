@@ -1,5 +1,5 @@
 // 국정 상황판 · 브리핑 — 강남·서초 생활권과 당·서울·중앙의 기회를 한 화면에 (의존성 0). 자료: /api/opportunities (서울 리전)
-import { keyOf, rankItems, reasons, ddayLabel, ageDays, kstDay, LIFE, GRADE } from './lib.mjs?v=5';
+import { keyOf, rankItems, reasons, ddayLabel, ageDays, kstDay, expired, LIFE, GRADE } from './lib.mjs?v=6';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -179,7 +179,7 @@ function render() {
     $('#bfList').innerHTML = S.err ? `<li class="b4empty">게시판을 불러오지 못했습니다(${esc(S.err)}). 잠시 뒤 다시 확인합니다.</li>` : '<li class="b4empty"><span class="sk"></span><span class="sk"></span><span class="sk"></span></li>';
     return;
   }
-  const feed = d.feed || d.items || [];
+  const today = kstDay(now), feed = (d.feed || d.items || []).filter((x) => !expired(x, today));
   const ranked = rankItems(feed, { now, seen });
   S.idx = new Map(ranked.map((x) => [keyOf(x), x]));
   hero(feed, ranked, now);
