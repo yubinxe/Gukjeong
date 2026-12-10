@@ -34,6 +34,24 @@ export function parseRange(s, ref) {
   return { start: ds[0], end };
 }
 
+/* ── 항목 표가 없는 공고문: '원서접수 : 2026. 12. 15.(화) ~ 12. 17.(목)', '신청기간 2027. 1. 11.(월) ~ 1. 15.(금)까지',
+   '공고기간 : … ~ 12. 18.(금) 18시까지' 처럼 본문에 적힌 신청 창을 우선순위대로 찾는다. 근무·계약·임용 기간은 읽지 않는다 ── */
+const WINDOW = ["원서\\s*접수", "접수\\s*기간", "신청\\s*기간", "모집\\s*기간", "공모\\s*기간", "사업\\s*접수", "접수\\s*일정", "신청\\s*일정", "신청\\s*기한", "접수\\s*기한", "제출\\s*기한", "신청\\s*마감", "접수\\s*마감", "공고\\s*기간"];
+export function applyWindow(t, ref) {
+  const s = String(t);
+  for (const k of WINDOW) {
+    const m = s.match(new RegExp(`${k}\\s*[:：]?\\s*([^가-힣]{0,6}(?:20\\d{2}|\\d{1,2})[\\s\\S]{0,70})`));
+    if (!m) continue;
+    const val = m[1].split(/\s[●○■□▶▷◆◇❍※]|\s\d\.\s[가-힣]|\s[가-하]\.\s|\s-\s[가-힣]/)[0];
+    const r = parseRange(val, ref);
+    if (!r) continue;
+    // 날짜 하나뿐인데 '~' 뒤이거나 '까지'가 붙으면 그 날이 마감
+    if (!r.end && (/~\s*$/.test(val.slice(0, val.search(/\d/))) || /까지|마감|限/.test(val.slice(0, 40)))) return { start: r.start, end: r.start };
+    return r;
+  }
+  return null;
+}
+
 /* ── '● 모집기간 : … ● 진행장소 : …' 같은 상세 본문의 항목 ── */
 const LABEL = /(?:^|[●○■□▶▷◆◇※\-·*]|\s)\s*(모집\s*대상|신청\s*대상|참여\s*대상|대\s*상|모집\s*기간|신청\s*기간|접수\s*기간|신청\s*기한|접수\s*기한|진행\s*기간|진행\s*일시|행사\s*기간|교육\s*기간|운영\s*기간|일\s*시|진행\s*장소|교육\s*장소|장\s*소|참\s*가\s*비|수\s*강\s*료|참\s*여\s*비|비\s*용)\s*[:：]\s*/g;
 export function parseFields(t, ref) {
@@ -45,9 +63,10 @@ export function parseFields(t, ref) {
   });
   const pick = (...ks) => ks.map((k) => f[k]).find(Boolean) || null;
   const apply = pick("모집기간", "신청기간", "접수기간", "신청기한", "접수기한");
+  const win = apply ? parseRange(apply, ref) : applyWindow(s, ref);
   const held = pick("진행일시", "일시", "진행기간", "행사기간", "교육기간", "운영기간");
   return {
-    period: apply ? parseRange(apply, ref) : null,
+    period: win,
     when: held ? parseRange(held, ref) : null,
     place: pick("진행장소", "교육장소", "장소")?.replace(/\(.*$/, "").trim().slice(0, 40) || null,
     target: pick("모집대상", "신청대상", "참여대상", "대상")?.slice(0, 60) || null,
@@ -141,7 +160,7 @@ export function fitOf(text) {
 }
 export const isFree = (t) => /(무료|무상|참가비\s*없|free)/i.test(String(t));
 // 지난 기간·결과 발표 같은 '이미 끝난' 글 표지
-export const CLOSED = /(명단\s*공개|회의록|회의\s*결과|심사\s*결과|개최\s*결과|마감\s*안내|신청\s*마감|접수\s*마감|조기\s*마감|모집\s*마감|결과\s*(안내|공지|발표)|선정\s*결과|서류전형\s*결과|면접\s*(시험|심사|전형)\s*(합격|일정|결과)|합격자|등록\s*안내|임용후보자|당첨자)/;
+export const CLOSED = /(명단\s*공개|회의록|회의\s*결과|심사\s*결과|개최\s*결과|마감\s*안내|신청\s*마감|접수\s*마감|조기\s*마감|모집\s*마감|결과\s*(안내|공지|발표|알림)|선정\s*결과|서류전형\s*결과|면접\s*(시험|심사|전형)\s*(합격|일정|결과)|합격자|등록\s*안내|임용후보자|당첨자)/;
 
 export function enrich(x, { zone = null, ref } = {}) {
   const hay = [x.title, x.summary, x.place, x.target, x.org, x.cate, x.field].filter(Boolean).join(" ");

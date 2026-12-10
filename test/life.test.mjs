@@ -1,8 +1,8 @@
 // 강남·서초 생활권: 날짜 범위·상세 항목·코엑스·별마당·머리표 제목·지역/유형/대상 판정, 통합 피드
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseDates, parseRange, parseFields, parseCoex, parseStarfieldEvent, starfieldEventIds, parseTagTitle, zoneOf, typeOf, fitOf, enrich } from "../api/_opportunities/life.mjs";
-import { buildFeed } from "../api/_opportunities/feed.mjs";
+import { parseDates, parseRange, parseFields, applyWindow, parseCoex, parseStarfieldEvent, starfieldEventIds, parseTagTitle, zoneOf, typeOf, fitOf, enrich } from "../api/_opportunities/life.mjs";
+import { buildFeed, expired } from "../api/_opportunities/feed.mjs";
 
 test("날짜 범위: 연도 생략·날만 적은 끝·연말 넘김", () => {
   assert.deepEqual(parseRange("2026. 12. 8.(화) ~ 12. 14.(월)", "2026-12-09"), { start: "2026-12-08", end: "2026-12-14" });
@@ -76,4 +76,31 @@ test("통합 피드: 지난 마감·결과 공고 제외, 같은 공고는 정�
   const f = buildFeed(xs, { now: NOW });
   assert.deepEqual(f.map((x) => x.title), ["트렌드를 읽는 도서관"]);
   assert.deepEqual(f[0].also, ["A"]);
+});
+
+test("공고문 본문의 신청 창: 원서접수 우선, '까지' 하나면 마감일, 근무기간은 읽지 않음", () => {
+  const ref = "2026-12-10";
+  assert.deepEqual(applyWindow("4. 원서접수 : 2026. 12. 15.(화) ~ 12. 17.(목) 09시~18시 5. 세부사항", ref), { start: "2026-12-15", end: "2026-12-17" });
+  assert.deepEqual(applyWindow("- 공고기간 : 2026. 12. 3. ~ 2026. 12. 10.(목) - 원서접수 : 2026. 12. 7.(월) 09:00 ~ 2026. 12. 10.(목) 18:00", ref), { start: "2026-12-07", end: "2026-12-10" });
+  assert.deepEqual(applyWindow("신청기간 2027. 1. 11.(월) ~ 1. 15.(금) 18:00까지 ※선착순", ref), { start: "2027-01-11", end: "2027-01-15" });
+  assert.deepEqual(applyWindow("접수 마감: 12월 18일(금)까지", ref), { start: "2026-12-18", end: "2026-12-18" });
+  assert.equal(applyWindow("라. 근무기간 : 2027. 1. 11.(월) ~ 2027. 12. 31", ref), null);
+  assert.deepEqual(parseFields("4. 사업접수 : 2026.12.17.(목) ~ 2026.12.23.(수) 18:00 까지", ref).period, { start: "2026-12-17", end: "2026-12-23" });
+});
+
+test("지원기간·행사일이 지난 것은 피드에서 빠진다(게시가 최근이어도)", () => {
+  const T = "2026-12-10", now = Date.parse("2026-12-10T03:00:00Z");
+  assert.equal(expired({ period: { start: "2026-12-01", end: "2026-12-09" } }, T), true);
+  assert.equal(expired({ period: { start: "2026-12-01", end: "2026-12-10" } }, T), false);
+  assert.equal(expired({ when: { start: "2026-12-09", end: null } }, T), true);   // 하루 행사는 그날로 끝
+  assert.equal(expired({ when: { start: "2026-12-09", end: "2026-12-12" } }, T), false);
+  const base = { kind: "opportunity", source: "s", sourceName: "s", url: "u" };
+  const f = buildFeed([
+    { ...base, title: "어제 끝난 포럼", date: "2026-12-08", when: { start: "2026-12-09", end: null } },
+    { ...base, title: "마감 지난 모집", date: "2026-12-09", period: { start: "2026-11-20", end: "2026-12-05" } },
+    { ...base, title: "한 달 전 기간 없는 모집", date: "2026-11-09" },
+    { ...base, title: "지난주 기간 없는 모집", date: "2026-12-03" },
+    { ...base, title: "다음 주 마감 모집", date: "2026-11-01", period: { start: "2026-11-01", end: "2026-12-17" } },
+  ], { now });
+  assert.deepEqual(f.map((x) => x.title).sort(), ["다음 주 마감 모집", "지난주 기간 없는 모집"]);
 });

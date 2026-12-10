@@ -184,7 +184,7 @@ async function details(list, n, { fetchImpl, deadline, per = 6000 }, fn) {
   return pool(list, n, async (x) => {
     const left = deadline - Date.now();
     if (left < 1500) return null;
-    try { const r = await fetchKo(x.url, { fetchImpl, timeout: Math.min(per, left) }); return r.ok ? fn(await decode(r), r.finalUrl || x.url) : null; } catch { return null; }
+    try { const r = await fetchKo(x.url, { fetchImpl, timeout: Math.min(per, left) }); return r.ok ? fn(await decode(r), r.finalUrl || x.url, x) : null; } catch { return null; }
   });
 }
 
@@ -232,18 +232,18 @@ export async function scan(src, { fetchImpl = fetch, timeout = 9000, deadline, n
       const seen = new Set();
       rows = rows.filter((x) => { const k = x.url.replace(/&page=\d+|&cate1=[^&]*/g, ""); if (seen.has(k)) return false; seen.add(k); return true; })
         .filter((x) => !(x.date && x.date < ref.replace(/^(\d{4})-(\d{2})/, (m, y, mo) => (+mo > 1 ? `${y}-${String(+mo - 1).padStart(2, "0")}` : `${+y - 1}-12`))));
-      const info = await details(rows, 4, { fetchImpl, deadline: until }, (h) => parseFields(text(h), ref));
+      const info = await details(rows, 4, { fetchImpl, deadline: until }, (h, u, x) => parseFields(text(h), x.date || ref));
       return done(rows.map((x, i) => { const t = parseTagTitle(x.title); return { x, t, f: info[i] || {} }; })
         .filter(({ x }) => !DROP.test(x.title))
         .map(({ x, t, f }) => tag({ kind: "opportunity", title: t.title, org: t.org, region: t.region, field: t.field, url: x.url, date: x.date, period: f.period || null, when: f.when || null, place: f.place || null, target: f.target || null, fee: f.fee || null, priority: /청년/.test(x.title) ? "high" : "normal" })));
     }
     let items = rows.map((x) => classify(x, { feed: !!src.feed, wide: !!src.wide })).filter(Boolean).map((x) => ({ ...x, url: x.url || src.url }));
-    if (src.detail) {
-      // 앞 N건(최근 글)은 상세에서 포스터·신청기간·장소를 더 읽는다
-      const head = items.filter((x) => x.kind === "opportunity" && x.url !== src.url).slice(0, src.detail);
-      const info = await details(head, 3, { fetchImpl, deadline: until }, (h, u) => ({ image: posterOf(h, u), ...parseFields(text(h), ref) }));
+    if (src.detail !== 0) {
+      // 모집·행사 글은 상세에서 포스터·신청기간·장소를 더 읽는다(기본 앞 6건) — 지원기간이 지난 글을 걸러 내는 근거
+      const head = items.filter((x) => (x.kind === "opportunity" || x.kind === "event") && x.date && !x.period && x.url !== src.url).slice(0, src.detail ?? 6);
+      const info = await details(head, 3, { fetchImpl, deadline: until }, (h, u, x) => ({ image: posterOf(h, u), ...parseFields(text(h), x.date || ref) })); // 연도 없는 날짜는 게시일 기준
       const by = new Map(head.map((x, i) => [x, info[i]]));
-      items = items.map((x) => { const f = by.get(x); return f ? { ...x, image: f.image, period: f.period, when: f.when, place: f.place, target: f.target, fee: f.fee } : x; });
+      items = items.map((x) => { const f = by.get(x); return f ? { ...x, image: f.image || x.image, period: f.period || x.period, when: f.when || x.when, place: f.place || x.place, target: f.target || x.target, fee: f.fee || x.fee } : x; });
     }
     return done(items.map(tag));
   } catch (e) {
