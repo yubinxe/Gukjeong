@@ -1,5 +1,5 @@
 // 국정 상황판 · 브리핑 — 강남·서초 생활권과 당·서울·중앙의 기회를 한 화면에 (의존성 0). 자료: /api/opportunities (서울 리전)
-import { keyOf, rankItems, reasons, ddayLabel, ageDays, kstDay, LIFE, GRADE } from './lib.mjs?v=4';
+import { keyOf, rankItems, reasons, ddayLabel, ageDays, kstDay, LIFE, GRADE } from './lib.mjs?v=5';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -172,6 +172,10 @@ function grouped(list, limit) {
 function render() {
   const d = S.data, now = Date.now();
   if (!d) {
+    if (!S.err) {
+      $('#b4Stats').innerHTML = ['생활권', '사흘 안 마감', '최우선', '새 공고'].map((l) => `<span class="b4st is-sk"><b>&nbsp;</b><span>${l}</span></span>`).join('');
+      $('#b4Picks').innerHTML = `<header class="b4-sh"><h3 id="b4PicksH">먼저 잡을 기회</h3></header><ol class="b4-skl">${'<li><span class="sk sk-th"></span><span class="sk-bd"><span class="sk"></span><span class="sk sk-s"></span></span></li>'.repeat(3)}</ol>`;
+    }
     $('#bfList').innerHTML = S.err ? `<li class="b4empty">게시판을 불러오지 못했습니다(${esc(S.err)}). 잠시 뒤 다시 확인합니다.</li>` : '<li class="b4empty"><span class="sk"></span><span class="sk"></span><span class="sk"></span></li>';
     return;
   }
@@ -206,9 +210,9 @@ async function load(force = false) {
   if (S.loading) return;
   S.loading = true; const b = $('#bfRefresh'); if (b) b.disabled = true;
   try {
-    const r = await fetch(`/api/opportunities?days=30${force ? `&t=${Math.floor(Date.now() / 60000)}` : ''}`, { cache: force ? 'no-store' : 'no-cache' });
-    if (!r.ok) throw new Error(`응답 ${r.status}`);
-    const d = await r.json();
+    const pre = !force && window.__b4; window.__b4 = null;   // 머리에서 먼저 보낸 요청이 있으면 그것을 쓴다
+    const d = pre ? await pre : await fetch(`/api/opportunities?days=30${force ? `&t=${Math.floor(Date.now() / 60000)}` : ''}`, { cache: force ? 'no-store' : 'no-cache' })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`응답 ${r.status}`))));
     const before = S.data ? new Set((S.data.feed || S.data.items).map(keyOf)) : null;
     S.data = d; S.err = null; S.cached = false;
     store.set(CACHE, { generatedAt: d.generatedAt, sources: d.sources, feed: d.feed, party: (d.party || []).filter((x) => x.kind === 'news').slice(0, 8), policies: (d.policies || []).slice(0, 6) });
