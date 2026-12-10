@@ -24,13 +24,17 @@
 <!-- 사이트 공용 스타일. 이 파일이 없는 배포(저장소 미리보기 등)에서는 운영 사본을 쓴다 -->
 <link rel="stylesheet" href="/assets/style.css" onerror="this.onerror=null;this.href='https://gukjeong-hannune.vercel.app/assets/style.css'">
 <link rel="stylesheet" href="/motion/motion.css?v=1">
-<link rel="stylesheet" href="brief.css?v=4">
+<link rel="stylesheet" href="brief.css?v=5">
 <script>
   try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+  // 자료 요청은 화면 스크립트를 기다리지 않고 여기서 먼저 출발한다
+  window.__b4 = fetch('/api/opportunities?days=30', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`응답 ${r.status}`))));
+  window.__b4.catch(() => {});
 </script>
+<link rel="modulepreload" href="lib.mjs?v=5">
 <script type="module" src="/motion/motion.js?v=1"></script>
 <script type="module" src="/cite/auto.js?v=1"></script>
-<script type="module" src="brief.js?v=4"></script>
+<script type="module" src="brief.js?v=5"></script>
 </head>
 <body class="bf2-page">
 <a class="skip" href="#bf2-main">본문 바로가기</a>

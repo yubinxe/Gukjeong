@@ -45,7 +45,7 @@ export function createHandler({ sources = SOURCES, scanner = scan, now = () => D
       .sort((a, b) => (a.period?.end || "9999").localeCompare(b.period?.end || "9999"));
     const policies = all.filter((x) => x.kind === "policy");
     const party = since(all.filter((x) => x.group === "정당" && x.date), Math.max(days, 14), now()).sort((a, b) => b.date.localeCompare(a.date));
-    res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=3600");
+    res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=86400");
     return res.status(200).json({
       generatedAt: new Date(now()).toISOString(), days, region: process.env.VERCEL_REGION || null,
       sources: results.map(({ items, ...r }) => ({ id: r.id, group: r.group, name: r.name, url: r.url, home: r.home || null, image: r.image || null, ok: r.ok, status: r.status, error: r.error, ms: r.ms, found: items.length })),
