@@ -1,5 +1,5 @@
 // 국정 상황판 · 브리핑 — 강남·서초 생활권과 당·서울·중앙의 기회를 한 화면에 (의존성 0). 자료: /api/opportunities (서울 리전)
-import { keyOf, rankItems, reasons, ddayLabel, ageDays, kstDay, LIFE, GRADE } from './lib.mjs?v=2';
+import { keyOf, rankItems, reasons, ddayLabel, ageDays, kstDay, LIFE, GRADE } from './lib.mjs?v=4';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -14,11 +14,13 @@ const S = { filter: store.get('b4-filter', 'all'), sort: 'score', data: null, er
 const seen = new Set(store.get('bf2-seen', []));     // 지난 방문까지 본 공고
 const stars = new Set(store.get('bf2-star', []));
 const fresh = new Set();                              // 이번 방문에서 새로 나타난 공고
+const CACHE = 'b4-cache-v1';                          // 마지막으로 받은 화면 — 다시 열면 먼저 보여 주고 뒤에서 새로 읽는다
+{ const c = store.get(CACHE, null); if (c?.feed && Date.now() - Date.parse(c.generatedAt) < 36 * 3600e3) { S.data = c; S.cached = true; } }
 
 /* ── 작은 부품 ── */
 const md = (d) => (d ? `${+d.slice(5, 7)}.${+d.slice(8, 10)}` : '');
 const wd = (d) => WD[new Date(`${d}T00:00:00Z`).getUTCDay()];
-const link = (x, inner, cls = '') => `<a class="${cls}" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
+const link = (x, inner, cls = '') => `<a class="${cls}" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer"${x.s ? ` data-open="${esc(keyOf(x))}"` : ''}>${inner}</a>`;
 const srcBy = () => new Map((S.data?.sources || []).map((s) => [s.id, s]));
 const ZONE_TONE = { 강남: 'gn', 서초: 'sc', '강남·서초': 'gn', 서울: 'se' };
 function thumb(x, cls = 'th') {
@@ -34,13 +36,14 @@ function pill(x) {
   return `<span class="pill${hot ? ' hot' : ''}${x.s.dl.kind !== 'apply' ? ' ev' : ''}">${esc(l)}</span>`;
 }
 function metaLine(x) {
-  const bits = [];
-  bits.push(esc(x.org || x.sourceName));
-  if (x.place) bits.push(esc(x.place));
-  if (x.period?.end) bits.push(`신청 ~${md(x.period.end)}`);
-  else if (x.when?.start) bits.push(x.when.end && x.when.end !== x.when.start ? `${md(x.when.start)}–${md(x.when.end)}` : `${md(x.when.start)}(${wd(x.when.start)})`);
-  else if (x.date) { const a = ageDays(x.date, Date.now()); bits.push(a === 0 ? '오늘 게시' : a === 1 ? '어제 게시' : `${md(x.date)} 게시`); }
-  return bits.join('<i>·</i>');
+  const org = x.org || x.sourceName || '';
+  const bits = [`<span class="m-org">${esc(org)}</span>`];
+  const pl = x.place && !(org && (x.place.includes(org) || org.includes(x.place))) ? x.place : '';
+  if (pl) bits.push(`<span class="m-pl">${esc(pl)}</span>`);
+  if (x.period?.end) bits.push(`<span class="m-dt">신청 ~${md(x.period.end)}</span>`);
+  else if (x.when?.start) bits.push(`<span class="m-dt">${x.when.end && x.when.end !== x.when.start ? `${md(x.when.start)}–${md(x.when.end)}` : `${md(x.when.start)}(${wd(x.when.start)})`}</span>`);
+  else if (x.date) { const a = ageDays(x.date, Date.now()); bits.push(`<span class="m-dt">${a === 0 ? '오늘 게시' : a === 1 ? '어제 게시' : `${md(x.date)} 게시`}</span>`); }
+  return bits.join('');
 }
 const chips = (x) => reasons(x, x.s).map((r) => `<em>${esc(r)}</em>`).join('');
 
@@ -77,10 +80,10 @@ function hero(feed, ranked, now) {
   $('#b4Date').textContent = `브리핑 · ${KD.format(new Date(now))}`;
   $('#b4Total').textContent = feed.length;
   $('#b4Stats').innerHTML = [
-    ['life', life, '강남·서초 생활권'],
+    ['life', life, '생활권'],
     ['soon', soon, '사흘 안 마감'],
     ['top', top, '최우선'],
-    ['new', fresh.size, '지난 방문 뒤 새로'],
+    ['new', fresh.size, '새 공고'],
   ].map(([id, n, l]) => `<button type="button" class="b4st" data-st="${id}"><b>${n}</b><span>${l}</span></button>`).join('');
 }
 
@@ -143,6 +146,28 @@ function policies(d) {
   $('#b4Pol').innerHTML = pol.length ? `<h3 id="b4PolH">서울시 청년정책</h3><ol>${pol.slice(0, 5).map((x) => `<li>${link(x, `<span class="pchip">${esc(x.cate || '정책')}</span><span class="ti">${esc(x.title)}</span>${x.summary ? `<span class="me">${esc(x.summary)}</span>` : ''}`)}</li>`).join('')}</ol>` : '';
 }
 
+/* ── 목록 묶음(정렬마다 다른 기준) ── */
+function bucket(x) {
+  if (S.sort === 'score') return x.s.grade === 'top' ? ['최우선', '9점 이상'] : x.s.grade === 'watch' ? ['주목', '6–8점'] : ['그 밖', '5점 이하'];
+  if (S.sort === 'deadline') {
+    const l = x.s.dl?.left;
+    return l == null ? ['날짜 미정', '상시·원문 확인'] : l === 0 ? ['오늘', ''] : l <= 3 ? ['사흘 안', ''] : l <= 7 ? ['이번 주', ''] : l <= 31 ? ['한 달 안', ''] : ['그 뒤', ''];
+  }
+  const a = x.s.age;
+  return a == null ? ['날짜 없음', ''] : a <= 0 ? ['오늘', ''] : a === 1 ? ['어제', ''] : a <= 7 ? ['이번 주', ''] : ['그 전', ''];
+}
+function grouped(list, limit) {
+  const n = new Map();
+  for (const x of list) { const [k] = bucket(x); n.set(k, (n.get(k) || 0) + 1); }
+  let last = null, out = '';
+  for (const x of list.slice(0, limit)) {
+    const [k, sub] = bucket(x);
+    if (k !== last) { out += `<li class="b4-grp" aria-hidden="true"><b>${esc(k)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<span>${n.get(k)}</span></li>`; last = k; }
+    out += row(x);
+  }
+  return out;
+}
+
 /* ── 그리기 ── */
 function render() {
   const d = S.data, now = Date.now();
@@ -152,6 +177,7 @@ function render() {
   }
   const feed = d.feed || d.items || [];
   const ranked = rankItems(feed, { now, seen });
+  S.idx = new Map(ranked.map((x) => [keyOf(x), x]));
   hero(feed, ranked, now);
   tabs(feed);
   picks(ranked);
@@ -162,11 +188,15 @@ function render() {
     more: '<a class="b4-ext" href="https://youth.seoul.go.kr/infoData/sprtInfo/list.do?key=2309150001" target="_blank" rel="noopener noreferrer">서울청년포털에서 전체 보기 ↗</a>' });
   const list = rankItems(feed.filter(pass(S.filter)), { now, seen, sort: S.sort });
   $('#b4AllN').textContent = `${list.length}건${S.filter !== 'all' ? ` · ${(FILTERS.find((f) => f[0] === S.filter) || FILTERS[0])[1]}` : ''}`;
-  $('#bfList').innerHTML = list.slice(0, S.limit).map(row).join('') || `<li class="b4empty">${S.filter === 'star' ? '관심 표시한 기회가 없습니다. 목록의 ☆을 눌러 모아 두세요.' : '이 분류에 지금 열린 기회가 없습니다.'}</li>`;
+  const lst = $('#bfList');
+  lst.innerHTML = grouped(list, S.limit) || `<li class="b4empty">${S.filter === 'star' ? '관심 표시한 기회가 없습니다. 목록의 ☆을 눌러 모아 두세요.' : '이 분류에 지금 열린 기회가 없습니다.'}</li>`;
+  if (S.anim) { lst.classList.remove('swap'); void lst.offsetWidth; lst.classList.add('swap'); S.anim = false; }
   const more = $('#b4More'); more.hidden = list.length <= S.limit; more.textContent = `${list.length - S.limit}건 더 보기`;
   party(d, ranked); policies(d);
   const ok = d.sources.filter((s) => s.ok).length;
-  $('#bfStatus').innerHTML = `<span class="sdot ${ok === d.sources.length ? 'ok' : 'warn'}"></span>${KT.format(new Date(d.generatedAt))} 확인 · 게시판 ${d.sources.length}곳 중 ${ok}곳 정상 · 10분마다 자동 갱신<button type="button" id="bfRefresh" class="rf"${S.loading ? ' disabled' : ''}>지금 확인</button>`;
+  const lead = S.cached ? `<span class="sdot wait"></span><span>저장된 화면 · ${KT.format(new Date(d.generatedAt))} 기준</span>`
+    : `<span class="sdot ${ok === d.sources.length ? 'ok' : 'warn'}"></span><span>${KT.format(new Date(d.generatedAt))} 확인</span><span class="st-x">게시판 ${ok}/${d.sources.length}곳 정상</span><span class="st-l">10분마다 자동 갱신</span>`;
+  $('#bfStatus').innerHTML = `${lead}<button type="button" id="bfRefresh" class="rf"${S.loading ? ' disabled' : ''}>${S.loading || S.cached ? '확인 중' : '지금 확인'}</button>`;
   $('#b4SrcN').textContent = `${ok}/${d.sources.length}`;
   $('#bfSrc').innerHTML = d.sources.map((s) => `<li class="${s.ok ? 'ok' : 'bad'}"><a href="${esc(s.home || s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a><span>${s.ok ? `${s.found}건` : `읽기 실패${s.error ? ` · ${esc(s.error)}` : ''}`}</span></li>`).join('');
   document.title = `${fresh.size ? `(${fresh.size}) ` : ''}브리핑 — 강남·서초 기회 추적 · 국정 상황판`;
@@ -180,7 +210,8 @@ async function load(force = false) {
     if (!r.ok) throw new Error(`응답 ${r.status}`);
     const d = await r.json();
     const before = S.data ? new Set((S.data.feed || S.data.items).map(keyOf)) : null;
-    S.data = d; S.err = null;
+    S.data = d; S.err = null; S.cached = false;
+    store.set(CACHE, { generatedAt: d.generatedAt, sources: d.sources, feed: d.feed, party: (d.party || []).filter((x) => x.kind === 'news').slice(0, 8), policies: (d.policies || []).slice(0, 6) });
     // 새 공고: 처음 방문이면 기준이 없으므로 표시하지 않는다. 이후엔 지난 방문·이번 화면 목록과 비교
     const base = before || seen;
     if (base.size) for (const x of d.feed || d.items) if (!base.has(keyOf(x)) && !seen.has(keyOf(x))) fresh.add(keyOf(x));
@@ -191,9 +222,14 @@ addEventListener('pagehide', () => { if (S.data) store.set('bf2-seen', [...new S
 
 document.addEventListener('click', (e) => {
   const f = e.target.closest('[data-f]');
-  if (f) { S.filter = f.dataset.f; S.limit = 20; store.set('b4-filter', S.filter); render(); return; }
+  if (f) { S.filter = f.dataset.f; S.limit = 20; S.anim = true; store.set('b4-filter', S.filter); render(); f.isConnected || $(`[data-f="${CSS.escape(S.filter)}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); return; }
   const so = e.target.closest('[data-s]');
-  if (so) { S.sort = so.dataset.s; render(); return; }
+  if (so) { S.sort = so.dataset.s; S.anim = true; render(); return; }
+  const op = e.target.closest('a[data-open]');
+  if (op && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+    const x = S.idx?.get(op.dataset.open);
+    if (x) { e.preventDefault(); openSheet(x); return; }
+  }
   const st = e.target.closest('[data-st]');
   if (st) {
     const v = st.dataset.st;
@@ -209,11 +245,135 @@ document.addEventListener('click', (e) => {
   const star = e.target.closest('[data-star]');
   if (star) {
     const k = star.closest('[data-k]').dataset.k;
-    stars.has(k) ? stars.delete(k) : stars.add(k); store.set('bf2-star', [...stars]); render();
+    toggleStar(k);
   }
 });
 setInterval(() => { if (!document.hidden) load(); }, 10 * 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.data && Date.now() - Date.parse(S.data.generatedAt) > 12 * 60 * 1000) load(); });
+
+/* ── 자세히 보기(아래에서 올라오는 시트) ── */
+const PART = [
+  ['lever', (x) => `지렛대 · ${x.group === '정당' && x.kind !== 'news' ? `당 ${x.type}` : x.type || '기타'}`],
+  ['zone', (x) => `생활권 · ${x.zone || '—'}`],
+  ['fit', (x) => `대상 · ${x.fit || '—'}`],
+  ['urgent', () => '마감 임박'],
+  ['fresh', () => '막 올라온 글'],
+  ['isNew', () => '처음 보는 공고'],
+  ['free', () => '무료'],
+];
+const range = (p) => (!p?.start ? '' : p.end && p.end !== p.start ? `${md(p.start)}(${wd(p.start)}) – ${md(p.end)}(${wd(p.end)})` : `${md(p.start)}(${wd(p.start)})`);
+function toggleStar(k) {
+  stars.has(k) ? stars.delete(k) : stars.add(k); store.set('bf2-star', [...stars]);
+  for (const b of document.querySelectorAll('[data-k] [data-star], [data-sheet-star]')) {
+    const kk = b.dataset.sheetStar ?? b.closest('[data-k]')?.dataset.k;
+    if (kk !== k) continue;
+    b.setAttribute('aria-pressed', stars.has(k));
+    if (b.matches('[data-sheet-star]')) b.querySelector('b').textContent = stars.has(k) ? '★' : '☆'; else b.textContent = stars.has(k) ? '★' : '☆';
+  }
+  if (S.filter === 'star' && !$('#b4Sheet')?.open) render(); else tabs(S.data?.feed || []);
+}
+function toast(msg) {
+  let t = $('#b4Toast');
+  if (!t) { t = document.createElement('p'); t.id = 'b4Toast'; t.className = 'b4-toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200);
+}
+const ymd = (d) => d.replaceAll('-', '');
+const nextDay = (d) => new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
+function ics(x) {
+  const ap = x.s.dl?.kind === 'apply';
+  const a = ap ? x.period.end : x.when?.start, b = ap ? x.period.end : x.when?.end || x.when?.start;
+  if (!a) return;
+  const t = (v) => String(v).replace(/[\;,]/g, (c) => `\\${c}`).replace(/\n/g, '\\n');
+  const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//gukjeong//brief//KO', 'BEGIN:VEVENT',
+    `UID:${ymd(a)}-${Math.abs([...keyOf(x)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7))}@gukjeong`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
+    `DTSTART;VALUE=DATE:${ymd(a)}`, `DTEND;VALUE=DATE:${ymd(nextDay(b))}`,
+    `SUMMARY:${t(`${ap ? '[신청 마감] ' : ''}${x.title}`)}`, x.place ? `LOCATION:${t(x.place)}` : '', `URL:${x.url}`, `DESCRIPTION:${t(`${x.org || x.sourceName}\n${x.url}`)}`,
+    'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
+  const u = URL.createObjectURL(new Blob([body], { type: 'text/calendar;charset=utf-8' }));
+  const l = Object.assign(document.createElement('a'), { href: u, download: `${x.title.slice(0, 40).replace(/[\\/:*?"<>|]/g, '')}.ics` });
+  document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
+async function share(x) {
+  try {
+    if (navigator.share) { await navigator.share({ title: x.title, url: x.url }); return; }
+    await navigator.clipboard.writeText(`${x.title}\n${x.url}`); toast('링크를 복사했습니다');
+  } catch (e) { if (e?.name !== 'AbortError') toast('공유하지 못했습니다'); }
+}
+function sheetEl() {
+  let d = $('#b4Sheet');
+  if (d) return d;
+  d = document.createElement('dialog'); d.id = 'b4Sheet'; d.className = 'b4-dlg'; d.setAttribute('aria-labelledby', 'b4SheetT');
+  document.body.append(d);
+  d.addEventListener('click', (e) => {
+    if (e.target === d || e.target.closest('[data-x]')) { closeSheet(); return; }
+    const x = d._x; if (!x) return;
+    if (e.target.closest('[data-sheet-star]')) toggleStar(keyOf(x));
+    else if (e.target.closest('[data-ics]')) ics(x);
+    else if (e.target.closest('[data-share]')) share(x);
+  });
+  d.addEventListener('cancel', (e) => { e.preventDefault(); closeSheet(); });
+  // 손잡이·머리에서 아래로 끌면 닫힌다(내용이 맨 위일 때만)
+  let y0 = null, dy = 0;
+  d.addEventListener('touchstart', (e) => { const p = $('.b4-pn', d); if (p.scrollTop > 0 && !e.target.closest('.b4-grip')) return; y0 = e.touches[0].clientY; dy = 0; }, { passive: true });
+  d.addEventListener('touchmove', (e) => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); if (dy > 0) { const p = $('.b4-pn', d); p.style.transition = 'none'; p.style.transform = `translateY(${dy}px)`; } }, { passive: true });
+  d.addEventListener('touchend', () => { if (y0 == null) return; const p = $('.b4-pn', d); p.style.transition = ''; p.style.transform = ''; if (dy > 90) closeSheet(); y0 = null; });
+  return d;
+}
+function openSheet(x) {
+  const d = sheetEl(), k = keyOf(x), s = x.s, dl = s.dl;
+  d._x = x;
+  const facts = [
+    ['신청 기간', range(x.period)],
+    ['일시', range(x.when)],
+    ['장소', x.place],
+    ['대상', x.target],
+    ['비용', x.fee || (x.free ? '무료' : '')],
+    ['게시', x.date ? `${md(x.date)}(${wd(x.date)})${s.age === 0 ? ' · 오늘' : s.age === 1 ? ' · 어제' : ''}` : ''],
+    ['주최', x.org],
+    ['출처', `${x.sourceName}${x.also?.length ? ` 외 ${x.also.length}곳` : ''}`],
+  ].filter(([, v]) => v);
+  const parts = PART.filter(([id]) => s.parts[id]).map(([id, l]) => `<li><span>${esc(l(x))}</span><b class="${s.parts[id] < 0 ? 'neg' : ''}">${s.parts[id] > 0 ? '+' : '−'}${Math.abs(s.parts[id])}</b></li>`).join('');
+  const dlTxt = dl ? (dl.kind === 'apply' ? `신청 마감 ${md(dl.date)}(${wd(dl.date)})` : dl.kind === 'start' ? `${md(dl.date)}(${wd(dl.date)}) 시작` : `${md(dl.date)}까지 진행`) : '';
+  d.innerHTML = `<div class="b4-pn" role="document">
+    <div class="b4-grip" aria-hidden="true"><i></i></div>
+    <button type="button" class="b4-x" data-x aria-label="닫기">✕</button>
+    ${x.image ? `<figure class="b4-fig"><img src="${esc(x.image)}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></figure>` : ''}
+    <div class="b4-sb">
+      <p class="b4-skk">${[x.type, x.zone && x.zone !== '타 자치구' ? x.zone : '', x.fit === '청년' ? '청년' : ''].filter(Boolean).map(esc).join('<i>·</i>')}</p>
+      <h2 id="b4SheetT">${esc(x.title)}</h2>
+      ${dl ? `<p class="b4-sdl">${pill(x)}<span>${esc(dlTxt)}</span></p>` : ''}
+      ${facts.length ? `<dl class="b4-facts">${facts.map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+      <section class="b4-score" aria-label="점수">
+        <header><h3>왜 이 기회인가</h3><p><b>${s.total}</b>점${s.grade !== 'normal' ? ` · <em class="g-${s.grade}">${GRADE[s.grade]}</em>` : ''}</p></header>
+        ${parts ? `<ul>${parts}</ul>` : '<p class="b4-s0">점수를 더한 항목이 없습니다.</p>'}
+      </section>
+    </div>
+    <div class="b4-act">
+      <a class="b4-go" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">원문에서 ${dl?.kind === 'apply' ? '신청하기' : '자세히 보기'}<span aria-hidden="true">↗</span></a>
+      <div class="b4-act2">
+        <button type="button" data-sheet-star="${esc(k)}" aria-pressed="${stars.has(k)}"><b>${stars.has(k) ? '★' : '☆'}</b>관심</button>
+        ${dl ? '<button type="button" data-ics><b>＋</b>일정 추가</button>' : ''}
+        <button type="button" data-share><b>↗</b>공유</button>
+      </div>
+    </div>
+  </div>`;
+  if (!d.open) {
+    d.showModal(); document.documentElement.classList.add('b4-lock');
+    if (history.state?.b4sheet !== 1) history.pushState({ ...(history.state || {}), b4sheet: 1 }, '');
+  }
+  $('.b4-pn', d).scrollTop = 0;
+  $('.b4-go', d).focus({ preventScroll: true });
+}
+function closeSheet(fromPop = false) {
+  const d = $('#b4Sheet');
+  if (!d?.open || d.classList.contains('out')) return;
+  const done = () => { d.classList.remove('out'); d.close(); document.documentElement.classList.remove('b4-lock'); if (S.filter === 'star') render(); };
+  if (!fromPop && history.state?.b4sheet === 1) history.back();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { done(); return; }
+  d.classList.add('out'); setTimeout(done, 220);
+}
+addEventListener('popstate', () => closeSheet(true));
 
 /* 모듈 페이지 공통: 테마 · 전체 메뉴 */
 (function shell() {
