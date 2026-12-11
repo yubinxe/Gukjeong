@@ -1,5 +1,6 @@
 // GET /api/opportunities?days=2            → 공식 게시판 감시 결과(최근 N일, 기본 2일, 최대 31일)
 // GET /api/opportunities?days=7&group=정당  → 묶음만
+// GET /api/opportunities?days=30&fresh=<분> → 엣지 보관분을 건너뛰고 지금 게시판을 읽은 결과
 // 아침 브리핑(예약 작업)이 해외에서 열지 못하는 한국 게시판을 대신 읽는다. 서울 리전(icn1) 배치는 vercel.json.
 import { SOURCES, scan, since, decode, text, fetchKo } from "./_opportunities/lib.mjs";
 import { buildFeed } from "./_opportunities/feed.mjs";
@@ -45,7 +46,9 @@ export function createHandler({ sources = SOURCES, scanner = scan, now = () => D
       .sort((a, b) => (a.period?.end || "9999").localeCompare(b.period?.end || "9999"));
     const policies = all.filter((x) => x.kind === "policy");
     const party = since(all.filter((x) => x.group === "정당" && x.date), Math.max(days, 14), now()).sort((a, b) => b.date.localeCompare(a.date));
-    res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=86400");
+    // 기본 주소: 엣지가 60초 동안 보관하고, 그 뒤 요청은 지난 결과를 바로 주면서 뒤에서 새로 읽는다.
+    // ?fresh=<분>: 화면이 '지금 읽은 결과'를 원할 때(들어올 때 자료가 90초보다 오래됐으면) — 같은 분에 들어온 사람끼리만 나눠 쓴다
+    res.setHeader("Cache-Control", req.query?.fresh || req.query?.t ? "public, s-maxage=60" : "public, s-maxage=60, stale-while-revalidate=86400");
     return res.status(200).json({
       generatedAt: new Date(now()).toISOString(), days, region: process.env.VERCEL_REGION || null,
       sources: results.map(({ items, ...r }) => ({ id: r.id, group: r.group, name: r.name, url: r.url, home: r.home || null, image: r.image || null, ok: r.ok, status: r.status, error: r.error, ms: r.ms, found: items.length })),
