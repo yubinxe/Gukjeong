@@ -169,10 +169,12 @@ async function createMap(el, { onHover, onClick, onZoomLevel, labels = true, int
     paint: { "line-color": ["case", ["boolean", ["feature-state", "sel"], false], "#d2b673", "#3d5446"], "line-width": ["case", ["boolean", ["feature-state", "sel"], false], 2.4, 1.1] } });
   let level = "sido", slot = "a", hoverId = null, selId = null;
   const markers = [];
+  // 수도권·충청 중심부는 표지점이 몰려 이름이 겹친다(인천↔경기, 세종↔대전) → 화면 기준 몇 px만 비켜 놓는다
+  const LAB_NUDGE = { 23: [-14, 8], 31: [16, -16], 11: [0, 2], 29: [-6, -10], 25: [8, 8] };
   if (labels) for (const l of g.labels) {
     if (!l.at) continue;
     const e = Object.assign(document.createElement("span"), { className: "of-lab", textContent: SIDO_SHORT[l.code] });
-    markers.push(new ml.Marker({ element: e, anchor: "center" }).setLngLat(l.at).addTo(map));
+    markers.push(new ml.Marker({ element: e, anchor: "center", offset: LAB_NUDGE[l.code] || [0, 0] }).setLngLat(l.at).addTo(map));
   }
   el.classList.add("of-labels");
   const api = {

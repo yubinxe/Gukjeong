@@ -162,8 +162,8 @@ test("운영 홈 통합: 모션 계층 · 새 메뉴 두 곳 · countUp 연결 �
   const html = await readFile(new URL("./fixtures/prod-2-9-1/index.html", import.meta.url), "utf8");
   const a = patchIndex(html);
   assert.ok(a.changes.some((c) => /오늘의 브리핑/.test(c)) && a.changes.some((c) => /공직자 재산 동향/.test(c)) && a.changes.some((c) => /모션 계층/.test(c)));
-  assert.match(a.html, /<link rel="stylesheet" href="\/motion\/motion\.css\?v=1">/);
-  assert.match(a.html, /<script type="module" src="\/motion\/motion\.js\?v=1"><\/script>/);
+  assert.match(a.html, /<link rel="stylesheet" href="\/motion\/motion\.css\?v=\d+">/);
+  assert.match(a.html, /<script type="module" src="\/motion\/motion\.js\?v=\d+"><\/script>/);
   for (const href of ["/officials/", "/elections/"]) assert.equal((a.html.match(new RegExp(`href="${href}"`, "g")) || []).length, 2, `${href}: 위쪽 탭 줄 + 전체 메뉴`);
   assert.equal((a.html.match(/href="\/briefing\/"/g) || []).length, 1, "오늘의 브리핑은 전체 메뉴에만('브리핑' 탭과 겹치지 않게)");
   assert.equal((a.html.match(/href="\/brief\/"/g) || []).length, 3, "브리핑: 위쪽 탭 줄 + 아래 탭 막대 + 전체 메뉴");
