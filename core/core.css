@@ -111,3 +111,64 @@
   .kpi { grid-template-columns: minmax(0, 1fr); grid-template-areas: "n" "p" "c" "s" "a"; row-gap: 1px; }
   .kpi-c { justify-self: start; }
 }
+
+/* ── 전역 정밀 가공 2차 ─────────────────────────────────────────── */
+
+/* 클래스 이름 충돌 바로잡기
+   1) 경제 '지금 눈여겨볼 움직임': 순위 카드(.rk { all: unset })가 행 격자를 지워 한 건이 세로로 130px씩 쌓이던 문제 */
+.sg-list .sg { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; width: 100%; padding: 11px 16px 11px 13px; gap: 0 12px; }
+.sg-list .sg .slogo.sm { width: 26px; height: 26px; }
+.sg-list .sg-b { gap: 1px; }
+.sg-list .sg-k { font-size: 11px; letter-spacing: .02em; }
+.sg-list .sg-n { font-size: 14.5px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-list .sg-t { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.sg-list .sg-c { font-size: 17px; text-align: right; letter-spacing: -.01em; }
+.sg-list li:last-child .sg { border-bottom: 0; }
+/* 2) '주요 사안 보도 규모' 제목 줄이 상태 꼬리표(.st)의 테두리를 물려받던 문제 */
+.sbars .st { border: 0; padding: 0; margin: 0; font-size: 12.5px; font-weight: 600; }
+.sbars button { padding: 2px 0; }
+
+/* 이어지는 주요 사안: '자세히'를 테두리 단추 대신 글줄로 — 언론 수와 같은 높이, 같은 활자 */
+.cover { grid-template-columns: minmax(0, 1fr) auto auto auto; column-gap: 14px; }
+.cover .track { height: 2px; }
+.more-d { border: 0; padding: 4px 0; font-size: 12.5px; font-weight: 600; color: var(--brass); letter-spacing: .01em; }
+.more-d::after { content: " →"; font-family: var(--font); transition: margin-left .18s var(--mo-ease-out, ease-out); }
+.more-d:hover { color: var(--text); }
+.more-d:hover::after { margin-left: 3px; }
+.is-c .more-d, .bml-tools .more-d { border: 1px solid var(--line); padding: 4px 10px; }
+.is-c .more-d::after, .bml-tools .more-d::after { content: none; }
+.top li { padding: 14px 0; }
+.top .sec { letter-spacing: .01em; }
+
+/* 3줄 브리핑: 둘째 줄 구분 '/'가 홀로 한 줄을 차지하던 문제 — 두 사안을 문단처럼 이어 쓴다 */
+.brief3 li > span { min-width: 0; }
+/* 단추는 글줄 안에서도 덩어리라 '/'가 홀로 줄을 차지했다 → 글자 대신 짧은 가는 선으로 두 사안을 나눈다 */
+.brief3 .sep { display: block; width: 18px; height: 1px; margin: 7px 0 6px; background: var(--line); font-size: 0; color: transparent; }
+.p-brief .ph .tool { padding: 3px 9px; font-size: 11.5px; }
+
+/* 상단 배너: 사진 출처가 날짜와 겹치지 않게, 요약 수치는 낱말 단위로 끊는다 */
+.banner-s { line-height: 1.55; word-break: keep-all; }
+.banner-s b { font-size: 17px; }
+@media (max-width: 760px) {
+  .banner { height: auto; min-height: 236px; }   /* 고정 높이에 요약 둘째 줄이 지표 칸 뒤로 숨던 문제 */
+  .banner-txt { padding-bottom: 14px; background: linear-gradient(180deg, rgba(10,15,12,0) 0%, rgba(10,15,12,.28) 100%); }
+}
+@media (max-width: 640px) {
+  .banner .banner-credit { font-size: 9.5px; opacity: .78; }
+  .banner-k { margin-top: 18px; }
+  .banner-d { font-size: 21px; }
+  .banner-s { font-size: 13px; color: #e4dbc6; }
+  .banner-s b { font-size: 15.5px; }
+}
+
+/* 패널 머리: 제목과 부제의 기준선 · 간격 */
+section.panel > header.ph h2 { letter-spacing: -.01em; }
+section.panel > header.ph .pm { line-height: 1.5; }
+
+/* 좁은 화면 공통 */
+@media (max-width: 640px) {
+  .sg-list .sg { padding: 10px 12px 10px 11px; }
+  .cover { column-gap: 12px; }
+  .top .thumb { width: 76px; height: 56px; }
+  .top li.has-img > div { grid-template-columns: minmax(0, 1fr) 76px; }
+}
