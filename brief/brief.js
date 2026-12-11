@@ -1,5 +1,5 @@
 // 국정 상황판 · 브리핑 — 강남·서초 생활권과 당·서울·중앙의 기회를 한 화면에 (의존성 0). 자료: /api/opportunities (서울 리전)
-import { keyOf, rankItems, reasons, ddayLabel, ageDays, kstDay, expired, LIFE, GRADE } from './lib.mjs?v=6';
+import { keyOf, rankItems, reasons, ddayLabel, ageDays, kstDay, expired, LIFE, GRADE } from './lib.mjs?v=7';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -198,29 +198,52 @@ function render() {
   const more = $('#b4More'); more.hidden = list.length <= S.limit; more.textContent = `${list.length - S.limit}건 더 보기`;
   party(d, ranked); policies(d);
   const ok = d.sources.filter((s) => s.ok).length;
-  const lead = S.cached ? `<span class="sdot wait"></span><span>저장된 화면 · ${KT.format(new Date(d.generatedAt))} 기준</span>`
-    : `<span class="sdot ${ok === d.sources.length ? 'ok' : 'warn'}"></span><span>${KT.format(new Date(d.generatedAt))} 확인</span><span class="st-x">게시판 ${ok}/${d.sources.length}곳 정상</span><span class="st-l">10분마다 자동 갱신</span>`;
+  const at = KT.format(new Date(d.generatedAt));
+  const lead = S.fresh ? `<span class="sdot wait"></span><span>게시판 ${d.sources.length}곳 지금 읽는 중 <b id="b4Sec">${Math.round((Date.now() - S.fresh) / 1000)}초</b></span><span class="st-x">${at} 자료 표시 중</span><em class="b4-bar" aria-hidden="true"><i></i></em>`
+    : S.cached ? `<span class="sdot wait"></span><span>저장된 화면 · ${at} 기준</span>`
+    : `<span class="sdot ${ok === d.sources.length ? 'ok' : 'warn'}"></span><span>${at} 최신</span><span class="st-x">게시판 ${ok}/${d.sources.length}곳 정상</span><span class="st-l">들어올 때·5분마다 다시 읽음</span>`;
   $('#bfStatus').innerHTML = `${lead}<button type="button" id="bfRefresh" class="rf"${S.loading ? ' disabled' : ''}>${S.loading || S.cached ? '확인 중' : '지금 확인'}</button>`;
   $('#b4SrcN').textContent = `${ok}/${d.sources.length}`;
   $('#bfSrc').innerHTML = d.sources.map((s) => `<li class="${s.ok ? 'ok' : 'bad'}"><a href="${esc(s.home || s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a><span>${s.ok ? `${s.found}건` : `읽기 실패${s.error ? ` · ${esc(s.error)}` : ''}`}</span></li>`).join('');
   document.title = `${fresh.size ? `(${fresh.size}) ` : ''}브리핑 — 강남·서초 기회 추적 · 국정 상황판`;
 }
 
+// 들어올 때마다 최신으로: 저장된 화면 → 엣지 보관분(빠름) → 그 자료가 90초보다 오래됐으면 게시판을 지금 다시 읽은 결과로 바꾼다
+const FRESH_MS = 90 * 1000;
+const API = '/api/opportunities?days=30';
+const getJSON = (u, cache) => fetch(u, { cache }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`응답 ${r.status}`))));
+function accept(d) {
+  const before = S.data && !S.cached ? new Set((S.data.feed || S.data.items).map(keyOf)) : null;
+  S.data = d; S.err = null; S.cached = false;
+  store.set(CACHE, { generatedAt: d.generatedAt, sources: d.sources, feed: d.feed, party: (d.party || []).filter((x) => x.kind === 'news').slice(0, 8), policies: (d.policies || []).slice(0, 6) });
+  // 새 공고: 처음 방문이면 기준이 없으므로 표시하지 않는다. 이후엔 지난 방문·이번 화면 목록과 비교
+  const base = before || seen; let n = 0;
+  if (base.size) for (const x of d.feed || d.items) if (!base.has(keyOf(x)) && !seen.has(keyOf(x)) && !fresh.has(keyOf(x))) { fresh.add(keyOf(x)); n++; }
+  return n;
+}
+let tick = null;
+function freshStart() {
+  S.fresh = Date.now(); render();
+  clearInterval(tick);
+  tick = setInterval(() => { const el = $('#b4Sec'); if (el) el.textContent = `${Math.round((Date.now() - S.fresh) / 1000)}초`; }, 1000);
+}
 async function load(force = false) {
   if (S.loading) return;
-  S.loading = true; const b = $('#bfRefresh'); if (b) b.disabled = true;
+  S.loading = true; S.fresh = 0;
+  let wasFresh = false, added = 0;
   try {
-    const pre = !force && window.__b4; window.__b4 = null;   // 머리에서 먼저 보낸 요청이 있으면 그것을 쓴다
-    const d = pre ? await pre : await fetch(`/api/opportunities?days=30${force ? `&t=${Math.floor(Date.now() / 60000)}` : ''}`, { cache: force ? 'no-store' : 'no-cache' })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`응답 ${r.status}`))));
-    const before = S.data ? new Set((S.data.feed || S.data.items).map(keyOf)) : null;
-    S.data = d; S.err = null; S.cached = false;
-    store.set(CACHE, { generatedAt: d.generatedAt, sources: d.sources, feed: d.feed, party: (d.party || []).filter((x) => x.kind === 'news').slice(0, 8), policies: (d.policies || []).slice(0, 6) });
-    // 새 공고: 처음 방문이면 기준이 없으므로 표시하지 않는다. 이후엔 지난 방문·이번 화면 목록과 비교
-    const base = before || seen;
-    if (base.size) for (const x of d.feed || d.items) if (!base.has(keyOf(x)) && !seen.has(keyOf(x))) fresh.add(keyOf(x));
-  } catch (e) { S.err = e.message; } finally { S.loading = false; }
-  render();
+    if (!force) {
+      const pre = window.__b4; window.__b4 = null;   // 머리에서 먼저 보낸 요청이 있으면 그것을 쓴다
+      try { accept(pre ? await pre : await getJSON(API, 'no-cache')); } catch (e) { S.err = e.message; }
+      if (S.data && !S.cached && Date.now() - Date.parse(S.data.generatedAt) <= FRESH_MS) return;
+    }
+    wasFresh = true; freshStart();
+    added = accept(await getJSON(`${API}&fresh=${Math.floor(Date.now() / 60000)}`, 'no-store'));
+  } catch (e) { if (!S.data || S.cached) S.err = e.message; else if (wasFresh) toast('최신 자료를 읽지 못해 직전 자료를 보여 줍니다'); }
+  finally {
+    S.loading = false; S.fresh = 0; clearInterval(tick); render();
+    if (wasFresh && S.data && !S.err) toast(added ? `최신으로 갱신 · 새 공고 ${added}건` : '최신으로 갱신했습니다');
+  }
 }
 addEventListener('pagehide', () => { if (S.data) store.set('bf2-seen', [...new Set([...seen, ...(S.data.feed || S.data.items).map(keyOf)])].slice(-900)); });
 
@@ -252,8 +275,9 @@ document.addEventListener('click', (e) => {
     toggleStar(k);
   }
 });
-setInterval(() => { if (!document.hidden) load(); }, 10 * 60 * 1000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && S.data && Date.now() - Date.parse(S.data.generatedAt) > 12 * 60 * 1000) load(); });
+setInterval(() => { if (!document.hidden) load(); }, 5 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.data && Date.now() - Date.parse(S.data.generatedAt) > FRESH_MS) load(); });
+addEventListener('pageshow', (e) => { if (e.persisted) load(); });   // 뒤로 가기로 돌아와도 다시 읽는다
 
 /* ── 자세히 보기(아래에서 올라오는 시트) ── */
 const PART = [
