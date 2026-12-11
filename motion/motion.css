@@ -83,3 +83,17 @@ nav.tabbar { view-transition-name: mo-tabbar; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
 @media print { .mo-ind, .mo-hov, .mo-tab-ind { display: none; } .mo-compact .bar, .mo-compact .views { transform: none; } }
+
+/* ── 마감 계층(전 페이지 공통): 고르기 · 활자 줄바꿈 · 숫자 · 사진 들어오기 ──
+   장식은 더하지 않는다. 읽기와 누르기의 결만 고른다. */
+::selection { background: color-mix(in srgb, var(--brass) 30%, transparent); color: inherit; }
+html { -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, figcaption b { text-wrap: balance; }
+p, li, dd, blockquote { text-wrap: pretty; }
+time, .num, [class*="-c"], [class*="-v"], [class*="-n"] { font-variant-numeric: tabular-nums; }
+a { text-underline-offset: .22em; text-decoration-thickness: from-font; }
+/* 사진: 받는 동안 빈 회색 상자 대신 종이 결의 자리, 도착하면 부드럽게 */
+.pic { background: color-mix(in srgb, var(--line) 38%, var(--panel)); }
+.pic img { animation: gk-img-in var(--mo-med, .32s) var(--mo-ease-out, ease-out) both; }
+@keyframes gk-img-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pic img { animation: none; } }
