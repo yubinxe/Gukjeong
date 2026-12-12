@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { rebrand, OLD as OLD_NAME, NEW as NEW_NAME } from "./brand.mjs";
 
-const MOTION_V = "2", CORE_V = "3";
+const MOTION_V = "2", CORE_V = "4";
 export const MENUS = [
   { href: "/briefing/", label: "오늘의 브리핑", sub: "요약 · 해석 · 묻고 답하기", after: "home", top: false }, // 위쪽 탭 줄의 '브리핑'과 겹치지 않게 전체 메뉴에만
   { href: "/officials/", label: "공직자 재산 동향", sub: "국회의원 재산공개 · 지역 분포 · 대수 비교", after: "policy" },
@@ -146,6 +146,9 @@ export function syncShell(pageHtml, indexHtml, active) {
 // app.js 고리: 정확히 한 번 나오는 문장만 바꾼다. 표지를 못 찾으면 아무것도 쓰지 않고 멈춘다(운영 코드가 바뀌었다는 뜻).
 // 고리가 가리키는 window.__* 가 없으면(공용 계층을 안 실은 배포) 원래 동작 그대로다.
 export const APP_PATCHES = [
+  { id: "sgDup", desc: "경제 움직임: 사유가 '하루 ±n%'뿐이면 오른쪽 등락과 같은 숫자를 두 번 쓰지 않는다",
+    find: '<span class="sg-t">${esc(g.text)}</span>',
+    repl: '${/^하루 [+\\-−]?[\\d.,]+%$/.test(String(g.text).trim()) ? \'\' : `<span class="sg-t">${esc(g.text)}</span>`}' },
   { id: "escEntity", desc: "원문에 남은 HTML 개체(&middot; &nbsp; &amp; 등)를 글자로 풀고 나서 이스케이프 — 화면에 '&middot;'가 그대로 보이던 문제",
     find: "const esc = (s) => String(s).replace(/[&<>\"']/g,",
     repl: "const ENT_ = { amp: '&', lt: '<', gt: '>', quot: '\"', apos: \"'\", nbsp: ' ', middot: '·', hellip: '…', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', ndash: '–', mdash: '—', bull: '•' };\nconst unent = (s) => String(s).replace(/&(#x[0-9a-f]+|#\\d+|[a-z]+);/gi, (m, k) => { if (k[0] !== '#') return ENT_[k.toLowerCase()] ?? m; const n = k[1] === 'x' || k[1] === 'X' ? parseInt(k.slice(2), 16) : +k.slice(1); return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : m; });\nconst esc = (s) => unent(s).replace(/[&<>\"']/g," },
