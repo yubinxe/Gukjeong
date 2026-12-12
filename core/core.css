@@ -172,3 +172,43 @@ section.panel > header.ph .pm { line-height: 1.5; }
   .top .thumb { width: 76px; height: 56px; }
   .top li.has-img > div { grid-template-columns: minmax(0, 1fr) 76px; }
 }
+
+/* ── 전역 정밀 가공 3차: 편집 디자인의 결 ─────────────────────────── */
+
+/* 홈 구획 머리(국정 · 경제): 잡지의 장(章) 표지처럼 — 번호 · 이름 · 가는 이중 괘선 */
+.desks { counter-reset: dg; }
+.dgroup { counter-increment: dg; }
+.dg-h { display: flex; align-items: baseline; gap: 10px; font-size: 19px; letter-spacing: -.01em; padding-bottom: 8px; border-bottom: 0; background: linear-gradient(var(--brass), var(--brass)) 0 100% / 100% 1px no-repeat, linear-gradient(var(--brass), var(--brass)) 0 calc(100% - 3px) / 100% 1px no-repeat; }
+.dg-h::before { content: counter(dg, decimal-leading-zero); font: 600 17px/1 var(--numeral); color: var(--brass); letter-spacing: .04em; font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "lnum", "tnum"; }
+
+/* 패널 머리의 '전체' 이동 글자: 방향을 보여 준다 */
+.ph .pm.link { white-space: nowrap; }
+.ph .pm.link::after { content: " ›"; font-family: var(--font); }
+
+/* 부동산 월별 지도: 옆으로 밀 때 지역 이름 칸 왼쪽 틈으로 뒤 칸 숫자가 비치던 문제 → 이름 칸이 왼쪽 틈까지 덮고, 경계에 옅은 그림자 */
+@media (max-width: 760px) {
+  #reHeat .hm thead th:first-child, #reHeat .hm tbody th { box-shadow: -18px 0 0 var(--panel), 6px 0 6px -6px color-mix(in srgb, var(--text) 22%, transparent); }
+}
+
+/* 바닥글: 글 덩어리 대신 읽히는 각주 — 문단 간격 · 행간 · 데스크톱 두 단 */
+.foot { line-height: 1.75; color: var(--muted); }
+.foot p + p { margin-top: 8px; }
+.foot p:first-child { color: var(--text-2); }
+@media (min-width: 1100px) {
+  /* 한 줄 180자 넘던 각주 → 두 단 격자(한 줄 85자 안팎), 첫 문단·만든 이·인용 단추는 두 단에 걸쳐 */
+  .foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; align-items: start; padding-top: 20px; }
+  .foot > * { grid-column: auto; }
+  .foot p + p { margin-top: 0; }
+  .foot > p:not(:first-child):not(.maker) { padding: 6px 0; border-top: 1px solid var(--line-2); }
+  .foot > p:first-child, .foot > .maker, .foot > :last-child { grid-column: 1 / -1; }
+  .foot > p:first-child { margin-bottom: 8px; }
+  .foot > .maker { margin-top: 10px; }
+}
+
+/* 기사 목록: 시각 열 · 제목 · 출처의 리듬 */
+.feed li time { font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.feed .hl { text-wrap: pretty; }
+.feed li a:hover .hl { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: var(--brass); }
+
+/* 상태 꼬리표(급증·지속·위험 등): 한 줄 높이에 맞춘 작은 활자, 숫자처럼 반듯하게 */
+.st, .sig .tag { line-height: 1.5; letter-spacing: .02em; }
