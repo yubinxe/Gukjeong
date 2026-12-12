@@ -1668,7 +1668,7 @@ function renderStreet() {
   $('stSignals').innerHTML = sig.map((g) => {
     const s = stockById(g.id) || { name: g.name, id: g.id };
     return `<li><button type="button" class="sg ${g.tone === '기회' ? 'op' : 'rk'}" data-open="stock:${esc(g.id)}">
-      ${logo(s, 'sm')}<span class="sg-b"><span class="sg-k">${esc(g.kind)}<small>${g.market}</small></span><span class="sg-n">${esc(g.name)}</span><span class="sg-t">${esc(g.text)}</span></span>
+      ${logo(s, 'sm')}<span class="sg-b"><span class="sg-k">${esc(g.kind)}<small>${g.market}</small></span><span class="sg-n">${esc(g.name)}</span>${/^하루 [+\-−]?[\d.,]+%$/.test(String(g.text).trim()) ? '' : `<span class="sg-t">${esc(g.text)}</span>`}</span>
       <span class="sg-c ${toneCls(s.m?.d1)}">${pctTxt(s.m?.d1)}</span></button></li>`;
   }).join('') || '<li class="empty">규칙에 걸린 움직임이 없습니다.</li>';
 
