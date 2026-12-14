@@ -24,17 +24,17 @@
 <!-- 사이트 공용 스타일. 이 파일이 없는 배포(저장소 미리보기 등)에서는 운영 사본을 쓴다 -->
 <link rel="stylesheet" href="/assets/style.css" onerror="this.onerror=null;this.href='https://gukjeong-hannune.vercel.app/assets/style.css'">
 <link rel="stylesheet" href="/motion/motion.css?v=2">
-<link rel="stylesheet" href="brief.css?v=7">
+<link rel="stylesheet" href="brief.css?v=8">
 <script>
   try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
   // 자료 요청은 화면 스크립트를 기다리지 않고 여기서 먼저 출발한다
   window.__b4 = fetch('/api/opportunities?days=30', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`응답 ${r.status}`))));
   window.__b4.catch(() => {});
 </script>
-<link rel="modulepreload" href="lib.mjs?v=7">
+<link rel="modulepreload" href="lib.mjs?v=8">
 <script type="module" src="/motion/motion.js?v=1"></script>
 <script type="module" src="/cite/auto.js?v=1"></script>
-<script type="module" src="brief.js?v=7"></script>
+<script type="module" src="brief.js?v=8"></script>
 </head>
 <body class="bf2-page">
 <a class="skip" href="#bf2-main">본문 바로가기</a>
@@ -70,8 +70,9 @@
 <main id="bf2-main" class="b4">
   <section class="b4-hero" aria-labelledby="b4H">
     <p class="b4-kick" id="b4Date">브리핑</p>
-    <h2 id="b4H">지금 잡을 기회 <b id="b4Total">—</b><span>건</span></h2>
-    <p class="b4-lede"><span class="lg">강남·서초 생활권(코엑스·별마당도서관·구청·도서관·청년센터)과 더불어민주당, 서울시·중앙부처 게시판을 서울에서 직접 읽고, 지렛대가 큰 순서로 세웠습니다.</span><span class="sm">강남·서초와 당·서울·중앙 게시판을 직접 읽고 지렛대 큰 순서로 세웠습니다.</span></p>
+    <h2 id="b4H">관심 분야에서 잡을 기회 <b id="b4Total">—</b><span>건</span></h2>
+    <p class="b4-sub" id="b4Sub"></p>
+    <p class="b4-lede"><span class="lg">부동산 · AI·디지털 · 정책·참여 · 청년, 네 분야를 먼저 세웠습니다. 강남·서초 생활권과 당·서울·중앙 게시판 23곳을 서울에서 직접 읽습니다.</span><span class="sm">부동산 · AI · 정책 · 청년을 먼저, 게시판 23곳을 직접 읽습니다.</span></p>
     <div class="b4-stats" id="b4Stats" role="group" aria-label="요약"></div>
     <p class="b4-status" id="bfStatus" aria-live="polite"></p>
   </section>
@@ -83,13 +84,18 @@
   <div class="b4-grid">
     <div class="b4-main">
       <section class="b4-picks" id="b4Picks" aria-labelledby="b4PicksH"></section>
+      <div class="b4-desks" id="b4Desks"></div>
       <section class="b4-rail" id="b4Life" aria-labelledby="b4LifeH"></section>
-      <section class="b4-rail" id="b4Youth" aria-labelledby="b4YouthH"></section>
       <section class="b4-all" aria-labelledby="b4AllH">
         <header class="b4-sh"><div><h3 id="b4AllH">모든 기회</h3><p class="b4-alln" id="b4AllN"></p></div><div class="b4-sort" id="b4Sort" role="radiogroup" aria-label="정렬"></div></header>
         <ol class="b4-list" id="bfList" aria-live="polite"></ol>
         <button type="button" class="b4-more" id="b4More" hidden>더 보기</button>
       </section>
+      <details class="b4-etc" id="b4Etc" hidden>
+        <summary><span><b>기타</b><small id="b4EtcT"></small></span><em id="b4EtcN"></em></summary>
+        <p class="b4-etcn">관심 분야(부동산·AI·정책·청년)에 들지 않는 공고입니다. 필요할 때만 펼쳐 보세요.</p>
+        <ol class="b4-list" id="b4EtcL"></ol>
+      </details>
     </div>
     <aside class="b4-side">
       <section class="b4-party" id="bfParty" aria-labelledby="bfPartyH"></section>
@@ -97,7 +103,7 @@
       <details class="b4-src">
         <summary><span>감시 중인 게시판</span><b id="b4SrcN"></b></summary>
         <ul id="bfSrc"></ul>
-        <p class="b4-note">점수 = 지렛대(참여·위촉 5 · 커리어·지원·네트워킹 3 · 특강 2 · 문화 1, 당 모집 +2) + 생활권(강남·서초 +3 · 서울 +1 · 다른 자치구 −1) + 대상(청년 +2 · 누구나 +1 · 대상 밖 −3) + 마감(사흘 안 +2 · 이레 안 +1) + 오늘·어제 게시 +1 + 처음 보는 공고 +1 + 무료 +1. 9점 이상 최우선, 6~8점 주목. 신청기간·장소는 원문에 적힌 것만 읽고, 못 읽으면 비워 둡니다. 관심 표시는 이 기기에만 저장됩니다.</p>
+        <p class="b4-note">점수 = 관심 분야(부동산·AI +3 · 정책·참여 +2 · 청년 +1, 두 분야 이상 +1) + 지렛대(참여·위촉 5 · 커리어·지원·네트워킹 3 · 특강 2 · 문화 1, 당 모집 +2) + 생활권(강남·서초 +3 · 서울 +1 · 다른 자치구 −1) + 대상(청년 +2 · 누구나 +1 · 대상 밖 −3) + 마감(사흘 안 +2 · 이레 안 +1) + 오늘·어제 게시 +1 + 처음 보는 공고 +1 + 무료 +1. 10점 이상 최우선, 7~9점 주목. 네 분야에 들지 않으면 점수와 관계없이 기타로 접어 둡니다. 신청기간·장소는 원문에 적힌 것만 읽고, 못 읽으면 비워 둡니다. 관심 표시는 이 기기에만 저장됩니다.</p>
         <p class="b4-note"><a href="/briefing/">오늘의 뉴스 브리핑 →</a></p>
       </details>
     </aside>

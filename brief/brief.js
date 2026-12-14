@@ -1,5 +1,5 @@
 // 국정 상황판 · 브리핑 — 강남·서초 생활권과 당·서울·중앙의 기회를 한 화면에 (의존성 0). 자료: /api/opportunities (서울 리전)
-import { keyOf, rankItems, reasons, ddayLabel, ageDays, kstDay, expired, LIFE, GRADE } from './lib.mjs?v=7';
+import { keyOf, rankItems, reasons, ddayLabel, ageDays, kstDay, expired, domainsOf, DOMAINS, DOMAIN_LABEL, LIFE, GRADE } from './lib.mjs?v=8';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -10,7 +10,7 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 저장 불가 환경 */ } },
 };
-const S = { filter: store.get('b4-filter', 'all'), sort: 'score', data: null, err: null, loading: false, limit: 20 };
+const S = { filter: ['all', 'realty', 'ai', 'policy', 'youth', 'life', 'star', 'etc'].includes(store.get('b4-filter', 'all')) ? store.get('b4-filter', 'all') : 'all', sort: 'score', data: null, err: null, loading: false, limit: 20 };
 const seen = new Set(store.get('bf2-seen', []));     // 지난 방문까지 본 공고
 const stars = new Set(store.get('bf2-star', []));
 const fresh = new Set();                              // 이번 방문에서 새로 나타난 공고
@@ -47,52 +47,48 @@ function metaLine(x) {
 }
 const chips = (x) => reasons(x, x.s).map((r) => `<em>${esc(r)}</em>`).join('');
 
-/* ── 분류 탭 ── */
+/* ── 분류 탭: 관심 분야(부동산·AI·정책·청년)가 기본, 나머지는 '기타'로 따로 ── */
+const dOf = (x) => (x.d ??= domainsOf(x));
+const isFocus = (x) => dOf(x).length > 0;
 const FILTERS = [
-  ['all', '전체', () => true],
-  ['life', '강남·서초', (x) => LIFE.has(x.zone)],
-  ['youth', '청년', (x) => x.fit === '청년' || x.group === '청년'],
-  ['party', '당', (x) => x.group === '정당'],
-  ['참여·위촉', '참여·위촉', (x) => x.type === '참여·위촉'],
-  ['특강·배움', '특강·배움', (x) => x.type === '특강·배움'],
-  ['네트워킹', '네트워킹', (x) => x.type === '네트워킹'],
-  ['커리어', '커리어', (x) => x.type === '커리어'],
-  ['지원·혜택', '지원·혜택', (x) => x.type === '지원·혜택'],
+  ['all', '관심 분야', isFocus],
+  ...DOMAINS.map(([k, l]) => [k, l, (x) => dOf(x).includes(k)]),
+  ['life', '강남·서초', (x) => isFocus(x) && LIFE.has(x.zone)],
   ['star', '★ 관심', (x) => stars.has(keyOf(x))],
+  ['etc', '기타', (x) => !isFocus(x)],
 ];
 const pass = (id) => (FILTERS.find((f) => f[0] === id) || FILTERS[0])[2];
+const fLabel = (id) => (FILTERS.find((f) => f[0] === id) || FILTERS[0])[1];
 function tabs(feed) {
   const el = $('#b4Filter');
   el.innerHTML = FILTERS.map(([id, label, fn]) => {
     const n = feed.filter(fn).length;
-    if (!n && id !== 'all' && id !== S.filter) return '';
-    return `<button type="button" role="radio" aria-checked="${S.filter === id}" data-f="${esc(id)}">${esc(label)}<span>${n}</span></button>`;
+    if (!n && id !== 'all' && id !== S.filter && !DOMAIN_LABEL[id]) return '';
+    return `<button type="button" role="radio" class="${DOMAIN_LABEL[id] ? `f-${id}` : id === 'etc' ? 'f-etc' : ''}" aria-checked="${S.filter === id}" data-f="${esc(id)}">${esc(label)}<span>${n}</span></button>`;
   }).join('');
   $('#b4Sort').innerHTML = [['score', '추천순'], ['deadline', '마감순'], ['date', '최신순']]
     .map(([v, l]) => `<button type="button" role="radio" aria-checked="${S.sort === v}" data-s="${v}">${l}</button>`).join('');
 }
 
-/* ── 요약 ── */
+/* ── 요약: 네 분야의 지금 열린 수 ── */
 function hero(feed, ranked, now) {
-  const soon = ranked.filter((x) => x.s.dl?.kind === 'apply' && x.s.dl.left <= 3).length;
-  const life = feed.filter((x) => LIFE.has(x.zone)).length;
-  const top = ranked.filter((x) => x.s.grade === 'top').length;
+  const focus = ranked.filter((x) => x.s.grade !== 'etc');
+  const soon = focus.filter((x) => x.s.dl?.kind === 'apply' && x.s.dl.left <= 3).length;
   $('#b4Date').textContent = `브리핑 · ${KD.format(new Date(now))}`;
-  $('#b4Total').textContent = feed.length;
-  $('#b4Stats').innerHTML = [
-    ['life', life, '생활권'],
-    ['soon', soon, '사흘 안 마감'],
-    ['top', top, '최우선'],
-    ['new', fresh.size, '새 공고'],
-  ].map(([id, n, l]) => `<button type="button" class="b4st" data-st="${id}"><b>${n}</b><span>${l}</span></button>`).join('');
+  $('#b4Total').textContent = focus.length;
+  $('#b4Sub').innerHTML = `사흘 안 마감 <b>${soon}</b><i>·</i>최우선 <b>${focus.filter((x) => x.s.grade === 'top').length}</b>${fresh.size ? `<i>·</i>새 공고 <b>${fresh.size}</b>` : ''}<i>·</i>기타 <b>${ranked.length - focus.length}</b>건은 아래로 접어 둠`;
+  $('#b4Stats').innerHTML = DOMAINS.map(([k, l], i) => {
+    const n = focus.filter((x) => x.s.d.includes(k)).length;
+    return `<button type="button" class="b4st d-${k}${n ? '' : ' is-0'}" data-st="${k}"><b>${n}</b><span>${l}</span></button>`;
+  }).join('');
 }
 
-/* ── 먼저 잡을 것 ── */
+/* ── 먼저 잡을 것(관심 분야 안에서만) ── */
 function picks(ranked) {
   const el = $('#b4Picks');
-  const top = ranked.filter((x) => x.s.grade !== 'normal').slice(0, 3);
+  const top = ranked.filter((x) => x.s.grade !== 'etc').slice(0, 3);
   if (!top.length) { el.innerHTML = ''; return; }
-  el.innerHTML = `<header class="b4-sh"><h3 id="b4PicksH">먼저 잡을 기회</h3><span>점수 높은 순 3건</span></header>
+  el.innerHTML = `<header class="b4-sh"><h3 id="b4PicksH">먼저 잡을 기회</h3><span>관심 분야 · 점수 높은 순</span></header>
     <ol>${top.map((x, i) => `<li>${link(x, `
       <span class="pnum">${i + 1}</span>
       ${thumb(x, 'th th-lg')}
@@ -100,15 +96,55 @@ function picks(ranked) {
       ${pill(x)}`, 'pick')}</li>`).join('')}</ol>`;
 }
 
+/* ── 분야별 데스크: 잡지 섹션 1면처럼 대표 1건 + 이어지는 3건 ── */
+const CHANNELS = {
+  realty: [['SH 서울주택도시공사', 'https://www.i-sh.co.kr/'], ['LH 청약플러스', 'https://apply.lh.or.kr/'], ['청약홈', 'https://www.applyhome.co.kr/'], ['서울주거포털', 'https://housing.seoul.go.kr/'], ['한국부동산원', 'https://www.reb.or.kr/'], ['Q-Net 공인중개사·감정평가사', 'https://www.q-net.or.kr/']],
+  ai: [['과학기술정보통신부', 'https://www.msit.go.kr/'], ['한국지능정보사회진흥원', 'https://www.nia.or.kr/'], ['정보통신산업진흥원', 'https://www.nipa.kr/'], ['K-Startup', 'https://www.k-startup.go.kr/']],
+  policy: [['국민참여입법센터', 'https://opinion.lawmaking.go.kr/'], ['국민신문고', 'https://www.epeople.go.kr/'], ['민주주의 서울', 'https://democracy.seoul.go.kr/']],
+  youth: [['온통청년', 'https://www.youthcenter.go.kr/'], ['서울청년포털', 'https://youth.seoul.go.kr/']],
+};
+const DESK_NOTE = { realty: '주택·청약·정비사업·공인중개·감정평가', ai: '인공지능·데이터·SW 교육과 지원', policy: '위원·서포터즈·공청회·당 참여', youth: '청년 대상 지원금·일자리·교육' };
+const dayOf = (x) => (x.s.dl?.kind === 'apply' ? x.period.end : x.when?.start && x.when.start >= kstDay(Date.now()) ? x.when.start : x.when?.end || x.period?.end || null);
+function cover(x, k, eager) {
+  const d = dayOf(x);
+  return `<span class="cph${x.image ? '' : ' none'} c-${k}">${x.image ? `<img src="${esc(x.image)}" alt="" loading="${eager ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('none');this.remove()">` : ''}<span class="cph-org"><small>${esc(DOMAIN_LABEL[k] || '')}</small>${esc(x.org || x.sourceName)}</span>
+    ${d ? `<span class="cal"><b>${md(d)}</b><small>${x.s.dl?.kind === 'apply' ? '마감' : wd(d)}</small></span>` : ''}</span>`;
+}
+function desks(ranked) {
+  const used = new Set();
+  // 열린 공고가 있는 분야를 앞에, 빈 분야는 맨 뒤에 한 줄로(번호는 보이는 순서)
+  const order = [...DOMAINS].sort((a, b) => !ranked.some((x) => x.s.d.includes(a[0])) - !ranked.some((x) => x.s.d.includes(b[0])));
+  const html = order.map(([k, l], i) => {
+    const all = ranked.filter((x) => x.s.d.includes(k));
+    const mine = all.filter((x) => !used.has(keyOf(x)));
+    // 대표: 사진이 있는 상위 건을 앞으로(점수 2점 안쪽이면 사진을 우선)
+    const best = mine[0] && (mine.find((x) => x.image && x.s.total >= mine[0].s.total - 2) || mine[0]);
+    const rest = mine.filter((x) => x !== best).slice(0, 3);
+    [best, ...rest].forEach((x) => x && used.add(keyOf(x)));
+    const head = `<header class="dk-h"><span class="dk-n">${String(i + 1).padStart(2, '0')}</span><div><h3 id="dk-${k}">${esc(l)}</h3><p>${esc(DESK_NOTE[k])}</p></div><b class="dk-c">${all.length}<small>건</small></b></header>`;
+    if (!best) {
+      return `<section class="dk dk-${k} is-empty" aria-labelledby="dk-${k}">${head}
+        <p class="dk-0">지금 감시 중인 게시판에 열린 ${esc(l)} 공고가 없습니다. 늘 확인할 공식 창구:</p>
+        <ul class="dk-ch">${CHANNELS[k].map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener noreferrer">${esc(n)}<span aria-hidden="true">↗</span></a></li>`).join('')}</ul></section>`;
+    }
+    return `<section class="dk dk-${k}" aria-labelledby="dk-${k}">${head}
+      ${link(best, `${cover(best, k, i < 2)}<span class="cb">${pill(best)}<span class="ti">${esc(best.title)}</span><span class="me">${metaLine(best)}</span></span>`, 'card dk-lead')}
+      ${rest.length ? `<ol class="dk-list">${rest.map((x) => `<li>${link(x, `<span class="ti">${esc(x.title)}</span><span class="me">${metaLine(x)}</span>`, 'dk-row')}${pill(x)}</li>`).join('')}</ol>` : ''}
+      <footer class="dk-f">${all.length > 1 ? `<button type="button" data-f="${k}" data-go>${esc(l)} ${all.length}건 모두 보기</button>` : ''}${k === 'youth' ? '<a href="https://youth.seoul.go.kr/infoData/sprtInfo/list.do?key=2309150001" target="_blank" rel="noopener noreferrer">서울청년포털 ↗</a>' : ''}</footer>
+    </section>`;
+  });
+  // 공고가 있는 분야는 두 단에 높이를 맞춰 흘리고(빈칸 없이), 빈 분야는 그 아래 한 줄씩
+  const full = html.filter((h) => !h.includes('is-empty')), empty = html.filter((h) => h.includes('is-empty'));
+  $('#b4Desks').innerHTML = `${full.length ? `<div class="dk-cols${full.length === 1 ? ' is-one' : ''}">${full.join('')}</div>` : ''}${empty.join('')}`;
+}
+
 /* ── 가로로 넘기는 사진 카드(강남·서초 / 청년 마감 임박) ── */
 function rail(el, { id, kicker, title, sub, items, more }) {
   if (!items.length) { el.innerHTML = ''; return; }
   el.innerHTML = `<header class="b4-sh"><div><p class="kk">${esc(kicker)}</p><h3 id="${id}">${esc(title)}</h3></div><span>${sub}</span></header>
     <div class="rail-wrap"><ol class="rail" tabindex="0" aria-label="${esc(title)}">${items.map((x, i) => {
-      const d = x.s.dl?.kind === 'apply' ? x.period.end : x.when?.start && x.when.start >= kstDay(Date.now()) ? x.when.start : x.when?.end || x.period?.end || null;
       return `<li>${link(x, `
-        <span class="cph${x.image ? '' : ' none'}">${x.image ? `<img src="${esc(x.image)}" alt="" loading="${i < 4 ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('none');this.remove()">` : ''}<span class="cph-org">${esc(x.org || x.sourceName)}</span>
-          ${d ? `<span class="cal"><b>${md(d)}</b><small>${x.s.dl?.kind === 'apply' ? '마감' : wd(d)}</small></span>` : ''}</span>
+        ${cover(x, x.s.d[0] || 'etc', i < 4)}
         <span class="cb">${pill(x)}<span class="ti">${esc(x.title)}</span><span class="me">${esc(x.place || x.org || x.sourceName)}</span></span>`, 'card')}</li>`;
     }).join('')}</ol>
     <button type="button" class="nav prev" aria-label="이전">‹</button><button type="button" class="nav next" aria-label="다음">›</button></div>
@@ -148,7 +184,7 @@ function policies(d) {
 
 /* ── 목록 묶음(정렬마다 다른 기준) ── */
 function bucket(x) {
-  if (S.sort === 'score') return x.s.grade === 'top' ? ['최우선', '9점 이상'] : x.s.grade === 'watch' ? ['주목', '6–8점'] : ['그 밖', '5점 이하'];
+  if (S.sort === 'score') return x.s.grade === 'top' ? ['최우선', '10점 이상'] : x.s.grade === 'watch' ? ['주목', '7–9점'] : x.s.grade === 'etc' ? ['기타', '관심 분야 밖'] : ['그 밖', '6점 이하'];
   if (S.sort === 'deadline') {
     const l = x.s.dl?.left;
     return l == null ? ['날짜 미정', '상시·원문 확인'] : l === 0 ? ['오늘', ''] : l <= 3 ? ['사흘 안', ''] : l <= 7 ? ['이번 주', ''] : l <= 31 ? ['한 달 안', ''] : ['그 뒤', ''];
@@ -173,7 +209,7 @@ function render() {
   const d = S.data, now = Date.now();
   if (!d) {
     if (!S.err) {
-      $('#b4Stats').innerHTML = ['생활권', '사흘 안 마감', '최우선', '새 공고'].map((l) => `<span class="b4st is-sk"><b>&nbsp;</b><span>${l}</span></span>`).join('');
+      $('#b4Stats').innerHTML = DOMAINS.map(([k, l]) => `<span class="b4st is-sk d-${k}"><b>&nbsp;</b><span>${l}</span></span>`).join('');
       $('#b4Picks').innerHTML = `<header class="b4-sh"><h3 id="b4PicksH">먼저 잡을 기회</h3></header><ol class="b4-skl">${'<li><span class="sk sk-th"></span><span class="sk-bd"><span class="sk"></span><span class="sk sk-s"></span></span></li>'.repeat(3)}</ol>`;
     }
     $('#bfList').innerHTML = S.err ? `<li class="b4empty">게시판을 불러오지 못했습니다(${esc(S.err)}). 잠시 뒤 다시 확인합니다.</li>` : '<li class="b4empty"><span class="sk"></span><span class="sk"></span><span class="sk"></span></li>';
@@ -185,47 +221,91 @@ function render() {
   hero(feed, ranked, now);
   tabs(feed);
   picks(ranked);
-  const lifeItems = rankItems(feed.filter((x) => LIFE.has(x.zone) && (x.image || x.when || x.period?.end)), { now, sort: 'deadline' }).filter((x) => x.s.dl).slice(0, 14);
-  rail($('#b4Life'), { id: 'b4LifeH', kicker: '같은 생활권', title: '강남·서초에서 열리는 것', sub: `코엑스·별마당도서관·도서관·구청 ${lifeItems.length}건 · 날짜 순`, items: lifeItems });
-  const youthItems = rankItems(feed.filter((x) => x.kind === 'youth'), { now, sort: 'deadline' }).filter((x) => x.s.dl?.kind === 'apply').slice(0, 12);
-  rail($('#b4Youth'), { id: 'b4YouthH', kicker: '청년 · 서울', title: '마감 가까운 청년 지원사업', sub: `서울청년포털 모집중 ${feed.filter((x) => x.kind === 'youth').length}건`, items: youthItems,
-    more: '<a class="b4-ext" href="https://youth.seoul.go.kr/infoData/sprtInfo/list.do?key=2309150001" target="_blank" rel="noopener noreferrer">서울청년포털에서 전체 보기 ↗</a>' });
+  desks(ranked);
+  // 강남·서초: 관심 분야 안의 것 + 특강·네트워킹·커리어(배우고 사람을 만나는 자리). 공연·체험은 기타로
+  const lifeItems = ranked.filter((x) => LIFE.has(x.zone) && (x.s.d.length || ['특강·배움', '네트워킹', '커리어'].includes(x.type)) && (x.image || x.when || x.period?.end) && x.s.dl)
+    .sort((a, b) => a.s.dl.left - b.s.dl.left).slice(0, 12);
+  rail($('#b4Life'), { id: 'b4LifeH', kicker: '같은 생활권', title: '강남·서초에서 열리는 것', sub: `코엑스·별마당·구청·도서관 ${lifeItems.length}건 · 날짜 순`, items: lifeItems });
   const list = rankItems(feed.filter(pass(S.filter)), { now, seen, sort: S.sort });
-  $('#b4AllN').textContent = `${list.length}건${S.filter !== 'all' ? ` · ${(FILTERS.find((f) => f[0] === S.filter) || FILTERS[0])[1]}` : ''}`;
+  $('#b4AllH').textContent = S.filter === 'etc' ? '기타 기회' : S.filter === 'all' ? '관심 분야의 모든 기회' : `${fLabel(S.filter)} 기회`;
+  $('#b4AllN').textContent = `${list.length}건${S.filter === 'all' ? ' · 부동산·AI·정책·청년' : ''}`;
   const lst = $('#bfList');
   lst.innerHTML = grouped(list, S.limit) || `<li class="b4empty">${S.filter === 'star' ? '관심 표시한 기회가 없습니다. 목록의 ☆을 눌러 모아 두세요.' : '이 분류에 지금 열린 기회가 없습니다.'}</li>`;
   if (S.anim) { lst.classList.remove('swap'); void lst.offsetWidth; lst.classList.add('swap'); S.anim = false; }
   const more = $('#b4More'); more.hidden = list.length <= S.limit; more.textContent = `${list.length - S.limit}건 더 보기`;
+  // 기타: 관심 분야 밖은 접어 둔다(열면 보임). 기타 탭을 보는 중이면 중복이라 숨긴다
+  const etc = ranked.filter((x) => x.s.grade === 'etc');
+  const ee = $('#b4Etc');
+  ee.hidden = !etc.length || S.filter === 'etc';
+  $('#b4EtcN').textContent = `${etc.length}건`;
+  $('#b4EtcT').textContent = [...new Set(etc.map((x) => x.type).filter(Boolean))].slice(0, 4).join(' · ');
+  if (ee.open) $('#b4EtcL').innerHTML = etc.slice(0, 40).map(row).join('');
   party(d, ranked); policies(d);
   const ok = d.sources.filter((s) => s.ok).length;
   const at = KT.format(new Date(d.generatedAt));
-  const lead = S.fresh ? `<span class="sdot wait"></span><span>게시판 ${d.sources.length}곳 지금 읽는 중 <b id="b4Sec">${Math.round((Date.now() - S.fresh) / 1000)}초</b></span><span class="st-x">${at} 자료 표시 중</span><em class="b4-bar" aria-hidden="true"><i></i></em>`
+  const pg = S.prog;
+  const lead = S.fresh ? `<span class="sdot wait"></span><span>${pg?.total ? `게시판 <b>${pg.n}/${pg.total}</b>곳 읽음` : `게시판 ${d.sources.length}곳 지금 읽는 중`} <b id="b4Sec">${Math.round((Date.now() - S.fresh) / 1000)}초</b></span><span class="st-x">${pg?.n ? '도착하는 대로 채우는 중' : `${at} 자료 표시 중`}</span><em class="b4-bar${pg?.total ? ' is-real' : ''}" aria-hidden="true"><i${pg?.total ? ` style="width:${Math.max(4, Math.round((pg.n / pg.total) * 100))}%"` : ''}></i></em>`
     : S.cached ? `<span class="sdot wait"></span><span>저장된 화면 · ${at} 기준</span>`
-    : `<span class="sdot ${ok === d.sources.length ? 'ok' : 'warn'}"></span><span>${at} 최신</span><span class="st-x">게시판 ${ok}/${d.sources.length}곳 정상</span><span class="st-l">들어올 때·5분마다 다시 읽음</span>`;
+    : `<span class="sdot ${ok === d.sources.length ? 'ok' : 'warn'}"></span><span>${at} 최신</span><span class="st-x">게시판 ${ok}/${d.sources.length}곳 정상</span><span class="st-l">들어올 때·2분마다 다시 읽음</span>`;
   $('#bfStatus').innerHTML = `${lead}<button type="button" id="bfRefresh" class="rf"${S.loading ? ' disabled' : ''}>${S.loading || S.cached ? '확인 중' : '지금 확인'}</button>`;
   $('#b4SrcN').textContent = `${ok}/${d.sources.length}`;
   $('#bfSrc').innerHTML = d.sources.map((s) => `<li class="${s.ok ? 'ok' : 'bad'}"><a href="${esc(s.home || s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a><span>${s.ok ? `${s.found}건` : `읽기 실패${s.error ? ` · ${esc(s.error)}` : ''}`}</span></li>`).join('');
   document.title = `${fresh.size ? `(${fresh.size}) ` : ''}브리핑 — 강남·서초 기회 추적 · 국정 상황판`;
 }
 
-// 들어올 때마다 최신으로: 저장된 화면 → 엣지 보관분(빠름) → 그 자료가 90초보다 오래됐으면 게시판을 지금 다시 읽은 결과로 바꾼다
-const FRESH_MS = 90 * 1000;
+// 들어올 때마다 최신으로: 저장된 화면 → 엣지 보관분(빠름) → 45초보다 오래됐으면 게시판을 지금 다시 읽는다.
+// 다시 읽을 때는 스트리밍(NDJSON): 게시판 하나를 다 읽을 때마다 그 줄이 도착해 화면에 곧바로 섞인다 → 23곳을 다 기다리지 않는다
+const FRESH_MS = 45 * 1000;
 const API = '/api/opportunities?days=30';
 const getJSON = (u, cache) => fetch(u, { cache }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`응답 ${r.status}`))));
 function accept(d) {
-  const before = S.data && !S.cached ? new Set((S.data.feed || S.data.items).map(keyOf)) : null;
-  S.data = d; S.err = null; S.cached = false;
+  const before = S.data && !S.cached ? new Set((S.base || S.data.feed || S.data.items).map(keyOf)) : null;
+  S.data = d; S.err = null; S.cached = false; S.base = null;
   store.set(CACHE, { generatedAt: d.generatedAt, sources: d.sources, feed: d.feed, party: (d.party || []).filter((x) => x.kind === 'news').slice(0, 8), policies: (d.policies || []).slice(0, 6) });
   // 새 공고: 처음 방문이면 기준이 없으므로 표시하지 않는다. 이후엔 지난 방문·이번 화면 목록과 비교
   const base = before || seen; let n = 0;
   if (base.size) for (const x of d.feed || d.items) if (!base.has(keyOf(x)) && !seen.has(keyOf(x)) && !fresh.has(keyOf(x))) { fresh.add(keyOf(x)); n++; }
   return n;
 }
-let tick = null;
+let tick = null, raf = 0;
+const soon = () => { if (!raf) raf = setTimeout(() => { raf = 0; render(); }, 180); };   // 줄이 몰려 와도 0.18초에 한 번만 다시 그린다
 function freshStart() {
-  S.fresh = Date.now(); render();
+  S.fresh = Date.now(); S.prog = null; render();
   clearInterval(tick);
   tick = setInterval(() => { const el = $('#b4Sec'); if (el) el.textContent = `${Math.round((Date.now() - S.fresh) / 1000)}초`; }, 1000);
+}
+const norm = (t) => String(t || '').replace(/[\s\[\]()「」『』<>〈〉·,.!?~\-–—'"]/g, '');
+// 도착한 게시판 한 곳의 결과를 지금 화면 자료에 섞는다: 그 게시판의 옛 항목을 빼고 새 항목을 넣는다(제목이 같은 건 하나만)
+function mergeSource(src, items) {
+  const d = S.data || { sources: [], feed: [], party: [], policies: [] };
+  S.base ??= (d.feed || []).slice();
+  const feed = (d.feed || []).filter((x) => x.source !== src.id);
+  const have = new Set(feed.map((x) => norm(x.title)));
+  for (const x of items) if (!have.has(norm(x.title))) { feed.push(x); have.add(norm(x.title)); }
+  const sources = (d.sources || []).some((s) => s.id === src.id) ? d.sources.map((s) => (s.id === src.id ? src : s)) : [...(d.sources || []), src];
+  S.data = { ...d, feed, sources }; S.cached = false;
+}
+async function streamFresh() {
+  const r = await fetch(`${API}&stream=1&fresh=${Date.now()}`, { cache: 'no-store' });
+  if (!r.ok || !r.body?.getReader) throw new Error(`응답 ${r.status}`);
+  const rd = r.body.getReader(), dec = new TextDecoder();
+  let buf = '', done = null;
+  for (;;) {
+    const { value, done: end } = await rd.read();
+    if (value) buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (!line) continue;
+      const m = JSON.parse(line);
+      if (m.t === 'start') { S.prog = { n: 0, total: m.total }; soon(); }
+      else if (m.t === 'src') { S.prog = { n: m.n, total: m.total }; mergeSource(m.source, m.feed || []); soon(); }
+      else if (m.t === 'done') { const { t, ...body } = m; done = body; }
+    }
+    if (end) break;
+  }
+  if (!done) throw new Error('응답이 끊겼습니다');
+  return done;
 }
 async function load(force = false) {
   if (S.loading) return;
@@ -236,12 +316,15 @@ async function load(force = false) {
       const pre = window.__b4; window.__b4 = null;   // 머리에서 먼저 보낸 요청이 있으면 그것을 쓴다
       try { accept(pre ? await pre : await getJSON(API, 'no-cache')); } catch (e) { S.err = e.message; }
       if (S.data && !S.cached && Date.now() - Date.parse(S.data.generatedAt) <= FRESH_MS) return;
+      render();
     }
     wasFresh = true; freshStart();
-    added = accept(await getJSON(`${API}&fresh=${Math.floor(Date.now() / 60000)}`, 'no-store'));
+    let body;
+    try { body = await streamFresh(); } catch { S.base && (S.data = { ...S.data, feed: S.base }); S.base = null; body = await getJSON(`${API}&fresh=${Math.floor(Date.now() / 60000)}`, 'no-store'); }
+    added = accept(body);
   } catch (e) { if (!S.data || S.cached) S.err = e.message; else if (wasFresh) toast('최신 자료를 읽지 못해 직전 자료를 보여 줍니다'); }
   finally {
-    S.loading = false; S.fresh = 0; clearInterval(tick); render();
+    S.loading = false; S.fresh = 0; S.prog = null; clearInterval(tick); clearTimeout(raf); raf = 0; render();
     if (wasFresh && S.data && !S.err) toast(added ? `최신으로 갱신 · 새 공고 ${added}건` : '최신으로 갱신했습니다');
   }
 }
@@ -249,7 +332,7 @@ addEventListener('pagehide', () => { if (S.data) store.set('bf2-seen', [...new S
 
 document.addEventListener('click', (e) => {
   const f = e.target.closest('[data-f]');
-  if (f) { S.filter = f.dataset.f; S.limit = 20; S.anim = true; store.set('b4-filter', S.filter); render(); f.isConnected || $(`[data-f="${CSS.escape(S.filter)}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); return; }
+  if (f) { S.filter = f.dataset.f; S.limit = 20; S.anim = true; store.set('b4-filter', S.filter); render(); if (f.hasAttribute('data-go')) $('#b4AllH')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); $(`#b4Filter [data-f="${CSS.escape(S.filter)}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); return; }
   const so = e.target.closest('[data-s]');
   if (so) { S.sort = so.dataset.s; S.anim = true; render(); return; }
   const op = e.target.closest('a[data-open]');
@@ -258,15 +341,7 @@ document.addEventListener('click', (e) => {
     if (x) { e.preventDefault(); openSheet(x); return; }
   }
   const st = e.target.closest('[data-st]');
-  if (st) {
-    const v = st.dataset.st;
-    if (v === 'life') S.filter = 'life';
-    else if (v === 'soon') { S.filter = 'all'; S.sort = 'deadline'; }
-    else if (v === 'top') { S.filter = 'all'; S.sort = 'score'; }
-    else if (v === 'new') { S.filter = 'all'; S.sort = 'date'; }
-    render(); $('#b4AllH')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-    return;
-  }
+  if (st) { S.filter = st.dataset.st; S.limit = 20; S.anim = true; store.set('b4-filter', S.filter); render(); $('#b4AllH')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); return; }
   if (e.target.closest('#bfRefresh')) { load(true); return; }
   if (e.target.closest('#b4More')) { S.limit += 20; render(); return; }
   const star = e.target.closest('[data-star]');
@@ -275,12 +350,14 @@ document.addEventListener('click', (e) => {
     toggleStar(k);
   }
 });
-setInterval(() => { if (!document.hidden) load(); }, 5 * 60 * 1000);
+setInterval(() => { if (!document.hidden) load(); }, 2 * 60 * 1000);
+document.addEventListener('toggle', (e) => { if (e.target.id === 'b4Etc' && e.target.open) render(); }, true);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.data && Date.now() - Date.parse(S.data.generatedAt) > FRESH_MS) load(); });
 addEventListener('pageshow', (e) => { if (e.persisted) load(); });   // 뒤로 가기로 돌아와도 다시 읽는다
 
 /* ── 자세히 보기(아래에서 올라오는 시트) ── */
 const PART = [
+  ['focus', (x) => `관심 분야 · ${x.s.d.map((k) => DOMAIN_LABEL[k]).join('·')}`],
   ['lever', (x) => `지렛대 · ${x.group === '정당' && x.kind !== 'news' ? `당 ${x.type}` : x.type || '기타'}`],
   ['zone', (x) => `생활권 · ${x.zone || '—'}`],
   ['fit', (x) => `대상 · ${x.fit || '—'}`],
@@ -368,7 +445,7 @@ function openSheet(x) {
     <button type="button" class="b4-x" data-x aria-label="닫기">✕</button>
     ${x.image ? `<figure class="b4-fig"><img src="${esc(x.image)}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></figure>` : ''}
     <div class="b4-sb">
-      <p class="b4-skk">${[x.type, x.zone && x.zone !== '타 자치구' ? x.zone : '', x.fit === '청년' ? '청년' : ''].filter(Boolean).map(esc).join('<i>·</i>')}</p>
+      <p class="b4-skk">${[...(x.s.d || []).map((k) => DOMAIN_LABEL[k]), x.type, x.zone && x.zone !== '타 자치구' ? x.zone : '', x.fit === '청년' && !x.s.d?.includes('youth') ? '청년' : ''].filter(Boolean).map(esc).join('<i>·</i>')}</p>
       <h2 id="b4SheetT">${esc(x.title)}</h2>
       ${dl ? `<p class="b4-sdl">${pill(x)}<span>${esc(dlTxt)}</span></p>` : ''}
       ${facts.length ? `<dl class="b4-facts">${facts.map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
