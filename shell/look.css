@@ -70,3 +70,5 @@ body .bf-lead { border-top: 1px solid var(--line-2); }
 @media (max-width: 760px) { .kpis { gap: 0; } }
 .re-hero { border-radius: var(--r); overflow: hidden; border-top: 0; }
 .sbars .sn { font: 700 14px/1.4 var(--font); }
+/* 원문|한글 짝은 칸이 좁으면 한 줄로 쌓는다(좁은 칸에서 글자가 세로로 쪼개지던 문제) */
+@media (min-width: 761px) { .fpair { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); } }

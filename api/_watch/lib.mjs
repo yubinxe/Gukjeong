@@ -32,12 +32,16 @@ export async function readSource(src, { fetchImpl = fetch, timeout = 7000, now =
 }
 
 // 여러 원천: 같은 호스트는 차례로(구글 뉴스 429 방지), 호스트끼리는 병렬. 잠깐 막힌 원천은 1시간 안의 직전 성공분으로 메운다
-export function createReader({ reader = readSource, now = () => Date.now(), gap = () => new Promise((r) => setTimeout(r, 700)), keep = 60 * 60e3 } = {}) {
+export function createReader({ reader = readSource, now = () => Date.now(), gap = () => new Promise((r) => setTimeout(r, 700)), cool = () => new Promise((r) => setTimeout(r, 5000)), keep = 60 * 60e3 } = {}) {
   const lastGood = new Map();
   return async function readAll(sources) {
     const t = now(), byHost = new Map(), done = new Map();
     for (const s of sources) { const h = new URL(s.url).host; byHost.set(h, [...(byHost.get(h) || []), s]); }
-    await Promise.all([...byHost.values()].map(async (list) => { for (const [i, s] of list.entries()) { if (i) await gap(); done.set(s, await reader(s, { now: t })); } }));
+    await Promise.all([...byHost.values()].map(async (list) => { for (const [i, s] of list.entries()) { if (i) await gap(); done.set(s, await reader(s, { now: t })); }
+      // 몰려서 막힌 것(429)은 잠시 쉬었다가 한 번 더 — 막힌 곳이 '0건'으로 읽히지 않게
+      const shut = list.filter((s) => done.get(s).status === 429);
+      if (shut.length) { await cool(); for (const [i, s] of shut.entries()) { if (i) await gap(); done.set(s, await reader(s, { now: t })); } }
+    }));
     return sources.map((s) => {
       const r = done.get(s), prev = lastGood.get(s.url);
       if (r.ok) { lastGood.set(s.url, { at: t, r }); if (lastGood.size > 400) lastGood.delete(lastGood.keys().next().value); return r; }

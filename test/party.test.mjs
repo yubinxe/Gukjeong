@@ -5,7 +5,7 @@ import { SIDO, sidoOf, sidoOfOrg, areaMatcher } from "../party/regions.mjs";
 import { isParty, RIVAL, kindOf, CENTRAL, METRO, areaSources } from "../api/_party/lib.mjs";
 import { toEvents, isCaption, mergeByWords, createReader, cleanOutlet } from "../api/_watch/lib.mjs";
 import { createHandler } from "../api/party.mjs";
-import { memo, dayLabel, ago, safeUrl, topOf, row } from "../desk/desk.mjs";
+import { memo, dayLabel, ago, safeUrl, topOf, row, shortfall } from "../desk/desk.mjs";
 
 const NOW = Date.parse("2026-12-22T08:00:00Z"), at = (h) => new Date(NOW - h * 3600e3).toISOString();
 
@@ -29,6 +29,8 @@ test("당 판정: 해외 민주당은 빼고, 다른 당이 주어인 글은 시
   assert.equal(isParty("민주당 경기도당 TF 출범"), true);
   assert.equal(RIVAL.test("국힘 경기도당 \"민주당 책임\""), true);
   assert.equal(RIVAL.test("민주당 \"국힘 책임\""), false);
+  for (const t of ["가나다 조국혁신당 충남도당위원장 \"완성\"", "진보 전북도당, 이전 몫 보장 촉구", "[속보] 국민의힘 부산시당 논평"]) assert.equal(RIVAL.test(t), true, t);
+  for (const t of ["민주당 전북도당, 진보당 전북도당과 정책 협약", "민주당 경남도당 TF 출범", "여성 권익 진보한 한 해, 민주당 경기도당 토론회"]) assert.equal(RIVAL.test(t), false, t);
 });
 test("종류: 정책은 인용부호만으로 공방이 되지 않는다", () => {
   assert.equal(kindOf("민주당 경기도당 '재정혁신 TF' 가동…지방재정분권 속도 낸다"), "policy");
@@ -98,4 +100,16 @@ test("수집: 같은 곳에는 차례로 묻는다", async () => {
   const readAll = createReader({ gap: async () => {}, reader: async (s) => { now++; peak = Math.max(peak, now); await new Promise((r) => setTimeout(r, 5)); now--; return { ...s, ok: true, status: 200, items: [] }; } });
   await readAll([1, 2, 3].map((i) => ({ id: `x${i}`, url: `https://example.invalid/${i}` })));
   assert.equal(peak, 1);
+});
+test("수집: 몰려서 막힌 곳(429)은 쉬었다가 한 번 더 묻는다", async () => {
+  const n = {}, readAll = createReader({ gap: async () => {}, cool: async () => {}, reader: async (s) => { n[s.id] = (n[s.id] || 0) + 1; const ok = s.id !== "b" || n.b > 1; return { ...s, ok, status: ok ? 200 : 429, items: [] }; } });
+  const r = await readAll(["a", "b"].map((id) => ({ id, url: `https://example.invalid/${id}` })));
+  assert.deepEqual([r.map((x) => x.ok), n], [[true, true], { a: 1, b: 2 }]);
+});
+test("광역: 검색이 막힌 지역은 0건이 아니라 확인하지 못함으로, 짧게만 보관하고 알린다", async () => {
+  const readAll = async (src) => src.map((s) => { const ok = !s.sidos?.includes("busan"); return { ...s, ok, status: ok ? 200 : 429, items: [] }; });
+  const r = res(); await createHandler({ readAll, now: () => NOW })({ method: "GET", query: {} }, r);
+  assert.deepEqual(r.body.metro.filter((m) => m.missed).map((m) => m.id).sort(), ["busan", "gyeongnam", "ulsan"]);
+  assert.equal(r.h["Cache-Control"], "public, s-maxage=120");
+  assert.match(shortfall(r.body), /1곳이 막혀/); assert.equal(shortfall({ sources: [{ ok: true }] }), "");
 });

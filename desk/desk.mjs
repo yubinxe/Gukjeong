@@ -161,3 +161,6 @@ export function shellPage() {
   $('#sheetRefresh')?.addEventListener('click', () => location.reload());
   $('#sheetTheme')?.addEventListener('click', flip);
 }
+
+// 막힌 원천이 있으면 건수 옆에 바로 알린다(원천 표까지 내려가지 않아도 알 수 있게)
+export const shortfall = (d) => { const n = d.sources.filter((s) => !s.ok && !s.stale).length; return n ? `<span>${n}곳이 막혀 실제보다 적게 셌습니다</span>` : ''; };

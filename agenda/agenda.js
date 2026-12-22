@@ -1,5 +1,5 @@
 // 여성·청년 — 쟁점 8개로 나눠 보는 현안. 보도 · 국회 입법예고 · 부처 보도자료를 같은 쟁점으로 잇는다
-import { esc, hm, today, store, row, officialRow, grouped, moreBtn, chips, skeleton, sources, mountMemo, load, topOf, shellPage } from '../desk/desk.mjs';
+import { esc, hm, today, store, row, officialRow, grouped, moreBtn, chips, skeleton, sources, mountMemo, load, topOf, shellPage, shortfall } from '../desk/desk.mjs';
 
 const $ = (s) => document.querySelector(s);
 const SIDES = [['all', '전체'], ['women', '여성'], ['youth', '청년']];
@@ -24,7 +24,7 @@ function status() {
   const d = S.d;
   $('#stat').innerHTML = S.busy ? `<span>${d ? '새로 모으는 중' : '원천을 차례로 읽는 중입니다. 첫 수집은 20초쯤 걸릴 수 있습니다'}</span>`
     : S.err ? `<span>${esc(S.err)}</span><button type="button" data-again>다시 받기</button>`
-      : d ? `<span>${hm(d.generatedAt)} 수집</span><span>원천 ${d.sources.filter((s) => s.ok || s.stale).length}/${d.sources.length}</span><button type="button" data-again>새로 받기</button>` : '';
+      : d ? `<span>${hm(d.generatedAt)} 수집</span><span>원천 ${d.sources.filter((s) => s.ok || s.stale).length}/${d.sources.length}</span>${shortfall(d)}<button type="button" data-again>새로 받기</button>` : '';
 }
 const topic = (id) => S.d?.topics.find((t) => t.id === id);
 const inScope = (ids) => (S.t ? ids.includes(S.t) : S.s === 'all' || ids.some((id) => topic(id)?.side === S.s));

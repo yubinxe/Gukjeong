@@ -16,7 +16,7 @@ export const CENTRAL = [
 // 광역 한눈에: 열 갈래로 나눠 묻는다(한 번에 16곳을 물으면 100건 상한에 큰 시도가 자리를 다 차지한다)
 const orgs = (ids) => ids.map((id) => { const s = sidoById(id); return s.id === "jngj" ? "전남광주 시당 OR 광주시당 OR 전남도당" : s.org; }).join(" OR ");
 export const METRO = [["seoul", "incheon"], ["gyeonggi"], ["gangwon", "jeju"], ["daejeon", "sejong"], ["chungbuk"], ["chungnam"], ["jngj"], ["jeonbuk"], ["daegu", "gyeongbuk"], ["busan", "ulsan", "gyeongnam"]]
-  .map((ids, i) => ({ id: `gn-metro${i + 1}`, group: "언론 검색", name: `검색 · ${ids.map((x) => sidoById(x).name).join("·")}`, type: "rss", days: 14, url: GN(`민주당 (${orgs(ids)}) when:14d`) }));
+  .map((ids, i) => ({ id: `gn-metro${i + 1}`, sidos: ids, group: "언론 검색", name: `검색 · ${ids.map((x) => sidoById(x).name).join("·")}`, type: "rss", days: 14, url: GN(`민주당 (${orgs(ids)}) when:14d`) }));
 
 export function sidoSources(id) {
   const s = sidoById(id);
@@ -41,7 +41,11 @@ export function areaSources(sidoId, area, member) {
 // 해외의 '민주당'(미국·일본 등)은 뺀다
 const ABROAD = /(美|미국|日|일본|대만|홍콩|태국|트럼프|바이든|해리스|뉴섬|맘다니|뉴욕|캘리포니아|텍사스|공화당|美\s*상원|연방\s*(상|하)원|입헌민주당|국민민주당)/;
 // 다른 당이 주어인 글('국힘 경기도당 …')은 시도당·지역 소식에서 뺀다 — 중앙에서는 상대 당 반응도 동향이므로 남긴다
-export const RIVAL = /^\s*(\[[^\]]*\]\s*)?(국힘|국민의힘|조국혁신당|개혁신당|진보당|정의당|기본소득당|野)/;
+const OTHERS = "국힘|국민의힘|조국혁신당|조국\\s?혁신당|혁신당|개혁신당|진보당|진보|정의당|기본소득당|사회민주당";
+// 이름이 앞에 온 글('홍길동 조국혁신당 충남도당위원장')도 — 단 '민주당 …시도당'이 함께 있으면 남긴다
+const OTHER_ORG = new RegExp(`(${OTHERS})\\s*[가-힣·]{2,9}(시당|도당)`), OURS = /(?<!사회)민주(당)?\s*[가-힣·]{2,9}(시당|도당)/;
+const OTHER_HEAD = new RegExp(`^\\s*(\\[[^\\]]*\\]\\s*)?(${OTHERS}|野)`);
+export const RIVAL = { test: (t) => OTHER_HEAD.test(t) || (OTHER_ORG.test(t) && !OURS.test(t)) };
 export const isParty = (t) => /(민주당|민주\b|민주[,·…\s'’"”]|與|여당|당정|당대표|원내대표|최고위|시당|도당|지역위|전국여성위|전국청년위|여성위원장|청년위원장)/.test(t) && !(ABROAD.test(t) && !/(더불어|與|여야|국힘|국민의힘)/.test(t));
 
 // 성격: 보좌진이 바로 나눠 볼 수 있게 — 제목 기준, 위에서부터 먼저 걸리는 것

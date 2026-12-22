@@ -1,5 +1,5 @@
 // 민주당 — 중앙 · 광역(시도당 16곳) · 지역(시군구). 보는 자리는 주소에 남아 링크로 나눌 수 있고, 고른 지역은 이 기기에만 저장한다
-import { esc, safeUrl, hm, today, store, row, officialRow, grouped, moreBtn, chips, skeleton, sources, mountMemo, load, topOf, shellPage, toast } from '../desk/desk.mjs';
+import { esc, safeUrl, hm, today, store, row, officialRow, grouped, moreBtn, chips, skeleton, sources, mountMemo, load, topOf, shellPage, toast, shortfall } from '../desk/desk.mjs';
 import { SIDO, sidoById } from './regions.mjs';
 
 const $ = (s) => document.querySelector(s);
@@ -42,7 +42,7 @@ function hero(d) {
   $('#kick').textContent = `민주당 ${S.l === 'local' && !S.area ? '지역' : place()} · ${today()}`;
   const c = d && (d.central || d);
   $('#title').innerHTML = S.l === 'local' && !S.area ? '어느 지역을 볼까요'
-    : S.l === 'metro' && !S.sido && !(S.err && !d) ? (d ? `최근 7일, 시도당 소식 <b>${d.metro.reduce((n, m) => n + m.week, 0)}건</b>` : '시도당 16곳의 소식')
+    : S.l === 'metro' && !S.sido && !(S.err && !d) ? (d ? `최근 7일, 시도당 소식 <b>${d.metro.reduce((n, m) => n + (m.missed ? 0 : m.week), 0)}건</b>` : '시도당 16곳의 소식')
       : c ? (S.l === 'central' || c.day ? `최근 24시간, <b>${c.day}건</b>` : `최근 7일, <b>${c.week}건</b>`) : S.err ? '자료를 받지 못했습니다' : '소식을 모으고 있습니다';
   $('#lede').textContent = S.l === 'central' ? '당 공식 게시판과 언론 보도를 함께 읽습니다. 여러 매체가 쓴 같은 소식은 한 건으로 셉니다.'
     : S.l === 'metro' ? (S.sido ? '시도당 누리집의 최근 글과, 제목에 이 지역과 당이 함께 나온 보도입니다.' : '제목에 시도당이나 지역 이름이 나온 보도를 셉니다. 누르면 그 시도당을 자세히 봅니다.')
@@ -55,7 +55,7 @@ function status() {
   const ok = d ? d.sources.filter((s) => s.ok || s.stale).length : 0;
   el.innerHTML = S.busy ? `<span>${d ? '새로 모으는 중' : '원천을 차례로 읽는 중입니다. 첫 수집은 20초쯤 걸릴 수 있습니다'}</span>`
     : S.err ? `<span>${esc(S.err)}</span><button type="button" data-again>다시 받기</button>`
-      : d ? `<span>${hm(d.generatedAt)} 수집</span><span>원천 ${ok}/${d.sources.length}</span><button type="button" data-again>새로 받기</button>` : '';
+      : d ? `<span>${hm(d.generatedAt)} 수집</span><span>원천 ${ok}/${d.sources.length}</span>${shortfall(d)}<button type="button" data-again>새로 받기</button>` : '';
 }
 
 const sh = (h, right = '') => `<header class="ds-sh"><h3>${esc(h)}</h3>${right}</header>`;
@@ -82,7 +82,7 @@ function central(d) {
     ${listSec(c.events, '중앙당')}</div>`;
 }
 function metro(d) {
-  return `<ol class="ds-metro">${d.metro.map((m) => `<li><button type="button" data-sido="${m.id}" aria-label="${esc(m.name)} 최근 7일 ${m.week}건, 자세히 보기"><b>${esc(m.name)}</b><span class="t${m.top ? '' : ' no'}">${esc(m.top?.title || '모인 보도 없음 · 눌러서 자세히')}</span><span class="n${m.week ? '' : ' no'}">${m.week}<small>건</small></span></button></li>`).join('')}</ol>
+  return `<ol class="ds-metro">${d.metro.map((m) => `<li><button type="button" data-sido="${m.id}" aria-label="${esc(m.name)} ${m.missed ? '이번에는 확인하지 못함' : `최근 7일 ${m.week}건`}, 자세히 보기"><b>${esc(m.name)}</b><span class="t${m.top && !m.missed ? '' : ' no'}">${esc(m.missed ? '이번에는 확인하지 못했습니다 · 눌러서 자세히' : m.top?.title || '모인 보도 없음 · 눌러서 자세히')}</span><span class="n${m.week && !m.missed ? '' : ' no'}">${m.missed ? '–' : `${m.week}<small>건</small>`}</span></button></li>`).join('')}</ol>
     <p class="ds-note">숫자는 최근 7일 보도 건수입니다. 지역 언론이 많은 곳일수록 크게 나오므로 활동량의 순위로 읽지 마십시오.</p>`;
 }
 function region(d) {
@@ -147,7 +147,7 @@ mountMemo({
     const x = (e, group) => ({ title: e.title, link: e.link, src: `${e.outlet}${e.outlets.length > 1 ? ` 외 ${e.outlets.length - 1}곳` : ''}`, at: e.lastAt, group });
     const o = (l, group, n = 5) => l.slice(0, n).map((e) => ({ title: e.title, link: e.link, src: e.boardName, at: e.at, day: true, group }));
     if (S.l === 'central') return [...d.central.top.map((e) => x(e, '주요 보도')), ...o(d.central.official, '당 공식 발표')];
-    if (d.metro) return d.metro.filter((m) => m.top && m.week).map((m) => x(m.top, m.name));
+    if (d.metro) return d.metro.filter((m) => m.top && m.week && !m.missed).map((m) => x(m.top, m.name));
     return [...d.top.map((e) => x(e, '주요 보도')), ...o(d.official, '시도당 공식 글', 3), ...(S.l === 'local' ? topOf(d.events.filter((e) => !e.party), 3).map((e) => x(e, '지역 현안')) : [])];
   },
 });

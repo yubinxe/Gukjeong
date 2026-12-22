@@ -22,9 +22,11 @@ export function createHandler({ readAll, now = () => Date.now(), ttl = 5 * 60e3 
     const cn = toEvents(news(c.filter((r) => r.id !== "gn-wy")), label);
     const wy = toEvents(news(c), (x) => (isParty(x) && isWomenYouth(x) ? { kind: kindOf(x) } : null)).sort(byTime).slice(0, 12);
     const me = toEvents(news(m), (x) => { const s = sidoOfOrg(x); return isParty(x) && !RIVAL.test(x) && s.length ? { kind: kindOf(x), sido: s } : null; });
+    // 그 지역 검색이 막혔으면 건수를 믿을 수 없다 — 0건과 구별해 알린다
+    const shut = new Set(METRO.flatMap((x, i) => (m[i].ok || m[i].stale ? [] : x.sidos)));
     const metro = SIDO.map((s) => {
       const list = me.filter((e) => e.sido.includes(s.id));
-      return { id: s.id, name: s.name, org: s.org, site: s.site, week: list.filter((e) => within(e, 168, t)).length, n: list.length, top: [...list].sort(byWeight(t))[0] || null };
+      return { id: s.id, name: s.name, org: s.org, site: s.site, week: list.filter((e) => within(e, 168, t)).length, n: list.length, missed: shut.has(s.id), top: [...list].sort(byWeight(t))[0] || null };
     });
     return {
       level: "overview", generatedAt: new Date(t).toISOString(), region: process.env.VERCEL_REGION || null,
@@ -67,8 +69,8 @@ export function createHandler({ readAll, now = () => Date.now(), ttl = 5 * 60e3 
       if (!s || (area && !s.areas.includes(area)) || (member && !NAME.test(member))) return res.status(400).json({ error: "지역을 확인해 주세요" });
       body = await memo(`${s.id}|${area || ""}|${member || ""}`, () => one(s, area, member));
     } else body = await memo("overview", overview);
-    // 원천이 모두 막힌 결과는 오래 보관하지 않는다
-    res.setHeader("Cache-Control", body.sources.some((x) => x.ok) ? "public, s-maxage=600, stale-while-revalidate=3600" : "public, s-maxage=30");
+    // 일부라도 막힌 결과는 오래 보관하지 않는다
+    res.setHeader("Cache-Control", body.sources.every((x) => x.ok) ? "public, s-maxage=600, stale-while-revalidate=3600" : body.sources.some((x) => x.ok) ? "public, s-maxage=120" : "public, s-maxage=30");
     return res.status(200).json(body);
   };
 }
