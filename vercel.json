@@ -31,6 +31,15 @@
     },
     "api/opportunities.mjs": {
       "maxDuration": 45
+    },
+    "api/startup.mjs": {
+      "maxDuration": 45
+    },
+    "api/party.mjs": {
+      "maxDuration": 60
+    },
+    "api/agenda.mjs": {
+      "maxDuration": 60
     }
   },
   "headers": [

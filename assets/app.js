@@ -2079,7 +2079,7 @@ const sheet = $('moreSheet');
 function syncTabbar() {
   const v = VIEWS.includes(state.view) ? state.view : 'home';
   document.querySelectorAll('.tabbar [data-view]').forEach((a) => (a.dataset.view === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-  $('moreBtn').toggleAttribute('data-on', !TAB_VIEWS.includes(v));
+  $('moreBtn').toggleAttribute('data-on', !document.querySelector(`.tabbar [data-view="${v}"]`)); // gk:tabs
   document.querySelectorAll('.sh-list [data-view]').forEach((a) => (a.dataset.view === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
 }
 $('moreBtn').addEventListener('click', () => {
