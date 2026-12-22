@@ -1,43 +1,17 @@
 // 운영 소스(정적 홈)에 증분 모듈을 잇는다 — 모션 계층 · 공용 계층(자동 갱신·상태·겹침 수정) · 탐색 계층(shell) · 오늘의 브리핑 · 공직자 재산 동향 · 스타트업.
 //   node scripts/integrate.mjs <운영 소스 폴더>          바꿀 내용을 보여 주고 적용
 //   node scripts/integrate.mjs <운영 소스 폴더> --dry    보여 주기만
-// 위쪽 탭 줄·전체 메뉴는 NAV 표로 다시 만든다(보기 이름·data-view 는 운영 app.js 와 같게). 아래 탭 막대(휴대폰) 5칸 구성은 그대로.
+// 위쪽 탭 줄·전체 메뉴는 NAV 표로 다시 만든다(보기 이름·data-view 는 운영 app.js 와 같게). 아래 탭 막대(휴대폰)도 같은 표의 DEFAULT_TABS.
 // 기준 표지를 못 찾으면 아무것도 쓰지 않고 멈춘다. 두 번 돌려도 결과가 같다.
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { rebrand, OLD as OLD_NAME, NEW as NEW_NAME } from "./brand.mjs";
+import { NAV, NAV_V, DEFAULT_TABS, tabLink } from "../shell/tabs.mjs";
 
-const MOTION_V = "1", CORE_V = "2", SHELL_V = "1";
-// 3.1 탐색 구조 — 위쪽 탭 줄과 전체 메뉴를 이 표 하나로 다시 만든다(순서·묶음·이름이 늘 같다).
-// 묶음: 보도 → 시장 → 정책 → 기회 → 검증. '출처 분석'은 보도를 읽는 잣대라 맨 오른쪽에 고정(pin).
-// view 가 있는 항목은 운영 app.js 가 다루는 보기(data-view 유지), 없는 항목은 모듈 페이지.
-export const NAV_V = "3";
-export const NAV = [
-  { g: "보도", items: [
-    { href: "./", view: "home", label: "종합 상황판", sub: "오늘 가장 많이 다룬 사안 · 시장 · 신호" },
-    { href: "/briefing/", label: "오늘의 브리핑", sub: "뉴스 요약 · AI 해석 · 묻고 답하기", top: false },
-    { href: "?v=global", view: "global", label: "해외 토픽", sub: "미국 · 미·중 · 전쟁 · 세계 경제" },
-    { href: "?v=world", view: "world", label: "세계가 본 한국", sub: "해외 언론 보도" },
-    { href: "?v=compare", view: "compare", label: "국내외 보도 비교", sub: "같은 사안, 국내와 해외의 차이" },
-  ] },
-  { g: "시장", items: [
-    { href: "?v=economy", view: "economy", label: "경제", sub: "시장 분석 · 우량주 · 한국은행 지표 · 이슈노트" },
-    { href: "?v=realty", view: "realty", label: "부동산 동향", sub: "가격 · 미분양 · 금리 · 주간 보도" },
-    { href: "/elections/", label: "선거 후 시장", sub: "선거 뒤 코스피·환율 변동성 · 1992년 이후 26번" },
-  ] },
-  { g: "정책", items: [
-    { href: "?v=policy", view: "policy", label: "입법·정책", sub: "입법예고 · 국회 일정 · 보도자료" },
-    { href: "/officials/", label: "공직자 재산 동향", sub: "국회의원 재산공개 · 지역 분포 · 대수 비교" },
-  ] },
-  { g: "기회", items: [
-    { href: "/brief/", label: "데일리 브리핑", sub: "실시간 기회 추적 · 우선순위 · 새 공고" },
-    { href: "/startup/", label: "스타트업", sub: "투자 유치 · 상장·인수 · 지원사업 · 통계로 읽기" },
-  ] },
-  { g: "검증", items: [
-    { href: "?v=sources", view: "sources", label: "출처 분석", sub: "매체 분포 · 통신사 의존도", pin: true },
-  ] },
-];
+const MOTION_V = "2", CORE_V = "4", SHELL_V = "2", LOOK_V = "1";
+// 탐색 구조(순서·묶음·이름·아래 탭)는 shell/tabs.mjs 한 곳에서 관리한다 — 화면(shell.js)과 같은 표.
+export { NAV, NAV_V };
 export function navTabs(selected = "home") {
   const out = [];
   NAV.forEach((grp, gi) => grp.items.filter((x) => x.top !== false).forEach((x, i) => {
@@ -74,6 +48,10 @@ export function patchIndex(html) {
     html = html.replace(/(<link rel="stylesheet" href="\/core\/core\.css[^"]*">)/, `$1\n<link rel="stylesheet" href="/shell/shell.css?v=${SHELL_V}">`);
     html = html.replace(/(<script type="module" src="\/core\/core\.js[^"]*"><\/script>)/, `$1\n<script type="module" src="/shell/shell.js?v=${SHELL_V}"></script>`);
     changes.push("머리: 탐색 계층(shell.css · shell.js) 연결 — 탭 줄 묶음·고정·넘침 표시, 휴대폰 탭 줄");
+  }
+  if (!html.includes("/shell/look.css")) {
+    html = html.replace(/(<link rel="stylesheet" href="\/shell\/shell\.css[^"]*">)/, `$1\n<link rel="stylesheet" href="/shell/look.css?v=${LOOK_V}">`);
+    changes.push("머리: 지면 계층(look.css) — 데일리 브리핑의 활자·간격·면을 모든 화면에");
   }
   const term = '<div><dt>임기</dt><dd id="term">-</dd></div>';
   if (html.includes(term)) {
@@ -124,11 +102,13 @@ export function patchIndex(html) {
   {
     const tl = must(/(<div class="views-in" role="tablist"[^>]*>)([\s\S]*?)(\n    <a href="[^"]*" class="nav-temp"[\s\S]*?<\/a>)?(\n  <\/div>\n<\/nav>)/, html, "위쪽 탭 줄");
     const next = `<div class="views-in" role="tablist" data-nav="${NAV_V}">\n${navTabs()}${tl[3] || ""}${tl[4]}`;
-    if (tl[0] !== next) { html = html.replace(tl[0], () => next); changes.push("위쪽 탭 줄: 묶음 순서(보도·시장·정책·기회·검증) · '데일리 브리핑' 오른쪽에 '스타트업' · '출처 분석' 맨 오른쪽 고정"); }
+    if (tl[0] !== next) { html = html.replace(tl[0], () => next); changes.push("위쪽 탭 줄: 묶음 순서(보도·의정·시장·기회·해외·검증) · 의정 묶음에 '민주당'·'여성·청년' · '출처 분석' 맨 오른쪽 고정"); }
     const sl = must(/(<header class="sh-h">[\s\S]*?<\/header>\n)([\s\S]*?)(\n    <div class="sh-tools">)/, html, "전체 메뉴 목록");
     const list = navSheet();
-    if (sl[2] !== list) { html = html.replace(sl[0], () => `${sl[1]}${list}${sl[3]}`); changes.push("전체 메뉴: 같은 묶음 제목으로 나눠 다시 배치(스타트업 포함)"); }
-    if (html.includes('<a href="/brief/"><svg')) { html = html.replace('<a href="/brief/"><svg', '<a href="/brief/" aria-label="데일리 브리핑"><svg'); changes.push("아래 탭 막대: 브리핑 칸 이름 '데일리 브리핑'(읽기 도구용, 보이는 글자는 짧게)"); }
+    if (sl[2] !== list) { html = html.replace(sl[0], () => `${sl[1]}${list}${sl[3]}`); changes.push("전체 메뉴: 같은 묶음 제목으로 나눠 다시 배치(민주당·여성·청년·스타트업 포함)"); }
+const tb = must(/(<nav class="tabbar"[^>]*>\n)([\s\S]*?)(\n  <button type="button" id="moreBtn")/, html, "아래 탭 막대");
+    const bar = DEFAULT_TABS.map((id) => `  ${tabLink(id)}`).join("\n");
+    if (tb[2] !== bar) { html = html.replace(tb[0], () => `${tb[1]}${bar}${tb[3]}`); changes.push("아래 탭 막대: 종합·민주당·여성·청년·경제·브리핑(해외·부동산은 전체 메뉴에 그대로 — '아래 탭 고르기'로 바꿀 수 있음)"); }
   }
   if (!html.includes('id="gkLead"')) {
     const banner = must(/(\n  )(<section class="banner" aria-labelledby="banner-h">)/, html, "첫 화면 청와대 배너");
@@ -153,7 +133,7 @@ export function patchIndex(html) {
 
 // 모듈 페이지(브리핑·공직자 재산 동향)의 머리 탐색을 운영 홈과 똑같이 맞춘다 — 메뉴가 바뀌어도 한 번 돌리면 따라온다.
 // <!-- shell:views --> … <!-- /shell:views --> 처럼 표지 사이만 갈아 끼운다. app.js 가 없는 페이지이므로 data-view 를 빼고 주소를 절대 경로로.
-export const MODULE_PAGES = { "briefing/index.html": "/briefing/", "officials/index.html": "/officials/", "elections/index.html": "/elections/", "brief/index.html": "/brief/", "startup/index.html": "/startup/" };
+export const MODULE_PAGES = { "briefing/index.html": "/briefing/", "officials/index.html": "/officials/", "elections/index.html": "/elections/", "brief/index.html": "/brief/", "startup/index.html": "/startup/", "party/index.html": "/party/", "agenda/index.html": "/agenda/" };
 export function shellBlocks(indexHtml, active) {
   const grab = (re, what) => must(re, indexHtml, what)[0];
   const abs = (h) => h.replace(/ data-view="[^"]*"/g, "").replace(/ data-home(?=[\s>])/g, "").replace(/href="\.\/"/g, 'href="/"').replace(/href="\?/g, 'href="/?');
@@ -184,6 +164,12 @@ export function syncShell(pageHtml, indexHtml, active) {
 // app.js 고리: 정확히 한 번 나오는 문장만 바꾼다. 표지를 못 찾으면 아무것도 쓰지 않고 멈춘다(운영 코드가 바뀌었다는 뜻).
 // 고리가 가리키는 window.__* 가 없으면(공용 계층을 안 실은 배포) 원래 동작 그대로다.
 export const APP_PATCHES = [
+  { id: "sgDup", desc: "경제 움직임: 사유가 '하루 ±n%'뿐이면 오른쪽 등락과 같은 숫자를 두 번 쓰지 않는다",
+    find: '<span class="sg-t">${esc(g.text)}</span>',
+    repl: '${/^하루 [+\\-−]?[\\d.,]+%$/.test(String(g.text).trim()) ? \'\' : `<span class="sg-t">${esc(g.text)}</span>`}' },
+  { id: "escEntity", desc: "원문에 남은 HTML 개체(&middot; &nbsp; &amp; 등)를 글자로 풀고 나서 이스케이프 — 화면에 '&middot;'가 그대로 보이던 문제",
+    find: "const esc = (s) => String(s).replace(/[&<>\"']/g,",
+    repl: "const ENT_ = { amp: '&', lt: '<', gt: '>', quot: '\"', apos: \"'\", nbsp: ' ', middot: '·', hellip: '…', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', ndash: '–', mdash: '—', bull: '•' };\nconst unent = (s) => String(s).replace(/&(#x[0-9a-f]+|#\\d+|[a-z]+);/gi, (m, k) => { if (k[0] !== '#') return ENT_[k.toLowerCase()] ?? m; const n = k[1] === 'x' || k[1] === 'X' ? parseInt(k.slice(2), 16) : +k.slice(1); return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : m; });\nconst esc = (s) => unent(s).replace(/[&<>\"']/g," },
   { id: "countUp", desc: "숫자 세기를 모션 계층에 연결(바뀐 값만 움직임)",
     find: "function countUp(root) {", repl: "function countUp(root) {\n  if (window.__moCount) return window.__moCount(root);" },
   { id: "poll", desc: "1분마다 조건부 확인(ETag → 바뀌지 않았으면 304, 본문 없음)",
@@ -243,6 +229,9 @@ export const APP_PATCHES = [
   { id: "econTabs", desc: "아래 탭 막대 보기 목록(경제)",
     find: "const TAB_VIEWS = ['home', 'global', 'street', 'realty', 'macro'];",
     repl: "const TAB_VIEWS = ['home', 'global', 'economy', 'realty']; // gk:economy" },
+  { id: "tabsLive", desc: "아래 탭 막대를 사람이 고른 칸 기준으로 판단(고정 목록 대신 지금 놓인 칸)",
+    find: "  $('moreBtn').toggleAttribute('data-on', !TAB_VIEWS.includes(v));",
+    repl: "  $('moreBtn').toggleAttribute('data-on', !document.querySelector(`.tabbar [data-view=\"${v}\"]`)); // gk:tabs" },
   { id: "econClick", desc: "시장·거시경제 링크는 경제 보기로(거시경제는 그 자리로 이동)",
     find: "  if (v) { e.preventDefault(); state.view = v.dataset.view; writeURL(true); transition(() => { renderViewSwitch(); }); return; }",
     repl: "  if (v) { e.preventDefault(); const want = v.dataset.view; state.view = ({ street: 'economy', macro: 'economy' })[want] || want; writeURL(true); transition(() => { renderViewSwitch(); if (want === 'macro') $('v-macro')?.scrollIntoView(); }); return; } // gk:economy" },

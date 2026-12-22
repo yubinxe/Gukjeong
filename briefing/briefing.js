@@ -3,7 +3,11 @@
 import { composeBriefing, kstParts } from "./lib/compose.mjs";
 
 const $ = (s, el = document) => el.querySelector(s);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ENT_ = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", middot: "·", hellip: "…", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", ndash: "–", mdash: "—" };
+// 원문 개체(&middot; &#x27; …)는 글자로 풀고, 요약을 자르다 반쯤 남은 개체(…&#x…)는 지운다
+const unent = (s) => String(s ?? "").replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, k) => { if (k[0] !== "#") return ENT_[k.toLowerCase()] ?? m; const n = k[1] === "x" || k[1] === "X" ? parseInt(k.slice(2), 16) : +k.slice(1); return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : m; })
+  .replace(/&#?[a-z0-9]{0,8}(?=(…|\.{3})?\s*$)/i, "");
+const esc = (s) => unent(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const safeUrl = (u) => (/^https?:\/\//.test(u || "") ? u : "#");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const mobile = matchMedia("(max-width: 760px), (max-height: 520px) and (orientation: landscape) and (max-width: 1000px)");

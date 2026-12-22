@@ -84,8 +84,8 @@ test("운영 원본 2-9-1 통합: 모든 기준 표지가 정확히 한 번 · �
   assert.match(a.html, /<title>국정 상황판<\/title>/);
   assert.match(a.html, /국정 상황판은 정부·대통령실과 관계없는/);
   assert.equal(c.changes.length, 1);
-  assert.match(a.html, /<link rel="stylesheet" href="\/core\/core\.css\?v=2">/);
-  assert.match(a.html, /<script type="module" src="\/core\/core\.js\?v=2"><\/script>/);
+  assert.match(a.html, /<link rel="stylesheet" href="\/core\/core\.css\?v=\d+">/);
+  assert.match(a.html, /<script type="module" src="\/core\/core\.js\?v=\d+"><\/script>/);
   assert.ok(a.html.indexOf("/core/core.js") > a.html.indexOf("assets/app.js"), "공용 계층은 app.js 뒤");
   assert.match(a.html, /<div hidden><dt>임기<\/dt><dd id="term">-<\/dd><\/div>/, "임기 칸은 숨기되 id 는 남겨 app.js 가 깨지지 않게");
   assert.match(a.html, /<dt>실시간 갱신<\/dt><dd><button type="button" class="upd-btn" id="refreshBtn"[^>]*><i class="gk-st" id="gkSt"[^>]*><\/i><span id="updated">/);

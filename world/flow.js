@@ -2,7 +2,7 @@
 // 주제 단추는 app.js 의 해외 토픽 단추와 같은 표지(data-gtopic)를 써서, 한 번 누르면 아래 기사 목록과 이 흐름이 함께 바뀐다.
 import { summary, hourly, PHASES } from './lib.mjs?v=1';
 
-const css = new URL('./flow.css?v=1', import.meta.url).href;
+const css = new URL('./flow.css?v=2', import.meta.url).href;
 if (!document.querySelector(`link[href="${css}"]`)) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: css }));
 
 const $ = (s, el = document) => el.querySelector(s);
