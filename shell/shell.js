@@ -1,7 +1,10 @@
 // 국정 상황판 · 탐색 계층 3.1 (의존성 0) — 운영 app.js·모듈 페이지 어디서나 같은 탭 줄 동작
 //   · 처음 열 때 지금 화면의 탭을 보이는 자리로(오른쪽 끝 '스타트업'·'출처 분석'도 바로 보인다)
 //   · 넘침 표시(왼쪽 그늘 · 고정된 출처 분석 앞 그늘) · 마우스 화면에서는 넘기기 단추와 세로 휠 → 가로 이동
+//   · 아래 탭 막대: 전체 메뉴의 '아래 탭 고르기'에서 다섯 칸까지 골라 바꾼다(이 기기에만 저장)
 //   · 머리·탭 줄 높이를 --bar-h · --views-h 로 알려 sticky 요소가 겹치지 않게
+import { NAV, TAB_MAX, DEFAULT_TABS, ITEMS, byId, cleanTabs, tabLink, absHref } from './tabs.mjs';
+
 const views = document.querySelector('nav.views');
 const row = views?.querySelector('.views-in');
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -79,3 +82,51 @@ if (row) {
   document.fonts?.ready.then(() => { reveal(false); edges(); });
 }
 heights();
+
+/* ── 아래 탭 고르기 ── */
+(function tabs() {
+  const bar = document.querySelector('.tabbar'), sheet = document.querySelector('#moreSheet .sh-in'), more = bar?.querySelector('#moreBtn');
+  if (!bar || !more) return;
+  const KEY = 'gk-tabs', abs = !document.querySelector('.views [data-view]');   // 종합 화면만 app.js 가 data-view 로 보기를 바꾼다
+  const saved = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+  let cur = cleanTabs(saved());
+  // 지금 화면: 위쪽 탭 줄에서 고른 칸, 줄에 없는 화면은 주소로
+  const here = () => {
+    const a = document.querySelector('.views [aria-selected="true"]');
+    return a ? ITEMS.find((x) => (a.dataset.view ? x.view === a.dataset.view : absHref(x) === a.getAttribute('href')))?.id : ITEMS.find((x) => !x.view && x.href === location.pathname)?.id;
+  };
+  const mark = () => {
+    const id = here();
+    bar.querySelectorAll('a').forEach((a, i) => (cur[i] === id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    more.toggleAttribute('data-on', !cur.includes(id));
+  };
+  const draw = () => {
+    bar.querySelectorAll('a').forEach((a) => a.remove());
+    more.insertAdjacentHTML('beforebegin', cur.map((id) => tabLink(id, { abs })).join(''));
+    bar.style.setProperty('--tab-n', cur.length + 1);
+    mark();
+  };
+  if (cur.join() !== DEFAULT_TABS.join()) draw(); else mark();
+  if (views) new MutationObserver(mark).observe(views, { subtree: true, attributes: true, attributeFilter: ['aria-selected'] });
+  if (!sheet) return;
+  const box = document.createElement('details');
+  box.className = 'tp';
+  const paint = () => {
+    box.innerHTML = `<summary>아래 탭 고르기<span>${cur.length}/${TAB_MAX}칸</span></summary><p>자주 보는 화면을 누른 순서대로 아래에 놓습니다. 빼도 전체 메뉴에는 그대로 있습니다.</p>
+      <div class="tp-l">${NAV.flatMap((g) => g.items).map((x) => { const n = cur.indexOf(x.id); return `<button type="button" data-tp="${x.id}" aria-pressed="${n >= 0}">${x.label}<i>${n >= 0 ? n + 1 : ''}</i></button>`; }).join('')}</div>
+      <button type="button" class="tp-r" data-tp-reset>기본값으로</button>`;
+  };
+  const save = (ids) => { cur = ids; try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch { /* 저장 불가: 이번 화면에서만 */ } draw(); paint(); };
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tp]');
+    if (e.target.closest('[data-tp-reset]')) { save([...DEFAULT_TABS]); return; }
+    if (!b || !byId(b.dataset.tp)) return;
+    const id = b.dataset.tp, on = cur.includes(id), note = box.querySelector('p');
+    if (on && cur.length === 1) { note.textContent = '한 칸은 남겨 두어야 합니다.'; return; }
+    if (!on && cur.length >= TAB_MAX) { note.textContent = `${TAB_MAX}칸이 모두 찼습니다. 하나를 빼고 다시 눌러 주세요.`; return; }
+    save(on ? cur.filter((x) => x !== id) : [...cur, id]);
+    box.querySelector(`[data-tp="${id}"]`)?.focus({ preventScroll: true });
+  });
+  paint();
+  sheet.querySelector('.sh-grp')?.before(box);
+})();

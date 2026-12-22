@@ -1,4 +1,4 @@
-// 광역 16곳(전남광주통합특별시 2026-07-01 출범 · 민주당도 2026-08-15 통합시당으로 첫 위원장 선출) · 시군구 이름 (의존성 0)
+// 광역 16곳(전남광주통합특별시 2026-07-01 출범 · 민주당도 2026-08-15 통합시당으로 첫 위원장 선출) · 시군구 이름 (의존성 0) — 화면(지역 고르기)과 서버(제목 판정)가 함께 쓴다
 //   인천은 2026-07-01 개편(제물포구·영종구·서해구·검단구) 반영. 일반구(수원시 장안구 등)는 시로 묶는다.
 //   org: 제목에서 그 시도당을 가리키는 표기 · re: 제목에서 그 지역을 가리키는 표기 · site: 시도당 누리집(중앙당 '시도당 찾기' 기준)
 const L = (s) => s.split(" ");
@@ -26,6 +26,13 @@ export const sidoById = (id) => SIDO.find((s) => s.id === id) || null;
 export function sidoOf(title) {
   const t = String(title).replace(/경기\s*(도\s*)?광주(시)?/g, "경기").replace(/경기\s*광주(시)?/g, "경기");
   return SIDO.filter((s) => s.re.test(t)).map((s) => s.id);
+}
+
+// 시도당 이름이 제목에 있으면 그 시도만('서울 잔류하면… 민주당 부산' → 부산), 없으면 지역 이름으로
+export function sidoOfOrg(title) {
+  const t = String(title);
+  const org = SIDO.filter((s) => (s.id === "jngj" ? /(전남광주|전남·광주|광주·전남)\S*시당|(?<!경기\s?)광주시당|전남도당/ : new RegExp(`${s.org}|민주당?\\s*${s.name}(?![가-힣]*(지사|시장))`)).test(t)).map((s) => s.id);
+  return org.length ? org : sidoOf(t);
 }
 
 // 지역(시군구) 판정: 이름에서 시·군·구를 뗀 줄기로 찾되, 한 글자 줄기(중·동·서·남·북구)나 여러 시도에 있는 이름은

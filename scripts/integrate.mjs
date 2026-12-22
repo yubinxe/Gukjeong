@@ -1,4 +1,4 @@
-// 운영 소스(정적 홈)에 증분 모듈을 잇는다 — 모션 계층 · 공용 계층(자동 갱신·상태·겹침 수정) · 탐색 계층(shell) · 오늘의 브리핑 · 공직자 재산 동향 · 스타트업.
+// 운영 소스(정적 홈)에 증분 모듈을 잇는다 — 모션 계층 · 공용 계층(자동 갱신·상태·겹침 수정) · 탐색 계층(shell) · 오늘의 브리핑 · 공직자 재산 동향 · 스타트업 · 민주당 · 여성·청년.
 //   node scripts/integrate.mjs <운영 소스 폴더>          바꿀 내용을 보여 주고 적용
 //   node scripts/integrate.mjs <운영 소스 폴더> --dry    보여 주기만
 // 위쪽 탭 줄·전체 메뉴는 NAV 표로 다시 만든다(보기 이름·data-view 는 운영 app.js 와 같게). 아래 탭 막대(휴대폰)도 같은 표의 DEFAULT_TABS.
@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { rebrand, OLD as OLD_NAME, NEW as NEW_NAME } from "./brand.mjs";
 import { NAV, NAV_V, DEFAULT_TABS, tabLink } from "../shell/tabs.mjs";
 
-const MOTION_V = "2", CORE_V = "4", SHELL_V = "2", LOOK_V = "1";
+const MOTION_V = "2", CORE_V = "4", SHELL_V = "3", LOOK_V = "1";
 // 탐색 구조(순서·묶음·이름·아래 탭)는 shell/tabs.mjs 한 곳에서 관리한다 — 화면(shell.js)과 같은 표.
 export { NAV, NAV_V };
 export function navTabs(selected = "home") {
@@ -53,6 +53,10 @@ export function patchIndex(html) {
     html = html.replace(/(<link rel="stylesheet" href="\/shell\/shell\.css[^"]*">)/, `$1\n<link rel="stylesheet" href="/shell/look.css?v=${LOOK_V}">`);
     changes.push("머리: 지면 계층(look.css) — 데일리 브리핑의 활자·간격·면을 모든 화면에");
   }
+  // 이미 이어 둔 계층의 판 번호를 올린다(브라우저가 옛 파일을 쓰지 않게)
+  const before = html;
+  for (const [f, v] of [["motion/motion", MOTION_V], ["core/core", CORE_V], ["shell/shell", SHELL_V], ["shell/look", LOOK_V]]) html = html.replace(new RegExp(`(/${f}\\.(?:css|js)\\?v=)\\d+`, "g"), `$1${v}`);
+  if (html !== before) changes.push("머리: 계층 판 번호 갱신");
   const term = '<div><dt>임기</dt><dd id="term">-</dd></div>';
   if (html.includes(term)) {
     html = html.replace(term, '<div hidden><dt>임기</dt><dd id="term">-</dd></div>');
@@ -279,6 +283,19 @@ export function patchApi(js) {
   return { js, changes };
 }
 
+// vercel.json: 원천을 차례로 읽는 함수는 첫 수집이 길다 — 실행 시간 상한을 넉넉히
+export const SLOW_API = { "api/startup.mjs": 45, "api/party.mjs": 60, "api/agenda.mjs": 60 };
+export function patchVercel(text) {
+  const cfg = JSON.parse(text), changes = [];
+  if (!cfg.functions) return { text, changes };      // 상한을 따로 두지 않는 배포는 그대로
+  for (const [f, sec] of Object.entries(SLOW_API)) {
+    if (cfg.functions[f]?.maxDuration >= sec) continue;
+    cfg.functions[f] = { ...cfg.functions[f], maxDuration: sec };
+    changes.push(`vercel.json: ${f} 실행 시간 상한 ${sec}초`);
+  }
+  return { text: changes.length ? `${JSON.stringify(cfg, null, 2)}\n` : text, changes };
+}
+
 export function patchStyle(css) {
   const changes = [];
   for (const p of STYLE_PATCHES) {
@@ -313,6 +330,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dashFile = join(root, "api/dashboard.js");
   const d = patchApi(await readFile(dashFile, "utf8"));
   c.changes.push(...d.changes);
+  const vcFile = join(root, "vercel.json");
+  const vc = await readFile(vcFile, "utf8").then(patchVercel, () => ({ changes: [] }));
+  a.changes.push(...vc.changes);
   // 이름만 바뀌는 운영 파일: 세계 지도 복사 문구(atlas.js) · 홈 화면 앱 이름(manifest) · 스타일 머리 주석
   const named = [];
   for (const rel of ["assets/atlas.js", "manifest.webmanifest", "assets/style.css"]) {
@@ -337,6 +357,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (b.changes.length) await writeFile(app, b.js);
     if (c.changes.length) await writeFile(sty, c.css);
     if (d.changes.length) await writeFile(dashFile, d.js);
+    if (vc.changes.length) await writeFile(vcFile, vc.text);
     for (const [f, t] of named) await writeFile(f, t);
     for (const [f, h] of pages) await writeFile(f, h);
   }

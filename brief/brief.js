@@ -74,7 +74,7 @@ function tabs(feed) {
 function hero(feed, ranked, now) {
   const focus = ranked.filter((x) => x.s.grade !== 'etc');
   const soon = focus.filter((x) => x.s.dl?.kind === 'apply' && x.s.dl.left <= 3).length;
-  $('#b4Date').textContent = `브리핑 · ${KD.format(new Date(now))}`;
+  $('#b4Date').textContent = `데일리 브리핑 · ${KD.format(new Date(now))}`;
   $('#b4Total').textContent = focus.length;
   $('#b4Sub').innerHTML = `사흘 안 마감 <b>${soon}</b><i>·</i>최우선 <b>${focus.filter((x) => x.s.grade === 'top').length}</b>${fresh.size ? `<i>·</i>새 공고 <b>${fresh.size}</b>` : ''}<i>·</i>기타 <b>${ranked.length - focus.length}</b>건은 아래로 접어 둠`;
   $('#b4Stats').innerHTML = DOMAINS.map(([k, l], i) => {

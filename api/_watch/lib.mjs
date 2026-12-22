@@ -21,7 +21,7 @@ export async function readSource(src, { fetchImpl = fetch, timeout = 7000, now =
     const body = await decode(res);
     const raw = src.type === "board"
       ? extract(body, res.finalUrl || res.url || src.url).filter((x) => !src.match || src.match.test(x.url || ""))
-        .map((x) => ({ title: x.title, link: x.url || src.url, at: x.date ? iso(Date.parse(`${x.date}T00:00:00+09:00`)) : null, day: true, outlet: src.name }))
+        .map((x) => ({ title: x.title.replace(/^[·•\-\s]+/, ""), link: x.url || src.url, at: x.date ? iso(Date.parse(`${x.date}T00:00:00+09:00`)) : null, day: true, outlet: src.name }))
       : parseFeed(body).map((x) => { const s = splitOutlet(x.title, x.source); return { title: s.title, link: x.link, at: x.at, outlet: s.outlet || src.name }; });
     const cut = src.days ? now - src.days * 86400e3 : 0;
     const items = raw.filter((x) => !x.at || (Date.parse(x.at) <= now + 3600e3 && Date.parse(x.at) > cut)).map((x) => ({ ...x, source: src.id, official: src.type === "board" || !!src.official }));
@@ -58,18 +58,56 @@ export function createMemo(ttl, now = () => Date.now(), max = 60) {
   };
 }
 
+// 두 번째 묶기: 글자 유사도로 못 묶은 같은 사안(제목 표현이 매체마다 크게 다른 큰 이슈)을 핵심 낱말로 묶는다.
+//   48시간 안에 뜻이 있는 낱말을 셋 이상, 짧은 쪽 제목의 절반 넘게 함께 쓰면 같은 사안. common: 그 화면 어디에나 나오는 말(지역·의원·정당)은 세지 않는다
+const JOSA = /(으로|에서|에게|까지|부터|이다|하는|했다|한다|은|는|이|가|을|를|의|에|로|도|과|와|서|엔|만)$/;
+const COMMON = /^(민주당?|더불어민주당?|국민의힘|국힘|의원|위원장|대표|원내대표|지도부|속보|단독|종합|영상|현장영상|오늘|내년|올해|관련|추진|대한|위해|통해|기자|뉴스)$/;
+const HANJA = { 曺: " 조희대 ", 與: " 민주당 ", 野: " 국민의힘 ", 李: " 이재명 ", 靑: " 청와대 ", 檢: " 검찰 ", 美: " 미국 " };
+export function words(title, common = []) {
+  const t = String(title).replace(/[曺與野李靑檢美]/g, (c) => HANJA[c]).replace(/[^0-9A-Za-z가-힣]+/g, " ").trim();
+  return new Set(t.split(" ").map((w) => (w.length >= 3 ? w.replace(JOSA, "") : w)).filter((w) => w.length >= 2 && !COMMON.test(w) && !common.some((c) => w.startsWith(c))));
+}
+export function mergeByWords(events, common = [], windowH = 48) {
+  const out = [];
+  for (const e of [...events].sort((a, b) => b.count - a.count || a.firstAt.localeCompare(b.firstAt))) {
+    const w = words(e.title, common);
+    let host = null;
+    for (const c of out) {
+      if (Math.abs(Date.parse(e.lastAt) - Date.parse(c.lastAt)) > windowH * 3600e3) continue;
+      let n = 0;
+      for (const x of w) if (c.w.has(x)) n++;
+      const r = n / Math.min(w.size, c.w.size);
+      if ((n >= 3 && r >= 0.5) || (n >= 4 && r >= 0.4)) { host = c; break; }
+    }
+    if (!host) { out.push({ ...e, w }); continue; }
+    host.count += e.count;
+    host.outlets = [...new Set([...host.outlets, ...e.outlets])];
+    host.related = [...host.related, { title: e.title, link: e.link, outlet: e.outlet, at: e.at || e.firstAt }, ...e.related].slice(0, 12);
+    if (e.lastAt > host.lastAt) host.lastAt = e.lastAt;
+    if (e.firstAt < host.firstAt) host.firstAt = e.firstAt;
+  }
+  return out.map(({ w, ...e }) => e);
+}
+// 사진 설명·영상 제목처럼 내용이 없는 글, 신청 요령 모음 글
+const CAP_MARK = /(\[(포토|사진|화보|인사|부고)[^\]]*\]|「[^」]*포토[^」]*」|포토오늘|기념\s*촬영|현장영상|\.\s*(연합뉴스|뉴시스|뉴스1)\s*$)/;
+const CAP_POSE = /(하는|향하는|들어서는|나서는|나누는|마친|잡은|듣는|앉은)\s[^"“”‘’'…,]*(대표|의장|위원장|의원(들)?|지도부|장관|최고위원)\s*$/;
+export const isCaption = (t) => CAP_MARK.test(t) || CAP_POSE.test(t);
+
 // 뉴스 → 사건. label(title) → { kind, ... } 를 붙이고, 같은 주소·제목은 하나로, 비슷한 제목은 한 사건으로
-export function toEvents(items, label = () => ({})) {
+// 제목 끝에 매체 이름이 한 번 더 붙은 것('…부족했다:○○신문')은 떼어 낸다
+const trimOutlet = (t, o) => { const s = String(t).trim(); return o && s.endsWith(o) ? s.slice(0, -o.length).replace(/\s*[:\-–|·]\s*$/, "") || s : s; };
+export function toEvents(items, label = () => ({}), { common = [] } = {}) {
   const seen = new Set(), list = [];
-  for (const x of items) {
-    if (!x.at) continue;
+  for (const it of items) {
+    const x = { ...it, title: trimOutlet(it.title, it.outlet) };
+    if (!x.at || isCaption(x.title)) continue;
     const k = `${x.title}|${x.outlet}`;
     if (seen.has(k)) continue;
     const l = label(x.title);
     if (!l) continue;
     seen.add(k); list.push({ ...x, ...l });
   }
-  return cluster(list).map(({ source, official, day, ...e }) => e);
+  return mergeByWords(cluster(list), common).map(({ source, official, day, summary, at, ...e }) => e);
 }
 // 중요도: 매체 수가 우선, 같은 수면 최신. 24시간이 지나면 하루마다 매체 하나씩 깎는다
 export const weight = (e, now) => (e.outlets?.length || 1) - Math.max(0, (now - Date.parse(e.lastAt)) / 86400e3 - 1);

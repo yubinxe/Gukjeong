@@ -64,3 +64,24 @@
 
 @media (prefers-reduced-motion: reduce) { .views::before, .sh-list a { transition: none; } }
 @media print { .vw-arr { display: none !important; } }
+
+/* ── 아래 탭: 고른 개수만큼 칸을 나눈다 · 아래 탭 고르기 ── */
+@media (max-width: 760px) { .tabbar { grid-template-columns: repeat(var(--tab-n, 6), minmax(0, 1fr)); } .tabbar span { white-space: nowrap; letter-spacing: -.02em; } }
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 1000px) { .tabbar { grid-template-columns: repeat(var(--tab-n, 6), minmax(0, 110px)); } }
+.tp { border-bottom: 1px solid var(--line); }
+.tp[open] { padding-bottom: 12px; }
+.tp summary { display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 4px; cursor: pointer; list-style: none; font-size: 15px; font-weight: 700; }
+.tp summary::-webkit-details-marker { display: none; }
+.tp summary span { font-size: 13px; font-weight: 500; color: var(--muted); }
+.tp p { margin: 0 4px 10px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.tp-l { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tp button { font: inherit; color: var(--text); cursor: pointer; }
+.tp-l button { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 46px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 10px; background: none; font-size: 14px; font-weight: 600; text-align: left; }
+.tp-l button i { flex: none; min-width: 20px; text-align: center; font-style: normal; font-size: 13px; font-weight: 700; color: var(--brass); font-variant-numeric: tabular-nums; }
+.tp-l button[aria-pressed="true"] { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+.tp-r { min-height: 44px; margin-top: 6px; padding: 0 4px; border: 0; background: none; font-size: 13.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line); }
+
+/* 내려 읽을 때 머리가 접히면(motion.css) 그 아래 붙는 단추 줄도 같은 만큼 올라간다 */
+.ds-top, .b4-tabs { transition: transform var(--mo-nav, 240ms) var(--mo-ease, ease); }
+.mo-compact body:has(.bar.mo-sticky) :is(.ds-top, .b4-tabs) { transform: translateY(calc(-1 * var(--bar-h, 0px))); }
+@media (prefers-reduced-motion: reduce) { .ds-top, .b4-tabs { transition: none; } }

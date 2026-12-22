@@ -5,7 +5,7 @@ import { fetchKo, decode } from "./_opportunities/lib.mjs";
 import { TOPICS, NEWS, GOV, BILLS, topicsOf, topicById, lawTopics, isNoise, parseBills } from "./_agenda/lib.mjs";
 
 // 입법예고 목록은 여러 쪽 — 같은 사이트이므로 차례로, 정해진 시간 안에서만
-export async function readBills({ fetchImpl = fetch, pages = 8, budget = 14000 } = {}) {
+export async function readBills({ fetchImpl = fetch, pages = 12, budget = 14000 } = {}) {
   const t0 = Date.now(), seen = new Set(), items = [];
   let ok = false, status = 0, error = null, read = 0;
   for (let p = 1; p <= pages && Date.now() - t0 < budget - 1500; p++) {

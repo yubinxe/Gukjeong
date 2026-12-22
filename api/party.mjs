@@ -3,11 +3,11 @@
 // GET /api/party?sido=gyeonggi&area=수원시&member=홍길동 → 한 지역(시군구) + 의원 이름(선택) 보도 30일
 // 서울 리전(icn1) — 당 누리집이 해외 접속을 막는다(vercel.json). 요청마다 수집하지 않도록 CDN 10분 보관.
 import { createReader, createMemo, sourceMeta, toEvents, byTime, byWeight, within } from "./_watch/lib.mjs";
-import { CENTRAL, METRO, SIDO, sidoById, sidoOf, sidoSources, areaSources, areaMatcher, isParty, kindOf, isWomenYouth } from "./_party/lib.mjs";
+import { CENTRAL, METRO, SIDO, sidoById, sidoOf, sidoOfOrg, sidoSources, areaSources, areaMatcher, isParty, kindOf, isWomenYouth, RIVAL } from "./_party/lib.mjs";
 
 const NAME = /^[가-힣]{2,5}$/; // 의원 이름: 한글 2–5자만(검색어로 그대로 들어가므로)
 const official = (rs, n = 12) => rs.filter((r) => r.group === "당 공식").flatMap((r) => r.items.map((x) => ({ board: r.id, boardName: r.name, title: x.title, link: x.link, at: x.at })))
-  .filter((x) => x.at).sort((a, b) => b.at.localeCompare(a.at)).filter((x, i, l) => l.findIndex((y) => y.title === x.title) === i).slice(0, n);
+  .filter((x) => x.at).sort((a, b) => b.at.localeCompare(a.at)).filter((x, i, l) => l.findIndex((y) => y.title === x.title) === i).filter((x, i, l) => l.filter((y, j) => j < i && y.board === x.board).length < n);
 const label = (t) => (isParty(t) ? { kind: kindOf(t), wy: isWomenYouth(t) } : null);
 
 export function createHandler({ readAll, now = () => Date.now(), ttl = 5 * 60e3 } = {}) {
@@ -21,7 +21,7 @@ export function createHandler({ readAll, now = () => Date.now(), ttl = 5 * 60e3 
     // 여성·청년위원회 검색은 14일치라 '지금' 목록에 섞지 않고 따로
     const cn = toEvents(news(c.filter((r) => r.id !== "gn-wy")), label);
     const wy = toEvents(news(c), (x) => (isParty(x) && isWomenYouth(x) ? { kind: kindOf(x) } : null)).sort(byTime).slice(0, 12);
-    const me = toEvents(news(m), (x) => { const s = sidoOf(x); return isParty(x) && s.length ? { kind: kindOf(x), sido: s } : null; });
+    const me = toEvents(news(m), (x) => { const s = sidoOfOrg(x); return isParty(x) && !RIVAL.test(x) && s.length ? { kind: kindOf(x), sido: s } : null; });
     const metro = SIDO.map((s) => {
       const list = me.filter((e) => e.sido.includes(s.id));
       return { id: s.id, name: s.name, org: s.org, site: s.site, week: list.filter((e) => within(e, 168, t)).length, n: list.length, top: [...list].sort(byWeight(t))[0] || null };
@@ -32,7 +32,7 @@ export function createHandler({ readAll, now = () => Date.now(), ttl = 5 * 60e3 
       central: {
         day: cn.filter((e) => within(e, 24, t)).length, total: cn.length,
         top: [...cn].filter((e) => within(e, 48, t)).sort(byWeight(t)).slice(0, 5),
-        events: [...cn].sort(byTime).slice(0, 150), official: official(c, 40), wy,
+        events: [...cn].sort(byTime).slice(0, 150), official: official(c, 10), wy,
       },
       metro,
     };
@@ -45,9 +45,9 @@ export function createHandler({ readAll, now = () => Date.now(), ttl = 5 * 60e3 
       // 의원 이름이 제목에 있으면 지역 이름이 없어도 그 지역 소식으로. 정당 표기가 없는 지역 현안은 local 로 구분
       events = toEvents(news(rs), (x) => {
         const me = !!member && x.includes(member), here = hit(x);
-        return me || here ? { kind: kindOf(x), member: me, party: me || isParty(x) } : null;
-      });
-    } else events = toEvents(news(rs), (x) => (isParty(x) && sidoOf(x).includes(s.id) ? { kind: kindOf(x), wy: isWomenYouth(x) } : null));
+        return me || here ? { kind: kindOf(x), member: me, party: me || (isParty(x) && !RIVAL.test(x)) } : null;
+      }, { common: [area.replace(/(시|군|구)$/, ""), area, ...(member ? [member] : [])] });
+    } else events = toEvents(news(rs), (x) => (isParty(x) && !RIVAL.test(x) && sidoOf(x).includes(s.id) ? { kind: kindOf(x), wy: isWomenYouth(x) } : null));
     return {
       level: area ? "local" : "metro", generatedAt: new Date(t).toISOString(), region: process.env.VERCEL_REGION || null,
       sido: { id: s.id, name: s.name, org: s.org, site: s.site }, area: area || null, member: member || null,
