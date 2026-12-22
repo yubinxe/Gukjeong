@@ -1,7 +1,7 @@
 // GET /api/startup            → 최근 30일 창업 생태계 사건(투자·상장·인수·펀드·정책·구조조정·해외·생태계) + 1·7·30일 통계
 // GET /api/startup?days=7     → 사건 목록을 7일로 줄여서(통계는 늘 1·7·30일 모두)
 // 서울 리전(icn1) — 공식 기관 게시판 일부가 해외 접속을 막는다(vercel.json). 페이지 요청마다 수집하지 않도록 CDN 15분 보관.
-import { SOURCES, scanSource, cluster, stats } from "./_startup/lib.mjs";
+import { SOURCES, scanSource, cluster, stats } from "./lib.mjs";
 
 const MAX_EVENTS = 900; // 30일 사건 전부(통계와 목록이 같은 모집단이어야 한다)
 export function createHandler({ sources = SOURCES, scanner = scanSource, now = () => Date.now(), gap = () => new Promise((r) => setTimeout(r, 800)) } = {}) {

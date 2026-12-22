@@ -32,13 +32,7 @@
     "api/opportunities.mjs": {
       "maxDuration": 45
     },
-    "api/startup.mjs": {
-      "maxDuration": 45
-    },
-    "api/party.mjs": {
-      "maxDuration": 60
-    },
-    "api/agenda.mjs": {
+    "api/desk.mjs": {
       "maxDuration": 60
     }
   },
@@ -77,6 +71,20 @@
           "value": "public, max-age=600, stale-while-revalidate=604800"
         }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/party",
+      "destination": "/api/desk?of=party"
+    },
+    {
+      "source": "/api/agenda",
+      "destination": "/api/desk?of=agenda"
+    },
+    {
+      "source": "/api/startup",
+      "destination": "/api/desk?of=startup"
     }
   ]
 }

@@ -1,5 +1,5 @@
 // 감시 공용 — 뉴스 검색(RSS)·공식 게시판을 읽어 '사건'으로 묶는 공통 부품 (의존성 0, 테스트: test/watch.test.mjs)
-//   민주당(api/party.mjs)·여성·청년(api/agenda.mjs)이 함께 쓴다. 게시판 해석은 _opportunities, 피드 해석·묶기는 _startup 것을 그대로 쓴다.
+//   민주당(api/_party)·여성·청년(api/_agenda)이 함께 쓴다. 게시판 해석은 _opportunities, 피드 해석·묶기는 _startup 것을 그대로 쓴다.
 // 원칙: 피드·게시판에 실제로 있는 글만. 지역·쟁점은 제목에서 읽히는 것만 붙이고 추정하지 않는다. 같은 소식은 한 건.
 import { extract, decode, fetchKo } from "../_opportunities/lib.mjs";
 import { parseFeed, splitOutlet, cluster } from "../_startup/lib.mjs";
