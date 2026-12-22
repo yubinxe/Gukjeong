@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { SIDO, sidoOf, sidoOfOrg, areaMatcher } from "../party/regions.mjs";
 import { isParty, RIVAL, kindOf, CENTRAL, METRO, areaSources } from "../api/_party/lib.mjs";
-import { toEvents, isCaption, mergeByWords, createReader } from "../api/_watch/lib.mjs";
+import { toEvents, isCaption, mergeByWords, createReader, cleanOutlet } from "../api/_watch/lib.mjs";
 import { createHandler } from "../api/party.mjs";
 import { memo, dayLabel, ago, safeUrl, topOf, row } from "../desk/desk.mjs";
 
@@ -18,10 +18,10 @@ test("광역 판정: 낱말 속 지역 이름에 속지 않고, 시도당 이름
   assert.deepEqual(sidoOfOrg("민주당 인천시당 청년위원회 출범"), ["incheon"]);
 });
 test("지역 판정: 여러 곳에 있는 이름은 시도 이름이 함께 있어야 한다", () => {
-  const seo = areaMatcher("busan", "서구"), gm = areaMatcher("gyeonggi", "광명시");
+  const seo = areaMatcher("busan", "서구"), gm = areaMatcher("gyeonggi", "수원시");
   assert.equal(seo("부산 서구 주민 간담회"), true);
   assert.equal(seo("대전 서구 주민 간담회"), false);
-  assert.equal(gm("광명시의회 정례회 마무리"), true);
+  assert.equal(gm("수원시의회 정례회 마무리"), true);
   assert.equal(areaMatcher("gyeonggi", "서구"), null);
 });
 test("당 판정: 해외 민주당은 빼고, 다른 당이 주어인 글은 시도당 소식에서 뺀다", () => {
@@ -38,6 +38,7 @@ test("종류: 정책은 인용부호만으로 공방이 되지 않는다", () =>
 });
 test("사진 설명은 빼고, 표현이 다른 같은 사안은 한 건으로, 꼬리에 붙은 매체 이름은 뗀다", () => {
   for (const t of ["발언하는 가나다 민주당 원내대표", "[포토] 민주당 최고위", "회의 참석 후 기념촬영"]) assert.equal(isCaption(t), true, t);
+  assert.deepEqual([cleanOutlet("https://www.example.invalid/"), cleanOutlet("가상일보|나상보")], ["example.invalid", "가상일보"]);
   assert.equal(isCaption("민주당 가나다 원내대표 \"예산 처리\""), false);
   const mk = (title, outlet, h) => ({ title, outlet, link: `https://example.invalid/${encodeURIComponent(outlet)}`, at: at(h) });
   const ev = toEvents([mk("가나다 의원, 철도망 예산 증액 공식 제안:가상일보", "가상일보", 3), mk("철도망 예산 증액 제안한 가나다 의원 왜", "나상신문", 2), mk("도서관 새 단장", "다상뉴스", 2)]);
@@ -51,7 +52,7 @@ const res = () => ({ h: {}, code: 200, setHeader(k, v) { this.h[k] = v; }, statu
 const reader = (items) => async (src) => src.map((s) => ({ ...s, ok: true, status: 200, items: items(s) }));
 test("API: 중앙+광역 한눈에 · 시도당 · 지역(의원 이름) · 잘못된 요청", async () => {
   const items = (s) => s.group === "당 공식" ? [{ title: `${s.name} 가상 글`, link: "https://example.invalid/o", at: at(5) }]
-    : [{ title: "민주당 경기도당 가상 정책 발표", link: "https://example.invalid/1", at: at(2), outlet: "가상일보" }, { title: "국힘 경기도당 가상 논평", link: "https://example.invalid/2", at: at(2), outlet: "가상일보" }, { title: "광명시 가상 예산 확정", link: "https://example.invalid/3", at: at(3), outlet: "가상일보" }, { title: "홍길동 의원 가상 법안 발의", link: "https://example.invalid/4", at: at(4), outlet: "나상신문" }];
+    : [{ title: "민주당 경기도당 가상 정책 발표", link: "https://example.invalid/1", at: at(2), outlet: "가상일보" }, { title: "국힘 경기도당 가상 논평", link: "https://example.invalid/2", at: at(2), outlet: "가상일보" }, { title: "수원시 가상 예산 확정", link: "https://example.invalid/3", at: at(3), outlet: "가상일보" }, { title: "홍길동 의원 가상 법안 발의", link: "https://example.invalid/4", at: at(4), outlet: "나상신문" }];
   const h = createHandler({ readAll: reader(items), now: () => NOW });
   const get = async (query) => { const r = res(); await h({ method: "GET", query }, r); return r; };
   const o = (await get({})).body;
@@ -61,10 +62,10 @@ test("API: 중앙+광역 한눈에 · 시도당 · 지역(의원 이름) · 잘�
   assert.equal(o.metro.find((m) => m.id === "jeju").top, null);
   const m = (await get({ sido: "gyeonggi" })).body;
   assert.deepEqual(m.events.map((e) => e.title), ["민주당 경기도당 가상 정책 발표"]);
-  const l = (await get({ sido: "gyeonggi", area: "광명시", member: "홍길동" })).body;
+  const l = (await get({ sido: "gyeonggi", area: "수원시", member: "홍길동" })).body;
   assert.equal(l.events.find((e) => e.member).title, "홍길동 의원 가상 법안 발의");
-  assert.equal(l.events.find((e) => /광명시/.test(e.title)).party, false);
-  for (const q of [{ sido: "없음" }, { sido: "gyeonggi", area: "서구" }, { sido: "gyeonggi", area: "광명시", member: "a\" OR b" }]) assert.equal((await get(q)).code, 400);
+  assert.equal(l.events.find((e) => /수원시/.test(e.title)).party, false);
+  for (const q of [{ sido: "없음" }, { sido: "gyeonggi", area: "서구" }, { sido: "gyeonggi", area: "수원시", member: "a\" OR b" }]) assert.equal((await get(q)).code, 400);
   const p = res(); await h({ method: "POST" }, p); assert.equal(p.code, 405);
 });
 test("API: 원천이 모두 막히면 짧게만 보관한다", async () => {
@@ -74,7 +75,7 @@ test("API: 원천이 모두 막히면 짧게만 보관한다", async () => {
   assert.equal(r.body.central.total, 0);
 });
 test("지역 검색어에 의원 이름이 들어간다", () => {
-  const u = areaSources("gyeonggi", "광명시", "홍길동");
+  const u = areaSources("gyeonggi", "수원시", "홍길동");
   assert.equal(u.length, 3); assert.ok(decodeURIComponent(u[0].url).includes('"홍길동"'));
 });
 test("보고용 글: 제목·매체·시각만 옮기고 묶음별로 번호를 매긴다", () => {

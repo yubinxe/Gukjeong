@@ -13,9 +13,9 @@ export const CENTRAL = [
   { id: "gn-policy", group: "언론 검색", name: "검색 · 정책·입법", type: "rss", days: 4, url: GN("민주당 (당론 OR 정책위 OR 당정협의 OR 법안) when:3d") },
   { id: "gn-wy", group: "언론 검색", name: "검색 · 여성·청년위원회", type: "rss", days: 14, url: GN("민주당 (전국여성위원회 OR 전국청년위원회 OR 여성위원장 OR 청년위원장 OR 대학생위원회) when:14d") },
 ];
-// 광역 한눈에: 여덟 갈래로 나눠 묻는다(한 번에 16곳을 물으면 100건 상한에 큰 시도가 자리를 다 차지한다)
+// 광역 한눈에: 열 갈래로 나눠 묻는다(한 번에 16곳을 물으면 100건 상한에 큰 시도가 자리를 다 차지한다)
 const orgs = (ids) => ids.map((id) => { const s = sidoById(id); return s.id === "jngj" ? "전남광주 시당 OR 광주시당 OR 전남도당" : s.org; }).join(" OR ");
-export const METRO = [["seoul", "incheon"], ["gyeonggi"], ["gangwon", "jeju"], ["daejeon", "sejong"], ["chungbuk", "chungnam"], ["jngj", "jeonbuk"], ["daegu", "gyeongbuk"], ["busan", "ulsan", "gyeongnam"]]
+export const METRO = [["seoul", "incheon"], ["gyeonggi"], ["gangwon", "jeju"], ["daejeon", "sejong"], ["chungbuk"], ["chungnam"], ["jngj"], ["jeonbuk"], ["daegu", "gyeongbuk"], ["busan", "ulsan", "gyeongnam"]]
   .map((ids, i) => ({ id: `gn-metro${i + 1}`, group: "언론 검색", name: `검색 · ${ids.map((x) => sidoById(x).name).join("·")}`, type: "rss", days: 14, url: GN(`민주당 (${orgs(ids)}) when:14d`) }));
 
 export function sidoSources(id) {

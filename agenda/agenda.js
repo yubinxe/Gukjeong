@@ -17,7 +17,7 @@ function go(next) {
 async function fetchNow(force) {
   if (S.d && !force && Date.now() - S.got < 10 * 60e3) return;
   S.busy = true; S.err = ''; status();
-  try { S.d = await load('/api/agenda'); S.got = Date.now(); } catch (e) { S.err = e.name === 'TimeoutError' ? '응답이 늦어 멈췄습니다.' : '자료를 받지 못했습니다.'; }
+  try { S.d = await load('/api/agenda'); S.got = Date.now(); } catch (e) { S.err = e.name === 'TimeoutError' ? '응답이 늦어 멈췄습니다.' : '연결이 고르지 않습니다.'; }
   S.busy = false; render();
 }
 function status() {
@@ -37,7 +37,7 @@ function render() {
   $('#side').innerHTML = chips(SIDES, S.s, 'side');
   $('#kick').textContent = `여성·청년 현안 · ${today()}`;
   status(); $('#src').hidden = !d;
-  if (!d) { $('#title').textContent = '소식을 모으고 있습니다'; $('#view').innerHTML = S.err ? '<p class="ds-0">연결을 확인한 뒤 다시 받아 주십시오.</p>' : `<ol class="ds-box">${skeleton(5)}</ol>`; return; }
+  if (!d) { $('#title').textContent = S.err ? '자료를 받지 못했습니다' : '소식을 모으고 있습니다'; $('#view').innerHTML = S.err ? '<p class="ds-0">연결을 확인한 뒤 다시 받아 주십시오.</p>' : `<ol class="ds-box">${skeleton(5)}</ol>`; return; }
   const ev = d.events.filter((e) => inScope(e.topics)), day = ev.filter((e) => Date.parse(e.lastAt) > Date.parse(d.generatedAt) - 86400e3).length;
   $('#title').innerHTML = `최근 24시간, <b>${day}건</b>`;
   const groups = SIDES.slice(1).filter(([v]) => S.s === 'all' || S.s === v);

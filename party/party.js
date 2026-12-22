@@ -32,7 +32,7 @@ async function fetchNow(force) {
   const u = url();
   if (!needs() || (cache.has(u) && !force && Date.now() - cache.get(u).got < 10 * 60e3)) return;
   S.busy = true; S.err = ''; status();
-  try { cache.set(u, { d: await load(u), got: Date.now() }); } catch (e) { if (u === url()) S.err = e.name === 'TimeoutError' ? '응답이 늦어 멈췄습니다.' : '자료를 받지 못했습니다.'; }
+  try { cache.set(u, { d: await load(u), got: Date.now() }); } catch (e) { if (u === url()) S.err = e.name === 'TimeoutError' ? '응답이 늦어 멈췄습니다.' : '연결이 고르지 않습니다.'; }
   if (u === url()) { S.busy = false; render(); }
 }
 const data = () => cache.get(url())?.d || null;
@@ -42,8 +42,8 @@ function hero(d) {
   $('#kick').textContent = `민주당 ${S.l === 'local' && !S.area ? '지역' : place()} · ${today()}`;
   const c = d && (d.central || d);
   $('#title').innerHTML = S.l === 'local' && !S.area ? '어느 지역을 볼까요'
-    : S.l === 'metro' && !S.sido ? (d ? `최근 7일, 시도당 소식 <b>${d.metro.reduce((n, m) => n + m.week, 0)}건</b>` : '시도당 16곳의 소식')
-      : c ? (S.l === 'central' || c.day ? `최근 24시간, <b>${c.day}건</b>` : `최근 7일, <b>${c.week}건</b>`) : '소식을 모으고 있습니다';
+    : S.l === 'metro' && !S.sido && !(S.err && !d) ? (d ? `최근 7일, 시도당 소식 <b>${d.metro.reduce((n, m) => n + m.week, 0)}건</b>` : '시도당 16곳의 소식')
+      : c ? (S.l === 'central' || c.day ? `최근 24시간, <b>${c.day}건</b>` : `최근 7일, <b>${c.week}건</b>`) : S.err ? '자료를 받지 못했습니다' : '소식을 모으고 있습니다';
   $('#lede').textContent = S.l === 'central' ? '당 공식 게시판과 언론 보도를 함께 읽습니다. 여러 매체가 쓴 같은 소식은 한 건으로 셉니다.'
     : S.l === 'metro' ? (S.sido ? '시도당 누리집의 최근 글과, 제목에 이 지역과 당이 함께 나온 보도입니다.' : '제목에 시도당이나 지역 이름이 나온 보도를 셉니다. 누르면 그 시도당을 자세히 봅니다.')
       : '시군구 단위로 봅니다. 의원 이름을 넣으면 그 이름이 나온 보도까지 모읍니다.';
@@ -82,7 +82,7 @@ function central(d) {
     ${listSec(c.events, '중앙당')}</div>`;
 }
 function metro(d) {
-  return `<ol class="ds-metro">${d.metro.map((m) => `<li><button type="button" data-sido="${m.id}" aria-label="${esc(m.name)} 최근 7일 ${m.week}건, 자세히 보기"><b>${esc(m.name)}</b><span class="t${m.top ? '' : ' no'}">${esc(m.top?.title || '최근 2주 보도 없음')}</span><span class="n${m.week ? '' : ' no'}">${m.week}<small>건</small></span></button></li>`).join('')}</ol>
+  return `<ol class="ds-metro">${d.metro.map((m) => `<li><button type="button" data-sido="${m.id}" aria-label="${esc(m.name)} 최근 7일 ${m.week}건, 자세히 보기"><b>${esc(m.name)}</b><span class="t${m.top ? '' : ' no'}">${esc(m.top?.title || '모인 보도 없음 · 눌러서 자세히')}</span><span class="n${m.week ? '' : ' no'}">${m.week}<small>건</small></span></button></li>`).join('')}</ol>
     <p class="ds-note">숫자는 최근 7일 보도 건수입니다. 지역 언론이 많은 곳일수록 크게 나오므로 활동량의 순위로 읽지 마십시오.</p>`;
 }
 function region(d) {

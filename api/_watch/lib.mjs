@@ -96,10 +96,12 @@ export const isCaption = (t) => CAP_MARK.test(t) || CAP_POSE.test(t);
 // 뉴스 → 사건. label(title) → { kind, ... } 를 붙이고, 같은 주소·제목은 하나로, 비슷한 제목은 한 사건으로
 // 제목 끝에 매체 이름이 한 번 더 붙은 것('…부족했다:○○신문')은 떼어 낸다
 const trimOutlet = (t, o) => { const s = String(t).trim(); return o && s.endsWith(o) ? s.slice(0, -o.length).replace(/\s*[:\-–|·]\s*$/, "") || s : s; };
+// 매체 이름 자리에 누리집 주소가 온 것은 주소만 깔끔하게, 이름이 둘이면 앞엣것
+export const cleanOutlet = (o) => String(o || "").replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, "").split("|")[0].trim();
 export function toEvents(items, label = () => ({}), { common = [] } = {}) {
   const seen = new Set(), list = [];
   for (const it of items) {
-    const x = { ...it, title: trimOutlet(it.title, it.outlet) };
+    const x = { ...it, title: trimOutlet(it.title, it.outlet), outlet: cleanOutlet(it.outlet) };
     if (!x.at || isCaption(x.title)) continue;
     const k = `${x.title}|${x.outlet}`;
     if (seen.has(k)) continue;
