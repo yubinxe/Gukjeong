@@ -284,14 +284,22 @@ export function patchApi(js) {
 }
 
 // vercel.json: 원천을 차례로 읽는 함수는 첫 수집이 길다 — 실행 시간 상한을 넉넉히
-export const SLOW_API = { "api/startup.mjs": 45, "api/party.mjs": 60, "api/agenda.mjs": 60 };
+export const SLOW_API = { "api/desk.mjs": 60 };
+// 동향 API 셋은 함수 하나(api/desk.mjs)가 맡는다 — 함수 수 상한(12개) 때문. 주소는 rewrites 로 그대로 둔다
+export const DESK_API = ["party", "agenda", "startup"];
 export function patchVercel(text) {
   const cfg = JSON.parse(text), changes = [];
   if (!cfg.functions) return { text, changes };      // 상한을 따로 두지 않는 배포는 그대로
+  for (const n of DESK_API) if (cfg.functions[`api/${n}.mjs`]) { delete cfg.functions[`api/${n}.mjs`]; changes.push(`vercel.json: 합쳐진 api/${n}.mjs 설정 제거`); }
   for (const [f, sec] of Object.entries(SLOW_API)) {
     if (cfg.functions[f]?.maxDuration >= sec) continue;
     cfg.functions[f] = { ...cfg.functions[f], maxDuration: sec };
     changes.push(`vercel.json: ${f} 실행 시간 상한 ${sec}초`);
+  }
+  for (const n of DESK_API) {
+    if (cfg.rewrites?.some((r) => r.source === `/api/${n}`)) continue;
+    cfg.rewrites = [...(cfg.rewrites || []), { source: `/api/${n}`, destination: `/api/desk?of=${n}` }];
+    changes.push(`vercel.json: /api/${n} → api/desk.mjs`);
   }
   return { text: changes.length ? `${JSON.stringify(cfg, null, 2)}\n` : text, changes };
 }

@@ -1,8 +1,8 @@
 // GET /api/agenda → 여성·청년 현안: 쟁점 8개별 보도(7일) · 국회 입법예고 · 부처 보도자료
 // 서울 리전(icn1). 요청마다 수집하지 않도록 CDN 10분 보관.
-import { createReader, createMemo, sourceMeta, toEvents, byTime, byWeight, within } from "./_watch/lib.mjs";
-import { fetchKo, decode } from "./_opportunities/lib.mjs";
-import { TOPICS, NEWS, GOV, BILLS, topicsOf, topicById, lawTopics, isNoise, parseBills } from "./_agenda/lib.mjs";
+import { createReader, createMemo, sourceMeta, toEvents, byTime, byWeight, within } from "../_watch/lib.mjs";
+import { fetchKo, decode } from "../_opportunities/lib.mjs";
+import { TOPICS, NEWS, GOV, BILLS, topicsOf, topicById, lawTopics, isNoise, parseBills } from "./lib.mjs";
 
 // 입법예고 목록은 여러 쪽 — 같은 사이트이므로 차례로, 정해진 시간 안에서만
 export async function readBills({ fetchImpl = fetch, pages = 12, budget = 14000 } = {}) {

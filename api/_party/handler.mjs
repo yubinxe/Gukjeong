@@ -2,8 +2,8 @@
 // GET /api/party?sido=gyeonggi                      → 한 시도당 자세히(누리집 최근 글 · 시도당 보도 30일)
 // GET /api/party?sido=gyeonggi&area=수원시&member=홍길동 → 한 지역(시군구) + 의원 이름(선택) 보도 30일
 // 서울 리전(icn1) — 당 누리집이 해외 접속을 막는다(vercel.json). 요청마다 수집하지 않도록 CDN 10분 보관.
-import { createReader, createMemo, sourceMeta, toEvents, byTime, byWeight, within } from "./_watch/lib.mjs";
-import { CENTRAL, METRO, SIDO, sidoById, sidoOf, sidoOfOrg, sidoSources, areaSources, areaMatcher, isParty, kindOf, isWomenYouth, RIVAL } from "./_party/lib.mjs";
+import { createReader, createMemo, sourceMeta, toEvents, byTime, byWeight, within } from "../_watch/lib.mjs";
+import { CENTRAL, METRO, SIDO, sidoById, sidoOf, sidoOfOrg, sidoSources, areaSources, areaMatcher, isParty, kindOf, isWomenYouth, RIVAL } from "./lib.mjs";
 
 const NAME = /^[가-힣]{2,5}$/; // 의원 이름: 한글 2–5자만(검색어로 그대로 들어가므로)
 const official = (rs, n = 12) => rs.filter((r) => r.group === "당 공식").flatMap((r) => r.items.map((x) => ({ board: r.id, boardName: r.name, title: x.title, link: x.link, at: x.at })))

@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { TOPICS, topicsOf, lawTopics, isNoise, parseBills } from "../api/_agenda/lib.mjs";
-import { createHandler, readBills } from "../api/agenda.mjs";
+import { createHandler, readBills } from "../api/_agenda/handler.mjs";
 
 const NOW = Date.parse("2026-12-22T08:00:00Z"), at = (h) => new Date(NOW - h * 3600e3).toISOString();
 test("쟁점 8개: 여성 4 · 청년 4, 부처 이름만으로는 성평등 쟁점이 되지 않는다", () => {

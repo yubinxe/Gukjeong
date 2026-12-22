@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { parseFeed, splitOutlet, kindOf, stageOf, amountOf, subjectOf, cluster, stats, quantile, scanSource, SOURCES } from "../api/_startup/lib.mjs";
-import { createHandler } from "../api/startup.mjs";
+import { createHandler } from "../api/_startup/handler.mjs";
 import { eok, compareCounts, explain } from "../startup/lib.mjs";
 import { MODULES } from "../scripts/apply.mjs";
 import { MODULE_PAGES } from "../scripts/integrate.mjs";
@@ -203,6 +203,6 @@ test("API: 읽기 전용 · 1·7·30일 통계 · 일부 원천 실패에도 응
 });
 
 test("배포 묶음·모듈 페이지에 스타트업·탐색 계층 포함", () => {
-  for (const m of ["startup", "shell", "api/_startup", "api/startup.mjs"]) assert.ok(MODULES.includes(m), m);
+  for (const m of ["startup", "shell", "api/_startup", "api/_startup"]) assert.ok(MODULES.includes(m), m);
   assert.equal(MODULE_PAGES["startup/index.html"], "/startup/");
 });

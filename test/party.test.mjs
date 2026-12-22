@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { SIDO, sidoOf, sidoOfOrg, areaMatcher } from "../party/regions.mjs";
 import { isParty, RIVAL, kindOf, CENTRAL, METRO, areaSources } from "../api/_party/lib.mjs";
 import { toEvents, isCaption, mergeByWords, createReader, cleanOutlet } from "../api/_watch/lib.mjs";
-import { createHandler } from "../api/party.mjs";
+import { createHandler } from "../api/_party/handler.mjs";
 import { memo, dayLabel, ago, safeUrl, topOf, row, shortfall } from "../desk/desk.mjs";
 
 const NOW = Date.parse("2026-12-22T08:00:00Z"), at = (h) => new Date(NOW - h * 3600e3).toISOString();
