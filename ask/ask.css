@@ -38,8 +38,8 @@
 .ak-ans ul { display: grid; gap: 8px; padding: 0; }
 .ak-ans li { position: relative; padding-left: 16px; }
 .ak-ans li::before { content: ""; position: absolute; left: 2px; top: .78em; width: 5px; height: 1px; background: var(--muted); }
-.ak-ans sup { margin-left: 2px; }
-.ak-ans sup a, .ak-ans sup button { all: unset; cursor: pointer; display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--navy-soft); color: var(--navy); font: 700 10.5px/1 var(--font); font-variant-numeric: tabular-nums; vertical-align: 2px; }
+.ak-ans sup { margin-left: 3px; line-height: 0; vertical-align: baseline; white-space: nowrap; }
+.ak-ans sup a, .ak-ans sup button { all: unset; cursor: pointer; display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--navy-soft); color: var(--navy); font: 700 10.5px/1 var(--font); font-variant-numeric: tabular-nums; vertical-align: 3px; box-sizing: border-box; }
 .ak-ans sup a:hover { background: var(--navy); color: var(--panel); }
 .ak-ans.is-wait::after { content: ""; display: inline-block; width: 7px; height: 15px; margin-left: 2px; vertical-align: -2px; background: var(--brass); animation: akBlink 1s steps(2) infinite; }
 .ak-note { font-size: 12px; color: var(--faint); }
@@ -86,6 +86,7 @@
   .ak-hero { gap: 8px; padding-bottom: 20px; }
   .ak-hero h2 { font-size: 26px; }
   .ak-lede { font-size: 14px; line-height: 1.65; }
+  .ak-st > span:last-child:not(:nth-child(2))::before { display: none; }
   .ak-qs { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .ak-qs .q { padding: 12px 14px 11px 16px; font-size: 14px; }
   .ak-me { max-width: 88%; font-size: 14.5px; }
