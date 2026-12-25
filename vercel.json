@@ -1,3 +1,11 @@
 {
-  "regions": ["icn1"]
+  "regions": [
+    "icn1"
+  ],
+  "rewrites": [
+    {
+      "source": "/o/:id",
+      "destination": "/api/o?id=:id"
+    }
+  ]
 }

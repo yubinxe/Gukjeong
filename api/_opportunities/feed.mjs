@@ -2,7 +2,7 @@
 import { kstToday } from "./life.mjs";
 
 // 「기관 <사업명> 모집 안내」와 「사업명」이 같은 공고 — 꺾쇠 안 사업명이 있으면 그것으로 비교
-const norm = (t) => (String(t).match(/<([^>]{4,})>/)?.[1] ?? String(t)).replace(/\[[^\]]*\]|「|」|『|』|\(.*?\)|\s*(모집\s*)?안내$/g, "").replace(/[^0-9a-z가-힣]/gi, "").toLowerCase().slice(0, 40);
+const norm = (t) => (String(t).match(/<([^>]{4,})>/)?.[1] ?? String(t)).replace(/\[[^\]]*\]|「|」|『|』|\(.*?\)|\s*((모집|신청|접수|참여)\s*)?안내$/g, "").replace(/[^0-9a-z가-힣]/gi, "").toLowerCase().slice(0, 40);
 const shift = (ymd, d) => new Date(Date.parse(`${ymd}T00:00:00Z`) + d * 864e5).toISOString().slice(0, 10);
 const richness = (x) => (x.image ? 2 : 0) + (x.period?.end ? 2 : 0) + (x.when ? 1 : 0) + (x.place ? 1 : 0) + (x.target ? 1 : 0);
 
@@ -11,6 +11,13 @@ export function expired(x, today) {
   if (x.period?.end) return x.period.end < today;                   // 신청 마감이 지났으면
   const last = x.when?.end || x.when?.start;
   return !!last && last < today;                                    // 행사가 끝났으면(하루 행사는 그날)
+}
+
+// 공유 주소용 짧은 고정 번호(/o/<id>): 출처·제목·게시일이 같으면 같은 번호 — FNV-1a 32비트, 36진수
+export function shareId(x) {
+  let h = 0x811c9dc5;
+  for (const c of `${x.source}|${x.title}|${x.date || ""}`) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(36);
 }
 
 export function buildFeed(all, { now = Date.now(), lookback = 21 } = {}) {
@@ -30,5 +37,5 @@ export function buildFeed(all, { now = Date.now(), lookback = 21 } = {}) {
       by.set(k, keep);
     }
   }
-  return [...by.values()].map(({ priority, state, ...x }) => ({ ...x, priority }));
+  return [...by.values()].map(({ priority, state, ...x }) => ({ id: shareId(x), ...x, priority }));
 }

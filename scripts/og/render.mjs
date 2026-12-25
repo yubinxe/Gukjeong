@@ -1,5 +1,5 @@
 // 공유 이미지 만들기 — 오픈그래프(1200×630)와 인스타그램(피드 1080×1350 · 스토리 1080×1920)
-//   node scripts/og/render.mjs            og/*.png 를 새로 그린다 (Playwright · 사이트 글꼴)
+//   node scripts/og/render.mjs [이름]     og/*.png 를 새로 그린다 (Playwright · 사이트 글꼴). 이름을 주면 그 카드만
 // 원칙: 화면에 있는 실제 자료만 싣는다(선거 카드는 elections/data/events.json). 이미지 안에는 한글만 쓴다.
 import { createRequire } from "node:module";
 import { readFile, mkdir } from "node:fs/promises";
@@ -72,8 +72,15 @@ export function cards(D) {
       </div>
       <p style="font-size:21px;color:${C.muted};line-height:1.55">자료: 한국거래소 코스피(네이버 금융) ${a.first.slice(0, 4)}~${a.last.slice(0, 4)} · 선거일은 위키데이터와 코스피 휴장일로 확인 · 인과를 말하지 않습니다</p>
     </div></div>`;
+  // 브리핑(기회 추적): 네 관심 분야를 색 윗선 네 칸으로 — 화면의 요약 네 칸과 같은 문법
+  const dom = [["부동산", "#1f3a2e", "주택·청약·정비사업"], ["인공지능·디지털", "#2c4a6e", "데이터·소프트웨어 교육"], ["정책·참여", "#8a6a35", "위원·공청회·당 참여"], ["청년", "#8a5136", "지원금·일자리·교육"]];
+  const oppOG = page(1200, 630, `<div class="frame"><div class="top"></div><div style="flex:1;padding:64px 84px 60px;display:flex;flex-direction:column">${kicker("브리핑 · 기회 추적")}
+      <h1 class="serif" style="margin-top:auto;font-size:66px;line-height:1.22;letter-spacing:-.03em">지금 잡을 기회를<br>마감 순으로</h1>
+      <p style="margin-top:18px;font-size:23px;color:${C.ink2}">강남·서초 생활권과 당·서울·중앙 공식 게시판 23곳을 직접 읽습니다</p>
+      <div style="margin-top:34px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px">${dom.map(([n, c, t]) => `<div style="border-top:3px solid ${c};padding-top:14px"><div style="font-size:25px;font-weight:700;letter-spacing:-.02em;color:${C.ink}">${n}</div><div style="margin-top:6px;font-size:17px;color:${C.muted}">${t}</div></div>`).join("")}</div></div></div>`);
   return {
     "og/site.png": [1200, 630, siteOG],
+    "og/brief.png": [1200, 630, oppOG],
     "og/briefing.png": [1200, 630, briefOG],
     "og/officials.png": [1200, 630, offOG],
     "og/elections.png": [1200, 630, elOG],
@@ -89,7 +96,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await mkdir(new URL("og/", root), { recursive: true });
   const browser = await chromium.launch();
   try {
-    for (const [file, [w, h, html]] of Object.entries(cards(D))) {
+    // node scripts/og/render.mjs brief  → 이름에 'brief'가 든 카드만 다시 그린다
+    for (const [file, [w, h, html]] of Object.entries(cards(D)).filter(([f]) => !process.argv[2] || f.includes(process.argv[2]))) {
       const p = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
       await p.setContent(html, { waitUntil: "networkidle" });
       await p.evaluate(() => document.fonts.ready);

@@ -1,5 +1,5 @@
 // 국정 상황판 · 브리핑 — 강남·서초 생활권과 당·서울·중앙의 기회를 한 화면에 (의존성 0). 자료: /api/opportunities (서울 리전)
-import { keyOf, rankItems, reasons, ddayLabel, ageDays, kstDay, expired, domainsOf, DOMAINS, DOMAIN_LABEL, LIFE, GRADE } from './lib.mjs?v=8';
+import { keyOf, rankItems, reasons, ddayLabel, ageDays, kstDay, expired, domainsOf, DOMAINS, DOMAIN_LABEL, LIFE, GRADE } from './lib.mjs?v=9';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -46,6 +46,14 @@ function metaLine(x) {
   return bits.join('');
 }
 const chips = (x) => reasons(x, x.s).map((r) => `<em>${esc(r)}</em>`).join('');
+// 한 줄 요지: 공고문의 '내용' 항목 → 첫 안내 문장(제목 되풀이는 뺌). 원문에 없으면 비운다
+function gistOf(x) {
+  const what = x.points?.find?.(([k]) => k === '무엇')?.[1];
+  if (what) return what;
+  const g = String(x.gist || '').replace(x.title, '').replace(/^[\s,·\-]+/, '').trim();
+  return g.length >= 12 ? g : '';
+}
+const gistLine = (x) => { const g = gistOf(x); return g ? `<span class="gs">${esc(g)}</span>` : ''; };
 
 /* ── 분류 탭: 관심 분야(부동산·AI·정책·청년)가 기본, 나머지는 '기타'로 따로 ── */
 const dOf = (x) => (x.d ??= domainsOf(x));
@@ -92,7 +100,7 @@ function picks(ranked) {
     <ol>${top.map((x, i) => `<li>${link(x, `
       <span class="pnum">${i + 1}</span>
       ${thumb(x, 'th th-lg')}
-      <span class="bd"><span class="ti">${esc(x.title)}</span><span class="me">${metaLine(x)}</span><span class="why">${chips(x)}</span></span>
+      <span class="bd"><span class="ti">${esc(x.title)}</span>${gistLine(x)}<span class="me">${metaLine(x)}</span><span class="why">${chips(x)}</span></span>
       ${pill(x)}`, 'pick')}</li>`).join('')}</ol>`;
 }
 
@@ -107,7 +115,7 @@ const DESK_NOTE = { realty: '주택·청약·정비사업·공인중개·감정�
 const dayOf = (x) => (x.s.dl?.kind === 'apply' ? x.period.end : x.when?.start && x.when.start >= kstDay(Date.now()) ? x.when.start : x.when?.end || x.period?.end || null);
 function cover(x, k, eager) {
   const d = dayOf(x);
-  return `<span class="cph${x.image ? '' : ' none'} c-${k}">${x.image ? `<img src="${esc(x.image)}" alt="" loading="${eager ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('none');this.remove()">` : ''}<span class="cph-org"><small>${esc(DOMAIN_LABEL[k] || '')}</small>${esc(x.org || x.sourceName)}</span>
+  return `<span class="cph${x.image ? '' : ' none'} c-${k}">${x.image ? `<img src="${esc(x.image)}" alt="" loading="${eager ? 'eager' : 'lazy'}"${eager ? ' fetchpriority="high"' : ''} decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('none');this.remove()">` : ''}<span class="cph-org"><small>${esc(DOMAIN_LABEL[k] || '')}</small>${esc(x.org || x.sourceName)}</span>
     ${d ? `<span class="cal"><b>${md(d)}</b><small>${x.s.dl?.kind === 'apply' ? '마감' : wd(d)}</small></span>` : ''}</span>`;
 }
 function desks(ranked) {
@@ -128,7 +136,7 @@ function desks(ranked) {
         <ul class="dk-ch">${CHANNELS[k].map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener noreferrer">${esc(n)}<span aria-hidden="true">↗</span></a></li>`).join('')}</ul></section>`;
     }
     return `<section class="dk dk-${k}" aria-labelledby="dk-${k}">${head}
-      ${link(best, `${cover(best, k, i < 2)}<span class="cb">${pill(best)}<span class="ti">${esc(best.title)}</span><span class="me">${metaLine(best)}</span></span>`, 'card dk-lead')}
+      ${link(best, `${cover(best, k, i < 2)}<span class="cb">${pill(best)}<span class="ti">${esc(best.title)}</span>${gistLine(best)}<span class="me">${metaLine(best)}</span></span>`, 'card dk-lead')}
       ${rest.length ? `<ol class="dk-list">${rest.map((x) => `<li>${link(x, `<span class="ti">${esc(x.title)}</span><span class="me">${metaLine(x)}</span>`, 'dk-row')}${pill(x)}</li>`).join('')}</ol>` : ''}
       <footer class="dk-f">${all.length > 1 ? `<button type="button" data-f="${k}" data-go>${esc(l)} ${all.length}건 모두 보기</button>` : ''}${k === 'youth' ? '<a href="https://youth.seoul.go.kr/infoData/sprtInfo/list.do?key=2309150001" target="_blank" rel="noopener noreferrer">서울청년포털 ↗</a>' : ''}</footer>
     </section>`;
@@ -250,6 +258,7 @@ function render() {
   $('#bfStatus').innerHTML = `${lead}<button type="button" id="bfRefresh" class="rf"${S.loading ? ' disabled' : ''}>${S.loading || S.cached ? '확인 중' : '지금 확인'}</button>`;
   $('#b4SrcN').textContent = `${ok}/${d.sources.length}`;
   $('#bfSrc').innerHTML = d.sources.map((s) => `<li class="${s.ok ? 'ok' : 'bad'}"><a href="${esc(s.home || s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a><span>${s.ok ? `${s.found}건` : `읽기 실패${s.error ? ` · ${esc(s.error)}` : ''}`}</span></li>`).join('');
+  openWanted(!S.loading && !S.cached);
   document.title = `${fresh.size ? `(${fresh.size}) ` : ''}브리핑 — 강남·서초 기회 추적 · 국정 상황판`;
 }
 
@@ -258,6 +267,14 @@ function render() {
 const FRESH_MS = 45 * 1000;
 const API = '/api/opportunities?days=30';
 const getJSON = (u, cache) => fetch(u, { cache }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`응답 ${r.status}`))));
+// 공유 주소로 들어오면(#o=<id>) 자료가 오는 대로 그 공고의 시트를 연다
+let wantId = (location.hash.match(/^#o=([0-9a-z]{1,8})$/) || [])[1] || null;
+function openWanted(final) {
+  if (!wantId || !S.idx) return;
+  const x = [...S.idx.values()].find((v) => v.id === wantId);
+  if (x) { wantId = null; history.replaceState(history.state, '', location.pathname + location.search); openSheet(x); }
+  else if (final) { wantId = null; toast('그 공고는 마감됐거나 게시판에서 내려갔습니다'); }
+}
 function accept(d) {
   const before = S.data && !S.cached ? new Set((S.base || S.data.feed || S.data.items).map(keyOf)) : null;
   S.data = d; S.err = null; S.cached = false; S.base = null;
@@ -399,10 +416,24 @@ function ics(x) {
   const l = Object.assign(document.createElement('a'), { href: u, download: `${x.title.slice(0, 40).replace(/[\\/:*?"<>|]/g, '')}.ics` });
   document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
 }
+// 공유: 우리 주소(/o/<id>)로 보내면 카카오톡·메시지 미리보기에 포스터·마감·요지가 뜬다. 본문에는 읽기 쉬운 요약을 함께
+const shareUrl = (x) => (x.id ? `${location.origin}/o/${x.id}` : x.url);
+function shareText(x) {
+  const dl = x.s?.dl, lines = [];
+  const head = dl ? (dl.kind === 'apply' ? `[${ddayLabel(dl)}] ` : '') : '';
+  lines.push(`${head}${x.title}`);
+  const when = x.period?.end ? `신청 ~${md(x.period.end)}(${wd(x.period.end)})` : x.when?.start ? `일시 ${range(x.when)}` : '';
+  const meta = [when, x.place, x.org || x.sourceName].filter(Boolean).join(' · ');
+  if (meta) lines.push(meta);
+  const g = gistOf(x); if (g) lines.push(`· ${g}`);
+  for (const [k, v] of (x.points || []).filter(([k]) => k !== '무엇').slice(0, 2)) lines.push(`· ${k}: ${v}`);
+  return lines.join('\n');
+}
 async function share(x) {
+  const url = shareUrl(x), text = shareText(x);
   try {
-    if (navigator.share) { await navigator.share({ title: x.title, url: x.url }); return; }
-    await navigator.clipboard.writeText(`${x.title}\n${x.url}`); toast('링크를 복사했습니다');
+    if (navigator.share) { await navigator.share({ title: x.title, text, url }); return; }
+    await navigator.clipboard.writeText(`${text}\n${url}`); toast('요약과 링크를 복사했습니다');
   } catch (e) { if (e?.name !== 'AbortError') toast('공유하지 못했습니다'); }
 }
 function sheetEl() {
@@ -424,6 +455,12 @@ function sheetEl() {
   d.addEventListener('touchmove', (e) => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); if (dy > 0) { const p = $('.b4-pn', d); p.style.transition = 'none'; p.style.transform = `translateY(${dy}px)`; } }, { passive: true });
   d.addEventListener('touchend', () => { if (y0 == null) return; const p = $('.b4-pn', d); p.style.transition = ''; p.style.transform = ''; if (dy > 90) closeSheet(); y0 = null; });
   return d;
+}
+// 한눈에: 공고문에서 추린 요지 + 무엇·인원·혜택·활동·신청·발표(적힌 것만)
+function summaryBlock(x) {
+  const g = gistOf(x), pts = (x.points || []).filter(([k, v]) => !(k === '무엇' && v === g));
+  if (!g && !pts.length) return '';
+  return `<section class="b4-sum" aria-label="한눈에 보기"><h3>한눈에</h3>${g ? `<p>${esc(g)}</p>` : ''}${pts.length ? `<ul>${pts.map(([k, v]) => `<li><b>${esc(k)}</b><span>${esc(v)}</span></li>`).join('')}</ul>` : ''}<small>공고문에 적힌 항목만 추렸습니다</small></section>`;
 }
 function openSheet(x) {
   const d = sheetEl(), k = keyOf(x), s = x.s, dl = s.dl;
@@ -448,6 +485,7 @@ function openSheet(x) {
       <p class="b4-skk">${[...(x.s.d || []).map((k) => DOMAIN_LABEL[k]), x.type, x.zone && x.zone !== '타 자치구' ? x.zone : '', x.fit === '청년' && !x.s.d?.includes('youth') ? '청년' : ''].filter(Boolean).map(esc).join('<i>·</i>')}</p>
       <h2 id="b4SheetT">${esc(x.title)}</h2>
       ${dl ? `<p class="b4-sdl">${pill(x)}<span>${esc(dlTxt)}</span></p>` : ''}
+      ${summaryBlock(x)}
       ${facts.length ? `<dl class="b4-facts">${facts.map(([t, v]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
       <section class="b4-score" aria-label="점수">
         <header><h3>왜 이 기회인가</h3><p><b>${s.total}</b>점${s.grade !== 'normal' ? ` · <em class="g-${s.grade}">${GRADE[s.grade]}</em>` : ''}</p></header>
@@ -503,3 +541,4 @@ addEventListener('resize', stickTop, { passive: true });
 stickTop();
 render();
 load();
+addEventListener('hashchange', () => { const m = location.hash.match(/^#o=([0-9a-z]{1,8})$/); if (m) { wantId = m[1]; openWanted(true); } });
