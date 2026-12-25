@@ -53,24 +53,33 @@ export function applyWindow(t, ref) {
 }
 
 /* ── '● 모집기간 : … ● 진행장소 : …' 같은 상세 본문의 항목 ── */
-const LABEL = /(?:^|[●○■□▶▷◆◇※\-·*]|\s)\s*(모집\s*대상|신청\s*대상|참여\s*대상|대\s*상|모집\s*기간|신청\s*기간|접수\s*기간|신청\s*기한|접수\s*기한|진행\s*기간|진행\s*일시|행사\s*기간|교육\s*기간|운영\s*기간|일\s*시|진행\s*장소|교육\s*장소|장\s*소|참\s*가\s*비|수\s*강\s*료|참\s*여\s*비|비\s*용)\s*[:：]\s*/g;
+const LABEL = /(?:^|[●○■□▶▷◆◇※❍◎\-·*ㅇ]|\s)\s*(모집\s*대상|신청\s*대상|참여\s*대상|신청\s*자격|지원\s*자격|참가\s*자격|대\s*상|모집\s*기간|신청\s*기간|접수\s*기간|신청\s*기한|접수\s*기한|진행\s*기간|진행\s*일시|행사\s*기간|교육\s*기간|운영\s*기간|일\s*시|진행\s*장소|교육\s*장소|장\s*소|참\s*가\s*비|수\s*강\s*료|참\s*여\s*비|비\s*용|사\s*업\s*명|활동\s*내용|지원\s*내용|사업\s*내용|교육\s*내용|주요\s*내용|행사\s*내용|프로그램|내\s*용|모집\s*인원|선발\s*인원|모집\s*규모|신청\s*방법|접수\s*방법|지원\s*혜택|활동\s*혜택|혜\s*택|활동\s*기간|결과\s*발표)\s*[:：]\s*/g;
+// 요약: 공고문에 적힌 항목만 골라 '무엇·인원·혜택·신청' 순으로 짧게. 지어내지 않는다(없으면 비움)
+const POINT = [["무엇", ["활동내용", "지원내용", "사업내용", "교육내용", "주요내용", "행사내용", "프로그램", "내용"]], ["인원", ["모집인원", "선발인원", "모집규모"]], ["혜택", ["지원혜택", "활동혜택", "혜택"]], ["활동", ["활동기간"]], ["신청", ["신청방법", "접수방법"]], ["발표", ["결과발표"]]];
+const tidy = (v, n) => v.replace(/\(?\s*https?:\/\/\S+\s*\)?/g, "").replace(/\s+(를|을|로|으로|에서)(?=\s)/g, "$1").replace(/\s*\(\s*\)\s*/g, " ").replace(/\s{2,}/g, " ").replace(/[\s,·:]+$/, "").trim().slice(0, n);
+// 첫 안내 문장: '…모집합니다.' '…운영합니다.'처럼 공고의 요지를 말하는 문장
+const LEDE = /([가-힣A-Za-z0-9「」『』()·,\-\s'"‘’“”<>]{14,150}?(?:모집|운영|개최|진행|지원|추진|실시|안내)(?:합니다|하오니|하고자 합니다|드립니다))/;
 export function parseFields(t, ref) {
   const s = String(t), hits = [...s.matchAll(LABEL)], f = {};
   hits.forEach((m, i) => {
     const key = m[1].replace(/\s+/g, "");
-    const val = s.slice(m.index + m[0].length, hits[i + 1]?.index ?? m.index + m[0].length + 160).split(/\s[●○■□▶▷◆◇※]\s|※/)[0].trim().slice(0, 140);
+    const val = s.slice(m.index + m[0].length, hits[i + 1]?.index ?? m.index + m[0].length + 160).split(/\s[●○■□▶▷◆◇※❍◎ㅇ]\s|※|\s\d{1,2}\.\s(?=[가-힣])/)[0].trim().slice(0, 140);
     if (val && !(key in f)) f[key] = val;
   });
   const pick = (...ks) => ks.map((k) => f[k]).find(Boolean) || null;
   const apply = pick("모집기간", "신청기간", "접수기간", "신청기한", "접수기한");
   const win = apply ? parseRange(apply, ref) : applyWindow(s, ref);
   const held = pick("진행일시", "일시", "진행기간", "행사기간", "교육기간", "운영기간");
+  const points = POINT.map(([label, ks]) => { const v = pick(...ks); return v && tidy(v, 90).length >= 2 ? [label, tidy(v, 90)] : null; }).filter(Boolean).slice(0, 4);
+  const lede = s.match(LEDE)?.[1];
   return {
     period: win,
     when: held ? parseRange(held, ref) : null,
     place: pick("진행장소", "교육장소", "장소")?.replace(/\(.*$/, "").trim().slice(0, 40) || null,
-    target: pick("모집대상", "신청대상", "참여대상", "대상")?.slice(0, 60) || null,
+    target: pick("모집대상", "신청대상", "참여대상", "신청자격", "지원자격", "참가자격", "대상")?.replace(/\s+-\s.*$/, "").slice(0, 60) || null,
     fee: pick("참가비", "수강료", "참여비", "비용")?.slice(0, 30) || null,
+    gist: lede && !/Copyright|개인정보|로그인|바로가기/.test(lede) ? tidy(lede.replace(/^.*["']\s*>\s*/, "").replace(/^[\s\-·,"'>]+/, "").replace(/^(상세\s*(정보|내용)|본문|공고\s*내용)\s*/, ""), 140) : null,
+    points: points.length ? points : null,
   };
 }
 

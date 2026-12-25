@@ -22,6 +22,7 @@ export const NAV = [
   ] },
   { g: "기회", items: [
     { id: "brief", href: "/brief/", label: "데일리 브리핑", short: "브리핑", sub: "실시간 기회 추적 · 우선순위 · 새 공고" },
+    { id: "ask", href: "/ask/", label: "기회 묻기", short: "묻기", sub: "수집한 공고에 묻고 답하기 · 마감·장소·요지" },
     { id: "startup", href: "/startup/", label: "스타트업", short: "스타트업", sub: "투자 유치 · 상장·인수 · 지원사업 · 통계로 읽기" },
   ] },
   { g: "해외", items: [
@@ -50,6 +51,7 @@ export const ICONS = {
   realty: '<path d="M3 11l9-7 9 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',
   elections: '<path d="M5 11h14v9H5z"/><path d="M8 11V4h8v7"/><path d="M10 15h4"/>',
   brief: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+  ask: '<path d="M4 5h16v11H10l-4 4v-4H4z"/><path d="M9.5 9a2.5 2.5 0 1 1 3.2 2.4c-.5.2-.7.6-.7 1.1"/><path d="M12 14.6v.2"/>',
   startup: '<path d="M12 20v-9"/><path d="M12 13c0-3.6-2.4-6-6.5-6 0 3.8 2.4 6 6.5 6z"/><path d="M12 11c0-3.6 2.4-6 6.5-6 0 3.8-2.4 6-6.5 6z"/>',
   global: '<circle cx="12" cy="12" r="8"/><path d="M4 12h16"/><path d="M12 4c2.4 2.2 3.6 4.9 3.6 8s-1.2 5.8-3.6 8c-2.4-2.2-3.6-4.9-3.6-8s1.2-5.8 3.6-8z"/>',
   world: '<path d="M4 5h16v11H11l-4 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',

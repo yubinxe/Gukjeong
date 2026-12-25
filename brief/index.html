@@ -6,12 +6,16 @@
 <title>데일리 브리핑 — 실시간 기회 추적 · 국정 상황판</title>
 <meta name="description" content="강남·서초 생활권(코엑스·별마당도서관·구청·청년센터)과 정당·서울시·중앙부처 공식 게시판을 직접 읽어, 지금 신청할 수 있는 모집·특강·행사를 지렛대가 큰 순서로 보여 주는 국정 상황판의 기회 추적 화면.">
 <meta property="og:title" content="데일리 브리핑 — 국정 상황판">
-<meta property="og:description" content="강남·서초에서 지금 잡을 기회 — 특강·행사·모집·당 활동을 한 화면에.">
+<meta property="og:description" content="부동산 · AI·디지털 · 정책·참여 · 청년 — 공식 게시판 23곳에서 지금 열린 기회를 마감 순으로.">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:image" content="https://gukjeong-hannune.vercel.app/og/site.png">
+<meta property="og:image" content="https://gukjeong-hannune.vercel.app/og/brief.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="국정 상황판">
+<meta property="og:url" content="https://gukjeong-hannune.vercel.app/brief/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://gukjeong-hannune.vercel.app/og/brief.png">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#18301f">
 <link rel="canonical" href="https://gukjeong-hannune.vercel.app/brief/">
@@ -26,14 +30,15 @@
 <link rel="stylesheet" href="/motion/motion.css?v=2">
 <link rel="stylesheet" href="/shell/shell.css?v=3">
 <link rel="stylesheet" href="/shell/look.css?v=1">
-<link rel="stylesheet" href="brief.css?v=8">
+<link rel="stylesheet" href="brief.css?v=9">
 <script>
   try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
   // 자료 요청은 화면 스크립트를 기다리지 않고 여기서 먼저 출발한다
   window.__b4 = fetch('/api/opportunities?days=30', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`응답 ${r.status}`))));
   window.__b4.catch(() => {});
 </script>
-<link rel="modulepreload" href="lib.mjs?v=8">
+<link rel="preconnect" href="https://youth.seoul.go.kr">
+<link rel="modulepreload" href="lib.mjs?v=9">
 <script type="module" src="/motion/motion.js?v=2"></script>
 <script type="module" src="/shell/shell.js?v=3"></script>
 <script type="module" src="/cite/auto.js?v=1"></script>
@@ -64,6 +69,7 @@
     <a href="/?v=realty" role="tab" aria-selected="false">부동산 동향</a>
     <a href="/elections/" role="tab" aria-selected="false">선거 후 시장</a>
     <a href="/brief/" role="tab" aria-selected="true" data-g="기회">데일리 브리핑</a>
+    <a href="/ask/" role="tab" aria-selected="false">기회 묻기</a>
     <a href="/startup/" role="tab" aria-selected="false">스타트업</a>
     <a href="/?v=global" role="tab" aria-selected="false" data-g="해외">해외 토픽</a>
     <a href="/?v=world" role="tab" aria-selected="false">세계가 본 한국</a>
@@ -81,6 +87,11 @@
     <p class="b4-lede"><span class="lg">부동산 · AI·디지털 · 정책·참여 · 청년, 네 분야를 먼저 세웠습니다. 강남·서초 생활권과 당·서울·중앙 게시판 23곳을 서울에서 직접 읽습니다.</span><span class="sm">부동산 · AI · 정책 · 청년을 먼저, 게시판 23곳을 직접 읽습니다.</span></p>
     <div class="b4-stats" id="b4Stats" role="group" aria-label="요약"></div>
     <p class="b4-status" id="bfStatus" aria-live="polite"></p>
+    <form class="b4-ask" action="/ask/" method="get" role="search">
+      <label class="visually-hidden" for="b4AskIn">수집한 공고에 묻기</label>
+      <input id="b4AskIn" name="q" type="search" maxlength="600" placeholder="무엇을 찾으세요? 예: 이번 주 마감 청년 AI 교육" enterkeyhint="search" autocomplete="off">
+      <button type="submit">묻기</button>
+    </form>
   </section>
 
   <div class="b4-tabs" id="b4Tabs" role="toolbar" aria-label="보기">
@@ -158,6 +169,7 @@
     <section class="sh-grp" aria-label="기회"><h3 class="sh-gh">기회</h3>
     <ol class="sh-list">
       <li><a href="/brief/" aria-current="page"><b>데일리 브리핑</b><span>실시간 기회 추적 · 우선순위 · 새 공고</span></a></li>
+      <li><a href="/ask/"><b>기회 묻기</b><span>수집한 공고에 묻고 답하기 · 마감·장소·요지</span></a></li>
       <li><a href="/startup/"><b>스타트업</b><span>투자 유치 · 상장·인수 · 지원사업 · 통계로 읽기</span></a></li>
     </ol></section>
     <section class="sh-grp" aria-label="해외"><h3 class="sh-gh">해외</h3>

@@ -431,3 +431,33 @@ html.b4-lock { overflow: hidden; }
   .b4-etc summary small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .dk-lead .cph img, .b4-status .b4-bar.is-real i { transition: none; } }
+
+/* ── 한 줄 요지 · 한눈에(공고문에서 추린 것) ── */
+.gs { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; line-height: 1.55; color: var(--text-2); letter-spacing: -.005em; }
+.pick .gs { -webkit-line-clamp: 1; }
+.dk-lead .gs { margin-top: 1px; }
+.b4-sum { display: grid; gap: 10px; padding: 16px 18px; border-radius: 14px; background: color-mix(in srgb, var(--navy-soft) 55%, var(--panel)); }
+.b4-sum h3 { font-size: 12.5px; font-weight: 700; letter-spacing: .06em; color: var(--brass); }
+.b4-sum p { font-size: 15px; line-height: 1.65; color: var(--text); text-wrap: pretty; }
+.b4-sum ul { display: grid; gap: 7px; }
+.b4-sum li { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 10px; font-size: 14px; line-height: 1.55; }
+.b4-sum li b { font-weight: 600; color: var(--muted); font-size: 13px; padding-top: 1px; }
+.b4-sum li span { color: var(--text); overflow-wrap: anywhere; }
+.b4-sum small { font-size: 11.5px; color: var(--faint); }
+@media (max-width: 640px) {
+  .gs { font-size: 13px; }
+  .pick .gs { display: none; }
+  .b4-sum { padding: 14px 15px; }
+  .b4-sum p { font-size: 14.5px; }
+}
+
+/* ── 공고에 묻기(→ /ask/) ── */
+.b4-ask { display: grid; grid-template-columns: minmax(0, 1fr) auto; margin-top: 6px; max-width: 640px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); overflow: hidden; transition: border-color .18s var(--ease); }
+.b4-ask:focus-within { border-color: var(--navy-2); }
+.b4-ask input { min-width: 0; height: 48px; padding: 0 16px; border: 0; background: none; font: 500 15px/1 var(--font); color: var(--text); }
+.b4-ask input:focus { outline: none; }
+.b4-ask input::placeholder { color: var(--faint); }
+.b4-ask input::-webkit-search-cancel-button { display: none; }
+.b4-ask button { height: 48px; padding: 0 20px; border: 0; border-left: 1px solid var(--line-2); background: none; font: 700 14px/1 var(--font); color: var(--navy); cursor: pointer; }
+.b4-ask button:hover { background: var(--navy); color: var(--panel); }
+@media (max-width: 640px) { .b4-ask input { font-size: 16px; height: 46px; padding: 0 14px; } .b4-ask button { height: 46px; padding: 0 16px; } }

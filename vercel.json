@@ -85,6 +85,14 @@
     {
       "source": "/api/startup",
       "destination": "/api/desk?of=startup"
+    },
+    {
+      "source": "/o/:id",
+      "destination": "/api/opportunities?share=:id"
+    },
+    {
+      "source": "/api/ask",
+      "destination": "/api/opportunities?ask=1"
     }
   ]
 }
