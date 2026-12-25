@@ -74,6 +74,8 @@ function vercelish(req, res, url, body) {
 http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   try {
+    const desk = url.pathname.match(/^\/api\/(party|agenda|startup)$/); // vercel.json rewrites 와 같은 연결
+    if (desk) { url.pathname = "/api/desk"; url.searchParams.set("of", desk[1]); }
     if (url.pathname.startsWith("/api/") && !url.pathname.split("/").pop().startsWith("_")) {
       const h = await api(url.pathname.replace(/\/$/, "")).catch(() => null);
       if (h) {

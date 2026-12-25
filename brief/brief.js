@@ -82,7 +82,7 @@ function tabs(feed) {
 function hero(feed, ranked, now) {
   const focus = ranked.filter((x) => x.s.grade !== 'etc');
   const soon = focus.filter((x) => x.s.dl?.kind === 'apply' && x.s.dl.left <= 3).length;
-  $('#b4Date').textContent = `브리핑 · ${KD.format(new Date(now))}`;
+  $('#b4Date').textContent = `데일리 브리핑 · ${KD.format(new Date(now))}`;
   $('#b4Total').textContent = focus.length;
   $('#b4Sub').innerHTML = `사흘 안 마감 <b>${soon}</b><i>·</i>최우선 <b>${focus.filter((x) => x.s.grade === 'top').length}</b>${fresh.size ? `<i>·</i>새 공고 <b>${fresh.size}</b>` : ''}<i>·</i>기타 <b>${ranked.length - focus.length}</b>건은 아래로 접어 둠`;
   $('#b4Stats').innerHTML = DOMAINS.map(([k, l], i) => {
@@ -259,7 +259,7 @@ function render() {
   $('#b4SrcN').textContent = `${ok}/${d.sources.length}`;
   $('#bfSrc').innerHTML = d.sources.map((s) => `<li class="${s.ok ? 'ok' : 'bad'}"><a href="${esc(s.home || s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a><span>${s.ok ? `${s.found}건` : `읽기 실패${s.error ? ` · ${esc(s.error)}` : ''}`}</span></li>`).join('');
   openWanted(!S.loading && !S.cached);
-  document.title = `${fresh.size ? `(${fresh.size}) ` : ''}브리핑 — 강남·서초 기회 추적 · 국정 상황판`;
+  document.title = `${fresh.size ? `(${fresh.size}) ` : ''}데일리 브리핑 — 강남·서초 기회 추적 · 국정 상황판`;
 }
 
 // 들어올 때마다 최신으로: 저장된 화면 → 엣지 보관분(빠름) → 45초보다 오래됐으면 게시판을 지금 다시 읽는다.
