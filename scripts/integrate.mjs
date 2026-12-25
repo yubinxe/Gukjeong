@@ -14,6 +14,7 @@ export const MENUS = [
   { href: "/officials/", label: "공직자 재산 동향", sub: "국회의원 재산공개 · 지역 분포 · 대수 비교", after: "policy" },
   { href: "/elections/", label: "선거 후 시장", sub: "선거 뒤 코스피·환율 변동성 · 1992년 이후 26번", after: "economy" },
   { href: "/brief/", label: "브리핑", sub: "실시간 기회 추적 · 우선순위 · 새 공고", after: "realty" },
+  { href: "/ask/", label: "기회 묻기", sub: "수집한 공고에 묻고 답하기 · 마감·장소·요지", afterHref: "/brief/" }, // 브리핑 바로 뒤
 ];
 
 function must(re, text, what) {
@@ -83,12 +84,15 @@ export function patchIndex(html) {
   }
   for (const m of MENUS) {
     const inTop = html.includes(`<a href="${m.href}" role="tab"`), inSheet = html.includes(`<li><a href="${m.href}">`);
+    const esc = (t) => t.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
     if (m.top !== false && !inTop) {
-      const top = must(new RegExp(`(<a href="[^"]*" role="tab" data-view="${m.after}"[^>]*>[^<]+</a>)`), html, `위쪽 탭 줄 data-view="${m.after}"`);
+      const top = m.afterHref ? must(new RegExp(`(<a href="${esc(m.afterHref)}" role="tab"[^>]*>[^<]+</a>)`), html, `위쪽 탭 줄 ${m.afterHref}`)
+        : must(new RegExp(`(<a href="[^"]*" role="tab" data-view="${m.after}"[^>]*>[^<]+</a>)`), html, `위쪽 탭 줄 data-view="${m.after}"`);
       html = html.replace(top[1], `${top[1]}\n    <a href="${m.href}" role="tab" aria-selected="false">${m.label}</a>`);
     }
     if (!inSheet) {
-      const li = must(new RegExp(`(<li><a href="[^"]*" data-view="${m.after}">[\\s\\S]*?</li>)`), html, `전체 메뉴 data-view="${m.after}"`);
+      const li = m.afterHref ? must(new RegExp(`(<li><a href="${esc(m.afterHref)}">[\\s\\S]*?</li>)`), html, `전체 메뉴 ${m.afterHref}`)
+        : must(new RegExp(`(<li><a href="[^"]*" data-view="${m.after}">[\\s\\S]*?</li>)`), html, `전체 메뉴 data-view="${m.after}"`);
       html = html.replace(li[1], `${li[1]}\n      <li><a href="${m.href}"><b>${m.label}</b><span>${m.sub}</span></a></li>`);
     }
     if ((m.top !== false && !inTop) || !inSheet) changes.push(`${m.top === false ? "전체 메뉴" : "위쪽 탭 줄·전체 메뉴"}: '${m.label}' 추가`);
@@ -116,7 +120,7 @@ export function patchIndex(html) {
 
 // 모듈 페이지(브리핑·공직자 재산 동향)의 머리 탐색을 운영 홈과 똑같이 맞춘다 — 메뉴가 바뀌어도 한 번 돌리면 따라온다.
 // <!-- shell:views --> … <!-- /shell:views --> 처럼 표지 사이만 갈아 끼운다. app.js 가 없는 페이지이므로 data-view 를 빼고 주소를 절대 경로로.
-export const MODULE_PAGES = { "briefing/index.html": "/briefing/", "officials/index.html": "/officials/", "elections/index.html": "/elections/", "brief/index.html": "/brief/" };
+export const MODULE_PAGES = { "briefing/index.html": "/briefing/", "officials/index.html": "/officials/", "elections/index.html": "/elections/", "brief/index.html": "/brief/", "ask/index.html": "/ask/" };
 export function shellBlocks(indexHtml, active) {
   const grab = (re, what) => must(re, indexHtml, what)[0];
   const abs = (h) => h.replace(/ data-view="[^"]*"/g, "").replace(/ data-home(?=[\s>])/g, "").replace(/href="\.\/"/g, 'href="/"').replace(/href="\?/g, 'href="/?');

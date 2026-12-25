@@ -203,8 +203,9 @@ export async function scan(src, { fetchImpl = fetch, timeout = 9000, deadline, n
     if (src.parser === "youthSprt") {
       const list = parseYouthSprt(html, base);
       // 신청기간은 상세에만 있다 — 동시에 6건씩, 남은 시간 안에서만 읽고 못 읽으면 기간 없이 둔다
-      const periods = await details(list, 6, { fetchImpl, deadline: until }, (h) => parsePeriod(h));
-      return done(list.map((x, i) => tag({ kind: "youth", title: x.title, url: x.url, image: x.image, cate: x.cate, state: x.state, period: periods[i], date: periods[i]?.start || null, priority: /청년/.test(x.title) ? "high" : "normal" })));
+      // 같은 상세에서 요약(무엇·인원·신청)과 대상까지 함께 읽는다 — 추가 요청 없음
+      const det = await details(list, 6, { fetchImpl, deadline: until }, (h) => ({ p: parsePeriod(h), f: parseFields(text(h), ref) }));
+      return done(list.map((x, i) => { const p = det[i]?.p || null, f = det[i]?.f || {}; return tag({ kind: "youth", title: x.title, url: x.url, image: x.image, cate: x.cate, state: x.state, period: p, date: p?.start || null, target: f.target || null, place: f.place || null, gist: f.gist || null, points: f.points || null, priority: /청년/.test(x.title) ? "high" : "normal" }); }));
     }
     if (src.parser === "youthPlcy") {
       return done(parseYouthPlcy(html, base).map((x) => tag({ kind: "policy", title: x.title, url: x.url, cate: x.cate, summary: x.summary, date: null, priority: "normal" })));
@@ -235,7 +236,7 @@ export async function scan(src, { fetchImpl = fetch, timeout = 9000, deadline, n
       const info = await details(rows, 4, { fetchImpl, deadline: until }, (h, u, x) => parseFields(text(h), x.date || ref));
       return done(rows.map((x, i) => { const t = parseTagTitle(x.title); return { x, t, f: info[i] || {} }; })
         .filter(({ x }) => !DROP.test(x.title))
-        .map(({ x, t, f }) => tag({ kind: "opportunity", title: t.title, org: t.org, region: t.region, field: t.field, url: x.url, date: x.date, period: f.period || null, when: f.when || null, place: f.place || null, target: f.target || null, fee: f.fee || null, priority: /청년/.test(x.title) ? "high" : "normal" })));
+        .map(({ x, t, f }) => tag({ kind: "opportunity", title: t.title, org: t.org, region: t.region, field: t.field, url: x.url, date: x.date, period: f.period || null, when: f.when || null, place: f.place || null, target: f.target || null, fee: f.fee || null, gist: f.gist || null, points: f.points || null, priority: /청년/.test(x.title) ? "high" : "normal" })));
     }
     let items = rows.map((x) => classify(x, { feed: !!src.feed, wide: !!src.wide })).filter(Boolean).map((x) => ({ ...x, url: x.url || src.url }));
     if (src.detail !== 0) {
@@ -243,7 +244,7 @@ export async function scan(src, { fetchImpl = fetch, timeout = 9000, deadline, n
       const head = items.filter((x) => (x.kind === "opportunity" || x.kind === "event") && x.date && !x.period && x.url !== src.url).slice(0, src.detail ?? 6);
       const info = await details(head, 3, { fetchImpl, deadline: until }, (h, u, x) => ({ image: posterOf(h, u), ...parseFields(text(h), x.date || ref) })); // 연도 없는 날짜는 게시일 기준
       const by = new Map(head.map((x, i) => [x, info[i]]));
-      items = items.map((x) => { const f = by.get(x); return f ? { ...x, image: f.image || x.image, period: f.period || x.period, when: f.when || x.when, place: f.place || x.place, target: f.target || x.target, fee: f.fee || x.fee } : x; });
+      items = items.map((x) => { const f = by.get(x); return f ? { ...x, image: f.image || x.image, period: f.period || x.period, when: f.when || x.when, place: f.place || x.place, target: f.target || x.target, fee: f.fee || x.fee, gist: f.gist || x.gist || null, points: f.points || x.points || null } : x; });
     }
     return done(items.map(tag));
   } catch (e) {
