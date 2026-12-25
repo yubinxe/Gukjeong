@@ -35,9 +35,9 @@ export function fuzzRealty(d) {
   for (const i of x.insights || []) { if (i.head) i.head += ' — 길어진 제목으로 줄바꿈 시험'; if (i.metric && typeof i.metric.v === 'number') i.metric.v = -Math.abs(big(i.metric.v)) * 3.1; }
   return x;
 }
-const SCOPES = { realty: ['header.bar', '#v-realty'], home: ['header.bar', 'nav.views', '#v-home'], elections: ['header.bar', 'nav.views', '#el-main'], global: ['header.bar', '#v-global > header.vh', '#gfFlow', '#globalTopics', '#globalBody'], economy: ['header.bar', 'nav.views', '#v-street', '#v-macro'], brief: ['header.bar', 'nav.views', '#bf2-main'] };
-const READY = { realty: '#reTrend svg, #reTrend .empty', home: '#lead li, #top li', elections: '#elRatio svg', global: '#gfFlow .gf-h', economy: '#v-macro .vh', brief: '.bf2-it, .bf2-empty' };
-const PATHS = { home: '/', elections: '/elections/', brief: '/brief/', economy: '/?v=economy' };
+const SCOPES = { realty: ['header.bar', '#v-realty'], home: ['header.bar', 'nav.views', '#v-home'], elections: ['header.bar', 'nav.views', '#el-main'], global: ['header.bar', '#v-global > header.vh', '#gfFlow', '#globalTopics', '#globalBody'], economy: ['header.bar', 'nav.views', '#v-street', '#v-macro'], brief: ['header.bar', 'nav.views', '#bf2-main'], startup: ['header.bar', 'nav.views', '#st-main'] };
+const READY = { realty: '#reTrend svg, #reTrend .empty', home: '#lead li, #top li', elections: '#elRatio svg', global: '#gfFlow .gf-h', economy: '#v-macro .vh', brief: '.bf2-it, .bf2-empty', startup: '#stStream li' };
+const PATHS = { home: '/', elections: '/elections/', brief: '/brief/', startup: '/startup/', economy: '/?v=economy' };
 
 // 브라우저 안에서 돈다
 function inspect(scopeSel) {

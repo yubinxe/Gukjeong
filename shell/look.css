@@ -1,0 +1,74 @@
+/* 국정 상황판 · 전역 양식 1 — 데일리 브리핑의 미감을 모든 화면으로.
+   제목은 고딕 700에 좁은 자간, 칸은 옅은 선에 14px 모서리, 놋쇠는 머리말과 번호에만. 겹선·굵은 윗줄은 쓰지 않는다.
+   운영 style.css 와 각 화면 CSS 는 그대로 두고 이 파일 하나로 덮는다. 되돌리려면 이 파일의 link 만 빼면 된다. */
+:root { --serif: var(--font); --r: 14px; --r-s: 10px; }
+.bar h1 { font-family: "Noto Serif KR", "Nanum Myeongjo", serif; }      /* 제호만 명조로 남긴다 */
+
+/* ── 머리·탭 줄 ── */
+.bar { border-bottom: 1px solid color-mix(in srgb, var(--brass) 55%, var(--bar)); }
+.search, .theme-btn { border-radius: 9px; }
+.views { border-bottom-color: var(--line-2); }
+
+/* ── 칸 ── */
+.panel, .issue, .wside, .cmp-two .cmp-sec, .src-sec, .gt, .bn-all { border: 1px solid var(--line-2); border-radius: var(--r); }
+.kpis, .src-kpi, .pol-kpi, .ecos, .st-state, .re-top, .re-news { border: 1px solid var(--line-2); border-radius: var(--r); overflow: hidden; }
+.notice, .tr-note, .term-def { border: 1px solid var(--line-2); border-radius: var(--r-s); }
+.ph { border-bottom-color: var(--line-2); padding-block: 14px 11px; }
+.ph h2 { font-size: 17px; font-weight: 700; letter-spacing: -.025em; }
+.gt-h { border-bottom-color: var(--line-2); }
+.vh, .dg-h, .dw-h, .sh-h, .ct-h, .gf, #v-macro { border-color: var(--line) !important; border-style: solid !important; }
+.vh, .dg-h, .dw-h, .sh-h, .ct-h, .gf { border-width: 0 0 1px !important; }
+#v-macro { border-width: 1px 0 0 !important; }
+.vh h2 { font-weight: 700; letter-spacing: -.035em; }
+.top a, .gl-t { letter-spacing: -.02em; }
+
+/* ── 단추 ── */
+.seg { border-radius: var(--r-s); overflow: hidden; }
+.seg[style*="overflow"], .vh-tools .seg { border-radius: var(--r-s); }
+.chip { border-radius: 7px; border-color: var(--line-2); }
+.dw-act a, .dw-act button, .sh-tools button, .sh-x, .gt-nav button, .toast { border-radius: var(--r-s); }
+
+/* ── 화면별 머리: 겹선 대신 여백 ── */
+body .st-head, body .of-head, body .el-head, body .bf-head { border-bottom: 1px solid var(--line-2); }
+body .st-head h2, body .of-title h2, body .el-title h2 { font-weight: 700; font-size: clamp(26px, 3.4vw, 36px); line-height: 1.25; letter-spacing: -.035em; text-wrap: balance; }
+body .bf-date { letter-spacing: -.035em; }
+body .st-sh h3, body .st-src h3, body .of-card-h h3, body .of-tablecard h3, body .of-method h3, body .el-ph h3, body .el-card h4, body .el-method h3, body .gf-h h3 { font-weight: 700; letter-spacing: -.025em; }
+body .bf-post-t, body .bf-lead-q { font-weight: 600; letter-spacing: -.02em; }
+
+/* ── 휴대폰 ── */
+@media (max-width: 760px), (max-height: 520px) and (orientation: landscape) and (max-width: 1000px) {
+  .sheet, .drawer { border-top: 0; border-radius: 20px 20px 0 0; }
+  .sh-grip { border-radius: 2px; }
+  .sh-h h2 { font-weight: 700; letter-spacing: -.025em; }
+  .sh-x { border: 0; }
+  .tabbar { border-top: 1px solid color-mix(in srgb, var(--brass) 35%, var(--bar)); }
+}
+
+/* ── 숫자: 브리핑과 같은 고딕 굵은 숫자. 차례 번호만 세리프로 남긴다 ── */
+.kpi-p, .figs dd, .focus-stats dd, .g-num, .g-big, .dw-stats dd, .dw-mk-h .p, .mk-stats dd, .is-n b, .src-kpi dd, .pol-kpi dd, .eco-v b, .eco-big b, .ind-v b, .fact-n b, .sx-v, .ht-c, .sg-c, .rk-v, .rr-v, .rh-g b, .ri-m b, .ub-top b, .rn-k b, .banner-s b,
+body .fg-v b, body .st-deal .am b, body .st-bars b, body .el-kpi .v, body .gf-kpis b, body .gf-korea b {
+  font-family: var(--font); font-weight: 700; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.kpi-p { font-size: 20px; line-height: 1.35; } .kpi-p small { font-weight: 500; }
+.figs dd, .g-num, .src-kpi dd, .pol-kpi dd, .rh-g b, .ri-m b, .ub-top b { font-size: 25px; }
+.focus-stats dd, .dw-stats dd, .rr-v, .rk-v, .ind-v b { font-size: 21px; }
+.g-big, .eco-big b { font-size: 34px; } .eco-v b, .dw-mk-h .p { font-size: 24px; }
+.sx-v, .ht-c, .is-n b, .mk-stats dd { font-size: 16.5px; } .sg-c, .banner-s b { font-size: 15.5px; } .fact-n b, .rn-k b { font-size: 18px; }
+body .fg-v b { font-size: 34px; } body .el-kpi .v { font-size: 32px; } body .st-deal .am b { font-size: 23px; } body .st-bars b { font-size: 15px; } body .gf-kpis b { font-size: 28px; } body .gf-korea b { font-size: 22px; }
+
+/* ── 모듈 화면의 단추·표 윗줄 ── */
+body .st-seg, body .el-seg, body .of-seg { border-radius: var(--r-s); overflow: hidden; border-color: var(--line-2); }
+body .st-btn, .btn, .tool, .ct-btn, .cite-btn, body .el-card .nav button { border-radius: 9px; }
+body .st-fig, body .st-sh, body .gk-lead { border-top-width: 1px; border-color: var(--line); }
+.ct-open, .ct-btn, body .bf-tool, body .bf-act { border-radius: 9px; }
+body .bf-post, body .el-panel, .ct { border-color: var(--line-2); border-radius: var(--r); }
+body .bf-lead { border-top: 1px solid var(--line-2); }
+.ct-tabs { border-radius: var(--r-s); overflow: hidden; }
+
+/* ── 종합 화면: 사진·지표·세 줄 브리핑을 떨어진 세 칸으로 ── */
+.banner { border-radius: var(--r); overflow: hidden; margin-bottom: 12px; border-bottom: 0; }
+.kpis { margin-bottom: 12px; }
+@media (max-width: 760px) { .kpis { gap: 0; } }
+.re-hero { border-radius: var(--r); overflow: hidden; border-top: 0; }
+.sbars .sn { font: 700 14px/1.4 var(--font); }
+/* 원문|한글 짝은 칸이 좁으면 한 줄로 쌓는다(좁은 칸에서 글자가 세로로 쪼개지던 문제) */
+@media (min-width: 761px) { .fpair { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); } }

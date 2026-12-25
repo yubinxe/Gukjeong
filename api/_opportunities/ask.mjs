@@ -15,7 +15,7 @@ const DOMAIN_WORDS = [
   ["youth", /청년|대학생|취준|사회초년생|2030|MZ/],
 ];
 const TYPE_WORDS = [["특강·배움", /특강|강연|강의|강좌|세미나|교육|아카데미|클래스|배움|북토크/], ["커리어", /채용|인턴|취업|일자리|구직|면접|커리어|직무/], ["네트워킹", /네트워킹|밋업|교류|컨퍼런스|콘퍼런스|박람회|페어/], ["참여·위촉", /위원|서포터즈|기자단|모니터|참여단|공모|위촉/], ["지원·혜택", /지원금|수당|장학|바우처|지원사업|혜택|보조금/]];
-const STOP = new Set(["알려줘", "알려", "주세요", "줘", "찾아줘", "찾아", "추천", "추천해줘", "있어", "있나요", "있을까", "뭐", "무엇", "어떤", "좀", "관련", "관련된", "기회", "공고", "모집", "프로그램", "행사", "정보", "목록", "보여줘", "보여", "중", "중에", "것", "거", "하는", "할", "수", "있는", "곳", "어디", "언제", "가능한", "신청", "지금", "요즘", "최근", "그리고", "또", "그중", "그", "중에서", "가운데", "것만", "거만", "있으면", "있을까요", "보고", "싶어", "이번", "다음", "주", "주말", "오늘", "내일", "마감", "임박", "곧", "무료", "강남", "서초", "강남구", "서초구", "생활권", "근처", "에서", "으로", "는", "은", "이", "가", "을", "를", "의", "에"]);
+const STOP = new Set(["참여", "알려줘", "알려", "주세요", "줘", "찾아줘", "찾아", "추천", "추천해줘", "있어", "있나요", "있을까", "뭐", "무엇", "어떤", "좀", "관련", "관련된", "기회", "공고", "모집", "프로그램", "행사", "정보", "목록", "보여줘", "보여", "중", "중에", "것", "거", "하는", "할", "수", "있는", "곳", "어디", "언제", "가능한", "신청", "지금", "요즘", "최근", "그리고", "또", "그중", "그", "중에서", "가운데", "것만", "거만", "있으면", "있을까요", "보고", "싶어", "이번", "다음", "주", "주말", "오늘", "내일", "마감", "임박", "곧", "무료", "강남", "서초", "강남구", "서초구", "생활권", "근처", "에서", "으로", "는", "은", "이", "가", "을", "를", "의", "에"]);
 
 export function parseQuery(q, today) {
   const s = String(q || "").slice(0, 400);
@@ -38,9 +38,10 @@ export function parseQuery(q, today) {
   const free = /무료|공짜|무상/.test(s);
   const freshToday = fresh && /오늘|방금/.test(s);
   const party = /민주당|더불어|정당|당\s*(활동|모집|행사)|당원/.test(s);
+  const either = /이나|거나|또는|혹은|아니면|,|[A-Za-z가-힣]나\s/.test(s);
   const words = (s.match(/[0-9A-Za-z가-힣]{2,}/g) || []).filter((w) => !/(하는|되는|리는|라온|있는|없는|하는거|하는것|해줘|할까|인가|일까|나요|어요|해요|세요|습니까|할래|싶어|싶은|할|인|한|된|될|일|게|고|며|서|면)$/.test(w)).map((w) => w.replace(/(에서|으로|에게|하고|이나|이랑|부터|까지|처럼|은|는|이|가|을|를|의|에|도|만|로|과|와)$/, ""))
     .filter((w) => w.length >= 2 && !STOP.has(w) && !DOMAIN_WORDS.some(([, re]) => re.test(w)) && !TYPE_WORDS.some(([, re]) => re.test(w))).slice(0, 6);
-  return { domains, types, zone, range, rangeLabel: label, deadlineOnly, free, fresh, freshToday, party, words };
+  return { domains, types, zone, range, rangeLabel: label, deadlineOnly, free, fresh, freshToday, party, either, words };
 }
 
 const text = (x) => [x.title, x.org, x.sourceName, x.target, x.place, x.gist, ...(x.points || []).map((p) => p[1])].filter(Boolean).join(" ");
@@ -60,12 +61,14 @@ export function retrieve(feed, q, now = Date.now(), limit = 6) {
   // 조건을 하나씩 풀어 가며 찾는다: 전부 → 유형 뺌 → 기간·무료·새 글 뺌 → 생활권 뺌 → 분야만 → 관심 분야 전체
   const C = {
     domain: (x) => !p.domains.length || p.domains.some((k) => x.s.d.includes(k)),
+    // '청년 AI 교육'은 두 분야 모두, '부동산이나 AI'는 어느 쪽이든
+    every: (x) => p.domains.length < 2 || p.either || p.domains.every((k) => x.s.d.includes(k)),
     party: (x) => !p.party || x.group === "정당",
     zone: (x) => !p.zone || (p.zone === "강남·서초" ? LIFE.has(x.zone) : x.zone === p.zone || x.zone === "강남·서초"),
     type: (x) => !p.types.length || p.types.includes(x.type),
     time: (x) => (!p.range || inRange(x, p.range, p.deadlineOnly)) && (!p.free || x.free) && (!p.fresh || (x.kind !== "event" && x.s.age != null && x.s.age >= 0 && x.s.age <= (p.freshToday ? 0 : 2))),
   };
-  const LADDER = [["domain", "party", "zone", "type", "time"], ["domain", "party", "zone", "time"], ["domain", "party", "zone", "type"], ["domain", "party", "zone"], ["domain", "party"], ["party"]];
+  const LADDER = [["domain", "every", "party", "zone", "type", "time"], ["domain", "party", "zone", "type", "time"], ["domain", "party", "zone", "time"], ["domain", "party", "zone", "type"], ["domain", "party", "zone"], ["domain", "party"], ["party"]];
   const hit = (x) => p.words.reduce((n, w) => n + (text(x).includes(w) ? 1 : 0), 0);
   const order = (list) => list.map((x) => ({ x, h: hit(x) })).sort((a, b) => b.h - a.h || b.x.s.total - a.x.s.total || (a.x.s.dl?.left ?? 999) - (b.x.s.dl?.left ?? 999)).map((r) => r.x);
   // 당 게시판의 성명·논평은 '기회'가 아니다(모집·공모·참여 글만)
@@ -109,11 +112,11 @@ export function fallbackAnswer(r, byKey) {
   const NAME = { type: "유형", time: "기간", zone: "생활권" };
   const head = r.relaxed
     ? `${cond ? `'${cond}'에 딱 맞는 공고는 지금 없습니다.` : "질문에 맞는 공고를 찾지 못했습니다."} ${r.dropped.length ? `${r.dropped.map((k) => NAME[k]).join("·")} 조건을 풀어` : ""} 가까운 것을 보여 드립니다.`.replace(/\s+/g, " ")
-    : `${cond ? `'${cond}' 조건으로 ` : ""}지금 열린 공고 ${r.total}건 가운데 ${Math.min(r.total, r.items.length)}건입니다(관심 분야 점수·마감 순).`;
+    : `${cond ? `'${cond}' 조건으로 ` : ""}지금 열린 공고는 ${r.total}건입니다${r.total > r.items.length ? ` — 관심 분야 점수가 높은 ${r.items.length}건을 보여 드립니다` : ""}.`;
   const miss = r.missedWords.length ? ` '${r.missedWords.join(", ")}'이(가) 들어간 공고는 없어 조건만으로 찾았습니다.` : "";
   // 공고 목록은 화면이 '근거 공고' 카드로 보여 준다 — 글에는 번호만 붙여 겹치지 않게
   const marks = r.items.map((x) => `[${byKey.get(x.id || x.title)}]`).join("");
-  const near = r.items.find((x) => x.s?.dl?.kind === "apply");
+  const near = r.items.filter((x) => x.s?.dl?.kind === "apply").sort((a, b) => a.s.dl.left - b.s.dl.left)[0];
   const tip = near ? `\n마감이 가장 가까운 것은 ${near.title.replace(/\s+/g, " ").slice(0, 40)}${near.title.length > 40 ? "…" : ""}(${ddayLabel(near.s.dl)})입니다 [${byKey.get(near.id || near.title)}].` : "";
   return `${head}${miss} ${marks}${tip}\n지원 자격·제출 서류는 각 공고 원문에서 확인해 주세요.`;
 }

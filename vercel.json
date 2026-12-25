@@ -1,15 +1,10 @@
 {
-  "regions": [
-    "icn1"
-  ],
+  "regions": ["icn1"],
   "rewrites": [
-    {
-      "source": "/o/:id",
-      "destination": "/api/opportunities?share=:id"
-    },
-    {
-      "source": "/api/ask",
-      "destination": "/api/opportunities?ask=1"
-    }
+    { "source": "/api/party", "destination": "/api/desk?of=party" },
+    { "source": "/api/agenda", "destination": "/api/desk?of=agenda" },
+    { "source": "/api/startup", "destination": "/api/desk?of=startup" },
+    { "source": "/o/:id", "destination": "/api/opportunities?share=:id" },
+    { "source": "/api/ask", "destination": "/api/opportunities?ask=1" }
   ]
 }

@@ -66,3 +66,17 @@ test("핸들러: 같은 출처만, AI 꺼짐이면 meta → delta → done", asy
   assert.ok(events[0][1].items.some((i) => i.id === "a1" && i.dday === "D-2"));
   assert.ok(events[2][1].cited.length >= 1);
 });
+
+test("마감이 가장 가까운 것: 점수 순서가 아니라 남은 날로 고른다", () => {
+  const mk = (id, end, extra = {}) => ({ id, source: "s", sourceName: "서울청년포털", group: "청년", zone: "서울", fit: "청년", type: "특강·배움", kind: "youth", title: `AI 과정 ${id}`, date: "2026-12-20", period: { start: "2026-12-01", end }, ...extra });
+  const list = [mk("far", "2027-02-16", { zone: "서초" }), mk("near", "2027-01-13")];
+  const by = new Map(digest(list, NOW).rows.map(({ x, n }) => [x.id, n]));
+  const r = retrieve(list, "AI 교육", NOW);
+  assert.equal(r.items[0].id, "far");
+  assert.match(fallbackAnswer(r, by), /지금 열린 공고는 2건입니다\. [\s\S]*가장 가까운 것은 AI 과정 near\(D-19\)/);
+});
+
+test("두 분야를 붙여 물으면 둘 다 맞는 것만, '이나'로 물으면 어느 쪽이든", () => {
+  assert.deepEqual(retrieve(F, "청년 AI", NOW).items.map((x) => x.id), ["a1"]);
+  assert.ok(retrieve(F, "청년이나 AI", NOW).items.length > 1);
+});

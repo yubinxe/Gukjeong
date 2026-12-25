@@ -71,14 +71,15 @@ export function parseFields(t, ref) {
   const win = apply ? parseRange(apply, ref) : applyWindow(s, ref);
   const held = pick("진행일시", "일시", "진행기간", "행사기간", "교육기간", "운영기간");
   const points = POINT.map(([label, ks]) => { const v = pick(...ks); return v && tidy(v, 90).length >= 2 ? [label, tidy(v, 90)] : null; }).filter(Boolean).slice(0, 4);
-  const lede = s.match(LEDE)?.[1];
+  // 공고의 요지가 아닌 부수 안내(개별 문자·확정 여부·문의·첨부)는 건너뛰고 다음 문장을 본다
+  const lede = [...s.matchAll(new RegExp(LEDE, "g"))].slice(0, 6).map((m) => m[1]).find((v) => !/여부|개별|문자|문의|첨부|발송|유의|취소|Copyright|개인정보|로그인|바로가기/.test(v));
   return {
     period: win,
     when: held ? parseRange(held, ref) : null,
     place: pick("진행장소", "교육장소", "장소")?.replace(/\(.*$/, "").trim().slice(0, 40) || null,
     target: pick("모집대상", "신청대상", "참여대상", "신청자격", "지원자격", "참가자격", "대상")?.replace(/\s+-\s.*$/, "").slice(0, 60) || null,
     fee: pick("참가비", "수강료", "참여비", "비용")?.slice(0, 30) || null,
-    gist: lede && !/Copyright|개인정보|로그인|바로가기/.test(lede) ? tidy(lede.replace(/^.*["']\s*>\s*/, "").replace(/^[\s\-·,"'>]+/, "").replace(/^(상세\s*(정보|내용)|본문|공고\s*내용)\s*/, ""), 140) : null,
+    gist: lede ? tidy(lede.replace(/^.*["']\s*>\s*/, "").replace(/^[\s\-·,"'>]+/, "").replace(/^(상세\s*(정보|내용)|본문|(모집\s*)?공고(\s*내용)?)\s+/, ""), 140) : null,
     points: points.length ? points : null,
   };
 }
