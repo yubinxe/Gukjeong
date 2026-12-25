@@ -1,4 +1,4 @@
-// GET /o/<id>  (→ /api/o?id=<id>, vercel.json rewrites) — 공고 하나의 공유 주소
+// GET /o/<id>  (→ /api/opportunities?share=<id>, vercel.json rewrites — 함수 수 상한 때문에 한 함수에 합침) — 공고 하나의 공유 주소
 // 카카오톡·메시지·슬랙에 링크를 붙이면 미리보기가 그 공고의 포스터·제목·마감·요지로 뜬다.
 // 사람이 열면 브리핑 화면으로 넘어가 그 공고의 상세 시트가 열린다(/brief/#o=<id>).
 // 자료는 브리핑과 같은 /api/opportunities(엣지 보관분)에서 찾는다 — 게시판을 새로 읽지 않으므로 빠르다.
@@ -50,7 +50,7 @@ ${img.endsWith("/og/brief.png") ? '<meta property="og:image:width" content="1200
 
 export function createHandler({ fetchImpl = fetch, now = () => Date.now() } = {}) {
   return async function handler(req, res) {
-    const id = String(req.query?.id || "").toLowerCase();
+    const id = String(req.query?.share || req.query?.id || "").toLowerCase();
     let x = null;
     if (/^[0-9a-z]{1,8}$/.test(id)) {
       try {
@@ -65,4 +65,3 @@ export function createHandler({ fetchImpl = fetch, now = () => Date.now() } = {}
     res.end(page(x, id, now()));
   };
 }
-export default createHandler();
