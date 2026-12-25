@@ -1,7 +1,7 @@
 // 공유 주소(/o/<id>) 미리보기와 공고 요약(공고문 항목 추리기)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createHandler, describe, page } from "../api/o.mjs";
+import { createHandler, describe, page } from "../api/_opportunities/share.mjs";
 import { buildFeed, shareId } from "../api/_opportunities/feed.mjs";
 import { parseFields } from "../api/_opportunities/life.mjs";
 

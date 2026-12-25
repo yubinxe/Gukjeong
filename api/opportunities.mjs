@@ -1,10 +1,14 @@
 // GET /api/opportunities?days=2            → 공식 게시판 감시 결과(최근 N일, 기본 2일, 최대 31일)
 // GET /api/opportunities?days=7&group=정당  → 묶음만
 // GET /api/opportunities?days=30&fresh=<분> → 엣지 보관분을 건너뛰고 지금 게시판을 읽은 결과
+// GET /o/<id>            → /api/opportunities?share=<id> : 공고 하나의 공유 미리보기(_opportunities/share.mjs)
+// POST /api/ask            → /api/opportunities?ask=1     : 기회 묻기(_opportunities/chat.mjs)
 // GET /api/opportunities?days=30&stream=1  → 같은 결과를 게시판 하나 읽을 때마다 한 줄씩(NDJSON). 마지막 줄 t:"done" 이 전체
 // 아침 브리핑(예약 작업)이 해외에서 열지 못하는 한국 게시판을 대신 읽는다. 서울 리전(icn1) 배치는 vercel.json.
 import { SOURCES, scan, since, decode, text, fetchKo } from "./_opportunities/lib.mjs";
 import { buildFeed } from "./_opportunities/feed.mjs";
+import { createHandler as shareHandler } from "./_opportunities/share.mjs";
+import { createHandler as askHandler } from "./_opportunities/chat.mjs";
 
 export function createHandler({ sources = SOURCES, scanner = scan, now = () => Date.now(), gap = () => new Promise((r) => setTimeout(r, 1500)), probe = process.env.GK_PROBE === "1" } = {}) {
   return async function handler(req, res) {
@@ -79,4 +83,10 @@ export function createHandler({ sources = SOURCES, scanner = scan, now = () => D
     return res.status(200).json(body);
   };
 }
-export default createHandler();
+// Vercel 함수 수 상한(배포당 12개) 때문에 공유 미리보기·기회 묻기를 이 함수 하나로 받는다
+const scanH = createHandler(), shareH = shareHandler(), askH = askHandler();
+export default function handler(req, res) {
+  if (req.query?.share) return shareH(req, res);
+  if (req.query?.ask || req.method === "POST") return askH(req, res);
+  return scanH(req, res);
+}

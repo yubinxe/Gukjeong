@@ -5,7 +5,11 @@
   "rewrites": [
     {
       "source": "/o/:id",
-      "destination": "/api/o?id=:id"
+      "destination": "/api/opportunities?share=:id"
+    },
+    {
+      "source": "/api/ask",
+      "destination": "/api/opportunities?ask=1"
     }
   ]
 }

@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseQuery, retrieve, fallbackAnswer, digest } from "../api/_opportunities/ask.mjs";
-import { createHandler, questionOf } from "../api/ask.mjs";
+import { createHandler, questionOf } from "../api/_opportunities/chat.mjs";
 import { resetRateLimit } from "../api/briefing/_lib.mjs";
 
 const NOW = Date.parse("2026-12-25T03:00:00Z"); // 12.25(금) 낮, 한국 시각

@@ -1,11 +1,11 @@
-// POST /api/ask  { messages: [{role, content}] }  → text/event-stream
+// POST /api/ask (→ /api/opportunities?ask=1, vercel.json rewrites — Vercel 함수 수 상한 때문에 한 함수에 합침)  { messages: [{role, content}] }  → text/event-stream
 //   event: meta   { ai, at, total, items: [{n, id, title, url, image, dday, when, org}] }  답의 [O번호]를 화면 카드와 잇는 표
 //   event: delta  { t }                         답 조각
 //   event: done   { cited, stop }               답에 나온 O번호
 //   event: error  { message }
 // 브리핑이 수집한 공고(/api/opportunities 엣지 보관분)만 근거로 답한다. AI 키가 없으면 공고 찾기 결과로 바로 답한다.
-import { ASK_SYSTEM, digest, fallbackAnswer, retrieve } from "./_opportunities/ask.mjs";
-import { FALLBACK_BETA, clientIp, config, getClaude, normalizeMessages, rateLimit, readJson, sameOrigin } from "./briefing/_lib.mjs";
+import { ASK_SYSTEM, digest, fallbackAnswer, retrieve } from "./ask.mjs";
+import { FALLBACK_BETA, clientIp, config, getClaude, normalizeMessages, rateLimit, readJson, sameOrigin } from "../briefing/_lib.mjs";
 
 // 요청 헤더로 원천 주소를 만들지 않는다(위조된 Host 로 다른 서버의 글을 모델에 먹이지 않게)
 const SITE = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || "gukjeong-hannune.vercel.app"}`;
@@ -100,4 +100,3 @@ export function createHandler({ feedOf = getFeed, claude = getClaude, cfg = conf
     res.end();
   };
 }
-export default createHandler();
